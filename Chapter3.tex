@@ -1,0 +1,275 @@
+%Chapter 3
+
+\renewcommand{\thechapter}{3}
+
+\chapter{Environment Reconfiguration Planning for Autonomous
+Robotic Manipulation to Overcome Mobility Constraints}
+
+Prateek Arora and Christos Papachristos
+\section*{Abstract}
+
+% 
+% 
+% 
+% 
+% 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%% Introduction %%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+Robotic autonomy remains a constantly rising trend in robotic applications. Indicatively, Mobile Manipulation Systems (MMS) are an effective choice in real-world exploration, inspection, and construction applications \cite{karavaev2018construction,stuckler2016nimbro,natarajan2014autonomous,paul2011autonomous}, aerial robots are deployed in search and rescue, industrial inspection, surveillance, and broader commercial activities \cite{balta2017integrated,tomic2012toward,bircher2015structural,bircher2016three,grocholsky2006cooperative,rao2016societal}, while further visionary prospects encompass planetary exploration and remote inspection \cite{mehling2007centaur,schenker2003planetary,stilman2009optimized} with robots that are capable of autonomously navigating and manipulating their environment.
+A key component required by such autonomous systems is exploration of an unknown environment, where a rich body of work dedicated to it exists \cite{dang2019graph,marchant2014bayesian,jones2013receding,berenson2012robot,stoyanov2010path}.
+However, such efforts focus on finding maximally-exploring collision-free paths inside a rigid, non-flexible environment, assuming that the route which guarantees continuous exploration is going to present itself as traversable, essentially disregarding the possibility of considering partially untraversable areas that can be modified to allow ``escaping'' into novel, originally unreachable regions. We argue that such a class of robots should be armed with intelligence that leverages their perception and manipulation capabilities to autonomously reconfigure their environment, and thus become capable of creatively resolve such locomotion-constraint problems.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[h!]
+\centering
+    \includegraphics[width=0.99\columnwidth]{images/chapter_3/F0_ch3.png}
+\caption{Autonomous environment reconfiguration-enhanced navigation for an autonomously exploring Mobile Manipulation System (MMS), overcoming constraints by analyzing and altering its surroundings.}\label{fig:intro_ch3}
+\vspace{-3.5ex}
+\end{figure}
+
+Motivated by the above, we focus in this work on the problem of overcoming a robot's mobility constraints through intelligent environment modification for the purpose of an exploration mission. First, we propose a mid-range traversability estimation pipeline which is graph-based, and underpins the processes of mobility-aware exploration in unstructured settings. At the same time, its architecture facilitates the discovery of isolated traversability gaps which --when resolved through environment alteration-- can lead to large exploration benefits. Determining the specific traversability problem region, we propose an environment reconfiguration pipeline relying on exhaustive profile evaluation to ascertain the placement of a ``loose'' object-tool of known structure in a valid and stable configuration. Once such a new environment state which resolves the specific problem is autonomously discovered (a traversability problem in this case), reconfiguration is executed. The presented environment reconfiguration-aware planning methods are tested in a real-world mock-up using an autonomous MMS.
+
+The remainder of this paper is organized as follows: Section~\ref{sec:literature_ch3} presents related work, followed by the problem statement in~\ref{sec:ProbStat_ch3}. The proposed approach is detailed in Section~\ref{sec:approach_ch3}, while evaluation evaluation is presented in Section~\ref{sec:evaluation_ch3}. Finally, conclusions are drawn in Section~\ref{sec:concl_ch3}. 
+
+% 
+% 
+% 
+% 
+% 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%% Related Work %%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Related Work}\label{sec:literature_ch3}
+Early works have focused on the displacement of movable objects to aid a humanoid robot's locomotion \cite{wilfong1991motion,okada2004environment,stilman2005navigation,stilman2008planning,stilman2007manipulation}. However, these efforts consider the environment entities as obstacles that preclude the robot to reach its goal rather than opportunities to modify the environment to its advantage. Recent literature proposes using objects as tools to facilitate a humanoid's locomotion with relaxed constrained motion planning \cite{levihn2014autonomous,levihn2015using,levihn2014using}.
+The aforementioned methods however attempt to explicitly plan for locomotion extension around a predetermined goal. Furthermore, there is emphasis on ``finding objects'' to modify the environment in specific, a priori encoded ways. For instance, the work in \cite{levihn2015using} aims to find an object large enough to cover an untraversable gap which eventually leads towards a predefined goal.
+In contrast, we focus on a more generic strategy that allows the robot to autonomously identify potential problem regions to a higher-level objective (e.g. exploration) that can only be resolved through environment alteration, and followingly inspect locally and plan valid and stable environment states that may be achieved through manipulation. Armed with this reconfiguration-aware scene understanding, the robot can enact the state that overcomes its envisaged problem (e.g. restore connectivity to inaccessible regions).
+Finally, legged locomotion-centered approaches per \cite{levihn2014autonomous} have limitations since they rely on discovery of extended paths through constraint-relaxation, as intermediate steppingstones are tailored to such a class of robots, contrary to wheeled systems which require continuous terrain traversability.  
+
+% 
+% 
+% 
+% 
+% 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%% Problem Statement %%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Problem Statement}\label{sec:ProbStat_ch3}
+The problem of intelligent environment reconfiguration to overcome mobility constraints within the context of this work, is considered along the lines of a mobile ground robotic exploration mission within an environment that poses traversability limitations. More specifically, such constraints correspond to the two broad classes of a) obstacles and structures that constitute significant collision volumes whose elevation cannot be traversed over, and b) floor gaps that lack the required support for a subset of the robot's ground contact points to stand over. Within the proposed approach, the first class-ones are considered as part of the rigid environment structure, while the latter class of structural gaps are thought to offer themselves as ``fill-in'' opportunities, where a traversable path could potentially be \emph{constructed} if appropriate tools are available \emph{and} the specific geometry of the site allows it.
+At the same time, the environment contains physically interactable entities that are loose, i.e. they can be manipulated and positioned in different configurations within the MMS' feasible workspace. Based on the premise of using such entities as \emph{tools} for construction, the overarching question of how to extend the robot's reach to overcome certain constraints presented by the terrain structure is recasted into a sequence of problems, namely those of \emph{traversability gap detection} with the objective of identifying isolated constraining ``pockets'' which --if they could be overcome-- would enable access to significant novel parts of the environment, and that of \emph{mobility-aware reconfiguration} which focuses on a) structurally analyzing a specific pocket structure,  b) planning for the optimal positioning of an available tool (a physically interactable loose entity) to ensure structural stability, and c) evaluating the validity of the novel environment configuration w.r.t. the robot's high-level exploration objective.
+Within a subset bounded volume $\pazocal{V}$ of the environment, let $\mathbb{M}$ be a $3\textrm{D}$ volumetric map \cite{octomap} of it, which is incrementally constructed through an onboard imaging--and--depth sensor $\mathbb{S}$. This is further distinguished into voxels $m$ that in either of the occupied, free, and unknown subsets $\mathbb{M}_{occupied}$, $\mathbb{M}_{free}$, $\mathbb{M}_{unknown}$. Moreover, let $\mathbb{F}$ be the Euclidian Signed Distance Field (ESDF) \cite{voxblox} representation of the same volume, the incrementally-derived $3\textrm{D}$ scalar field where each $3\textrm{D}$ point $f$ that corresponds to a free voxel $m \in \mathbb{M}_{free}$ holds the value of the Euclidian distance to the nearest occupied voxel $m \in \mathbb{M}_{free}$. We put forward the concepts of an ``admissible robot configuration'', of ``ground support'', and we also define the environment ``traversability condition'' as follows:
+
+\vspace{-0.5ex}
+\begin{definition}[Admissible Robot Configuration]\label{def:admissible_robot_configuration}
+Given a robot frame of reference $\pazocal{F}_R$ we determine a value $r_C$ which stands for a ground clearance distance beneath the robot corresponding to its virtual ``footprint'' (e.g. the plane determined by the 4 wheel ground contact points). From the ESDF field we define the admissible subset $\mathbb{A} \subset \mathbb{F}$ from the values where $[f_x,~f_y,~arg~min_{f_z} (\mathbb{F} \ge r_C)]^T$, i.e. points where first a) the nearest occupied volume provides a clearance of at least the amount of vertical clearance required by the robot, and that secondly b) their $z$-coordinate is lowest against any other such $3\textrm{D}$ point, meaning that from the ones observed it will lie the closest to a ground plane --if one exists--. 
+\end{definition}
+
+\vspace{-0.5ex}
+\begin{definition}[Ground Support]\label{def:ground_support}
+Given a query $3\textrm{D}$ point $\mathbf{x}_q \in \mathcal{V}$, and a ray projected vertically downwards from it for a maximum depth $d_{max}$ reaching up to an endpoint $\mathbf{x}_{d_{max}}$, we define the notion of Ground-Support at depth $d$ as the case where a) $\{m_{\mathbf{x}_q} \rightarrow m_{\mathbf{x}_d}\} \in \mathbb{M}_{free}$, and b) $m_{\mathbf{x}_d} \in \mathbb{M}_{occupied}$, for c) $d \in (0,d_{max}]$. This implies that the query point $\mathbf{x}_q$ has vertical clearance up to a depth $d$, and is furthermore underpinned by occupied environment structure.
+\end{definition}
+
+\vspace{-0.5ex}
+\begin{definition}[Traversability Conditions]\label{def:traversability_condition}
+For a mobile robot with a number of $K$ ground contact points $w:1 \ldots K$ (e.g. $K=4$ wheels), and whose pose w.r.t. to an inertial frame of reference $\pazocal{F}_I$ is represented as $\xi = [x, y, z, \psi]^T$ and belongs to the Admissible set $\mathbb{A}$, we define that $\xi$ is also ground-supported if $\mathbf{GroundSupport}(\mathbf{x}_w,~d_{max}) ~~ \forall w:1 \rightarrow K$. I.e. it has to be admissible and every one of its ground contact points has to be underpinned by occupied structure.
+Subsequently, we define that a \emph{small} transition $\xi_{origin} \rightarrow \xi_{goal}$ is traversable as long as both the origin and goal endpoints are ground-supported, and they differ no more than $r_T$ in elevation. The realism of such traversability considerations depends on the level of discretization for each transition; this is discussed in the following Section. 
+\end{definition}
+
+%\vspace{1.0ex}
+Then the problems to be addressed are given as follows:
+
+\vspace{-0.5ex}
+\begin{problem}[Traversability Gap Detection]\label{prob:traversability_gap_detection}
+Given the full set of traversable edges $\mathbb{E}$ over the currently known subset of the environment, certain parts of it can be reached through some sequence of transitions / path $\sigma_R=\{e_{\xi_{i \rightarrow j}} \in \mathbb{E}\}$, whereas other regions (which may be large and traversable themselves) are part of different disjoint sets and unreachable. The goal is to identify which parts of the current environment structural map $\mathbb{M}$ could act as traversability extensions and manage to restore connectivity to those regions. These subsets should lend themselves to structural reconfiguration.
+\end{problem}
+
+\vspace{-0.5ex}
+\begin{problem}[Environment Reconfiguration Planning]\label{prob:mobility_aware_reconfiguration}
+Given a candidate environment pocket considered for such extension, we care to identify how leveraging a known tool (a loose entity) by positioning it within this pocket may result in a feasible solution to an envisaged problem. For the particular context of this work, we consider the problem of composing a novel pathway for the robot. We identify the subproblems of a) characterizing its volumetric structure w.r.t. the problem requirements to identify what is ``missing'' from it, b) evaluate the possible reconfigurations of the tool that are physically reasonable (the tool should fit --and-- be stable once positioned), c) verify that they lead to a problem solution (achieve traversability extension), and finally d) identify a kinematically achievable one and perform it.
+\end{problem}
+
+%\vspace{1.0ex}
+We finally mention that a pertinent problem is that of \emph{Exploration}, defined as the maximization of the cumulative expected volumetric observation of unknown environment subsets $\mathbb{M}_{unknown}$ using the $\mathbb{S}$ depth sensor model while following a candidate path, a concept addressed in relevant works \cite{ROS_PLANNING,GBPLANNER_IROS_2019,RHEM_ICRA_2017,bircher2016receding}. In this paper, it is simply leveraged to select maximally-exploring paths from a set of feasible ones and effectively provide an overarching navigation policy, while our work's focal point remains the capability to autonomously identify how to reconfigure the environment to ``escape'' from mobility (and in this context exploration) minima.
+
+% 
+% 
+% 
+% 
+% 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%% Proposed Approach %%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Proposed Approach}\label{sec:approach_ch3}
+This section outlines our contributions towards environment reconfiguration-aware robotic autonomy.
+
+\vspace{-0.5ex}
+\subsection{Overarching Architecture}
+
+Mobile robotic navigation is generally performed without need for any kind of reconfiguration-oriented manipulation, with the planning scene largely considered as rigid. While this is the norm, for a broad spectrum of settings in order to gain entry into certain regions physical interaction is required. This is the takeoff point for our pipeline: We consider that the robot already performs autonomous exploration based on an pre-established receding horizon next-best-view approach, and we initiate at the point where no feasible exploration routes offer any further exploration gain \cite{bircher2016receding}, i.e. the robot is ``stuck''. Figure\ref{fig:overarching_architecture_ch3} presents a flowchart of this paper's algorithmic components which are subsequently elaborated, illustrating the overarching logic of how these fundamental capabilities contributed through our work can be applied to autonomously overcome mobility constraints through composition of novel traversable paths.
+
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[h!]
+\centering
+    \includegraphics[width=0.99\columnwidth]{images/chapter_3/Farch_ch3.png}
+\caption{Overarching architecture, indicating how the process of Environment Reconfiguration Planning is autonomously triggered once the robot exploration mission is ``stuck'', as well as the sequence of algorithmic steps.}\label{fig:overarching_architecture_ch3}
+\vspace{-4.0ex}
+\end{figure}
+%%%%%%
+
+\vspace{-0.5ex}
+\subsection{Traversability Graph}
+
+The first noteworthy aspect of our work's contributions is a pipeline that leverages the ESDF-based representation of the environment to derive a mid-range terrain traversability estimate that is updated in real-time and is computationally efficient to conduct multiple queries. More specifically, using $2\textrm{D}$ ($\{x,~y\}$) voxel-hashing but maintaining the smallest $z$-component of the admissible ESDF subset $\mathbb{A}$, we construct a hashmap which retains the \emph{lowest admissible elevation} and provides fast access by $2\textrm{D}$ coordinate.
+Since the $\mathbb{S}$ sensor casts depth rays to update the ESDF, an entry may underestimate the distance to the ground due to occlusion, as visualized in Figure\ref{fig:traversability_graph_ch3}; it is hence highlighted that these entries are only \emph{candidate} locations for robot placement at this point.
+Based on that, we subsequently construct a $2(+1)\textrm{D}$ grid based graph $\mathbb{G}$ whose $\mathbb{V}$ vertices correspond to the admissible entries and their elevations, i.e. the points standing at least by a $r_C$ clearance radius away from the nearest occupied environment structure, as per \emph{Definition}~\ref{def:admissible_robot_configuration}, and its $\mathbb{E}$ edges to valid transitions (translations / rotations) for the entire robot, i.e. ground-supported transition segments for all its contact points.
+With the goal of reducing the search space for traversability computation we proceed as follows:
+
+\noindent $i)$ \indent We make a first pass over the grid entries and update in a star-connected fashion with edges where two neighboring vertices differ in elevation no more than $r_T$, the threshold elevation step size of \emph{Definition}~\ref{def:traversability_condition}. At this point, graph $\mathbb{G}$ contains transition edges which would be possible if the system did not have the ground support requirement of \emph{Definition}~\ref{def:ground_support}. It is clarified here that these edges are candidates to represent elementary traversable transitions; the level of discretization of the grid-based graph $\mathbb{G}$ is lower-bounded by the ESDF mapping discretization and should be sufficiently fine to represent the contact surface footprint of each $w:1 \ldots K$ ground contact point. Therefore based on the grid resolution, we define an elevation-step $r_T$ threshold that corresponds to a feasible transition; in a conservative-case implementation we consider $r_T=\textrm{elem\_size}(\mathbb{V})=m$, i.e. a single elevation step no larger than the voxel size --also used for the grid discretization-- is allowed.
+
+\noindent $ii)$ \indent Given this, in a second pass we isolate the connected component of $\mathbb{G}$ that contains the robot root configuration. This narrows down the actual traversability computation search space only to the subset that is potentially reachable given the considerations covered so far.
+
+\noindent $iii)$ \indent In the third and final step, for each surviving edge $e_{\xi_{i \rightarrow j}} \in \mathbb{E}$, we conduct ground-support checking for each contact point $\mathbf{x}_w$ $w:1 \ldots K$ transformed by each of the $\{\xi_i,~\xi_j\}$ configuration endpoints. It is mentioned that since multiple duplicate such checks are required, the result is cached within the $2\textrm{D}$ hashmap structure which is appropriately augmented to facilitate this. For in-place rotation edges, we evaluate over an orientation-change step size determined by the grid resolution and the robot wheelbase radius. The process is illustrated in Figure~\ref{fig:traversability_graph_ch3}.
+
+We highlight that the contributed approach does not attempt to construct an elevation mesh-map of the terrain; rather, it leverages the mapping backed ESDF to derive a $2(+1)\textrm{D}$ graph of admissible configuration vertices $\mathbb{V}$ where the robot is supported by the ground, and the traversable transition edges $\mathbb{E}$ between them. $\mathbb{G}$ is naturally undirected.
+
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[h!]
+\centering
+    \includegraphics[width=0.99\columnwidth]{images/chapter_3/F1_ch3.png}
+\caption{\emph{Top row} -- \emph{Left}: ESDF free voxels color-mapped w.r.t. euclidian distance to closest occupied voxel cannot directly be considered as ``points above ground'' due to the projective model used for incremental mapping. \emph{Right}: Required ground contact point checks for each considered graph transition edge. \emph{Bottom row} -- $i)$: Conversion of admissible ``closest to ground'' voxel locations to \emph{candidate} $2\textrm{D}$ graph edges, $ii)$: Actual traversability focuses on root-including connected graph component, $iii)$: Computation of $2(+1)\textrm{D}$ graph of traversable translation(+rotation) edges based on ground-support checking for all contact points.}\label{fig:traversability_graph_ch3}
+\vspace{-2.5ex}
+\end{figure}
+%%%%%%
+
+\vspace{-0.5ex}
+\subsection{Traversability Gap Detection}
+
+Here we discuss our contributed approach on an efficient method for detecting exploration-unlocking traversability gaps, i.e. regions that better lend themselves to bridge disconnected components of $\mathbb{G}$. The $2\textrm{D}$ planar projection of $\mathbb{G}$ is considered, and more specifically it is converted into an equivalent image representation $\mathbb{I}$ where a floating-point intensity represents the admissible $\mathbf{x}$'s $z$-coordinate value, i.e. where the robot frame of reference $\pazocal{F}_R$ has appropriate vertical clearance and all its contact points stand on solid ground.
+Taking a binary version $\mathbb{I}_{binary}$ of the intensity image $\mathbb{I}$, we perform morphological operations to first compute the closing (dilation followed by erosion) binary image $\mathbb{I}_{closing}$, and subsequently the black hat (difference of the closing image with the original binary image) one $\mathbb{I}_{bhat}$. The core idea behind these image morphological transformations is to leverage the retained $2\textrm{D}$-grid representation of the operating space, and project a conservative \emph{closing} of small image gaps and then derive a binary mask $\mathbb{I}_{bhat}$ that contains the difference w.r.t. the original Traversability Graph projection.
+We follow by applying Fast Marching-based \emph{inpainting} \cite{OPENCV_INPAINTING_TELEA} of the actual floating-point image $\mathbb{I}$, which relies on the principle of normalized weighted sum filling of the values of ``missing'' pixels based on their neighboring ``known'' ones, starting from the (known-valued) boundary and progressing towards the closest unknown ones. The regions where this operation is applied on $\mathbb{I}$ is determined by the $\mathbb{I}_{bhat}$ mask, i.e. the unknown infilled pixels are the ones which close small image gaps of the the original Traversability Graph projection.
+It is important to note that the eventual infilled regions are weighted-averaged over a certain radius region, which should be sufficiently small to avoid the influence of non-neighboring environment structures. For a mostly uniform region with minor gaps, the value over these gaps will be the same as its surrounding level, while for a gap between two significantly different elevations the corresponding infilled value will follow a steep increase / decline.
+These infilled values can be used to override the real admissible $\mathbb{A}$ set and construct an Extended Traversability Graph $\mathbb{G}_E$. The process is similar to the one described in the the preceding Section, with the core differences being that in step $i)$ the infilled elevation values are not derived from the real ESDF subset $\mathbb{A}$, and in step $iii)$ ground-support query locations which correspond to infilled coordinates are assumed to pass the test, but the corresponding edges are marked as extension edges $\mathbb{E}_E$.
+The aforementioned operations are illustrated in Figure~\ref{fig:traversability_gap_detection_ch3}, which considers a simulated scenario study that allows to evaluate our approach in mid-range ($\simeq 10m$) traversability graph construction and gap detection. 
+
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[h!]
+\centering
+    \includegraphics[width=0.99\columnwidth]{images/chapter_3/F2_ch3.png}
+\caption{a) Gazebo setup with an elevated bridge containing a gap on the right side, b) Original traversability graph (broken around the gap), c) Image $\mathbb{I}$ conversion of traversable verices' elevations, d) Black-hat $\mathbb{I}_{bhat}$ morphological transformation, used to mask small gaps, e) Inpainted $\mathbb{I}$ at the $\mathbb{I}_{bhat}$ mask locations, f) Isolated infilled elevation values (based on neighbor weighted normalized sum) required to bridge small gaps.}\label{fig:traversability_gap_detection_ch3}
+\vspace{-2.0ex}
+\end{figure}
+%%%%%%
+
+For each frontier of the reachable subset of the extended $\mathbb{G}_E$ (the connected component which contains the robot root configuration) we rely on Dijkstra's algorithm \cite{cormen2009introduction} to find all the shortest traversable paths $\Sigma_R$ leading from the robot root vertex to all reachable frontiers. Along each path, we compute the expected exploration gain as briefly summarized in the previous section and elaborated in relevant own works \cite{ROS_PLANNING,GBPLANNER_IROS_2019,RHEM_ICRA_2017} deriving the maximally-exploring one $\sigma^{best}_R$. Given that $\pazocal{V}$ is already explored to a level of completion, $\sigma^{best}_R$ will be one that requires crossing over to an originally untraversable region, ``escaping'' towards additional exploration gain.
+Having this extension-requiring $\sigma^{best}_R$ path, we break it down into $\sigma^{reachable}_R$, $\sigma^{extension}_R$, and $\sigma^{unreachable}_R$ where the first is the part leading \emph{up to} the first originally untraversable edge ($\notin \mathbb{E}$), the second is the part which contains the first set of extension edges ($\in \mathbb{E}_E$) until the next traversable one, and the last is the remaining path segment; this process isolates the first encountered extension edges $\mathbb{E}^{req}_E$ required to unlock access to the unreachable region.
+
+\vspace{-0.5ex}
+\subsection{Environment Reconfiguration Planning}
+
+This section presents our contributed approach in planning to solve an envisaged problem --here the restoration of traversability through physical alteration of the site--. The previously derived extension edges $\mathbb{E}^{req}_E$ determining the ``problem region'' are leveraged; we perform ground-support checking for all contact points $\mathbf{x}_w$ while for the unsupported ones (where $\mathbf{GroundSupport}(\mathbf{x}_w,~d_{max})$ fails to find an occupied voxel at $d_{max}$ depth) we extend the maximum vertical-search depth to $d_{scan} > d_{max}$ to scan the underlying structure of the gap.
+During this operation we build the following unique-voxel sets: i) \emph{Boundary} voxels $\mathbb{M}_{boundary} \subset M_{free}$ are exactly below any unsupported contact point $\mathbf{x}_w$, ii) \emph{Missing} voxels $\mathbb{M}_{missing} \subset \mathbb{M}_{free}$ lie below the boundary-layer ones, and iii) \emph{Structure} voxels $\mathbb{M}_{structure} \subset \mathbb{M}_{occupied}$ correspond to the occupied structure subset.
+At this point where the isolated local pocket has been structurally characterized w.r.t. the envisaged problem, an assumption is made that we have a single tool available to reconfigure the site, and that we have prior knowledge of it which allows its representation it in geometric primitive form. More specifically, in the following analysis and studies we use a plank which we can represent as voxels $\mathbb{M}_{tool}$ aligned on a set of medial axis-aligned lines. We subsequently exhaustively search for transformations of the tool's frame of reference $\pazocal{F}_{T}$ w.r.t. the $M_{boundary}$ voxel locations, and a range of discrete orientations. This enables the robot to test the potential for differently configured placements of the tool in a region biased around the traversability-extension boundary layer, i.e. the identified part of the environment that presents the ``problem''. 
+To qualify valid test configurations, we employ a simplified model of statics. An $i^{th}$ test configuration $\xi^i_{T}$ for the tool is valid if: a) $\mathbb{M}^i_{tool} \subset M_{free}$, i.e. all voxels corresponding to the transformed tool frame lie within free environment volume, and b) there are at least $S$ ground-supported voxels in $\mathbb{M}^i_{tool}$ at a depth level of $1$ (directly below them), where $S \ge 2$ a value determining a threshold of contact points aiming to achieve static stability in the test configuration (a single contact point is easily to tip around). 
+From the surviving valid test configurations, we sequentially construct Test Traversability Graphs $\mathbb{G}^i_T$ by updating the original $\mathbb{G}$ in the isolated region of the reconfiguration pocket, until a solution leading to a candidate $\sigma_i$ path which crosses over the the $\sigma^{unreachable}_R$ region is encountered. The corresponding tool transformation $\xi^i_{T}$ is subsequently forwarded to the mobile manipulation kinematic planning policy for execution, and the process is repeated until the first feasible environment reconfiguration is achieved. 
+Algorithm~\ref{alg:reconfiguration_planner} summarizes this process; it is highlighted that a) the $\mathbf{GroundSupport}$ function in the first section is also used to update the unique-voxel sets of $\mathbb{M}_{boundary}$, $\mathbb{M}_{missing}$, $\mathbb{M}_{structure}$ as it performs map queries, b) the $\mathbf{MapQuery}$ function queries $\mathbb{M}$ for the status of the corresponding voxel locations, c) the $\mathbf{BuildTestGraph}$ simply copies the original $\mathbb{G}$ and accounting for the test $\mathbb{M}^i_{tool}$ updates traversability only around the pocket region, and d) $\mathbf{DijkstraToFrontiers}$ returns the set of regular shortest-paths towards all the $\mathbb{G}^i_T$ frontiers.
+Finally, Figure~\ref{fig:environment_reconfiguration_planning_ch3} presents intuitive illustration of the discussed processes of local pocket characterization and valid \& stable tool reconfiguration planning.
+
+\begin{algorithm}[H]
+\caption{Environment Reconfiguration Planning}
+\label{alg:reconfiguration_planner}
+\small
+\hspace*{\algorithmicindent} \textbf{Inputs}: \\
+\hspace*{\algorithmicindent} Volumetric map: $\mathbb{M}:\{\mathbb{M}_{occupied},\mathbb{M}_{free},\mathbb{M}_{unknown}\}$ \\
+\hspace*{\algorithmicindent} Graphs (original \& extended): $\mathbb{G},~\mathbb{G}_E, ~\mathbb{E}^{req}_E$ \\
+\hspace*{\algorithmicindent} 1$^{st}$ extension vertices set: $\xi^{req}_E\gets$ $\mathbf{GetVertices}( \mathbb{E}^{req}_E )$ \\
+\hspace*{\algorithmicindent} Tool structure and test configurations: $\mathbb{M}_{tool},~\mathbf{\Xi}_{tool}$ \\
+\hspace*{\algorithmicindent} \textbf{Output}: Valid \& feasible tool configuration: $\xi^{ref}_{tool}$ \\
+\normalsize
+\vspace{-1.5ex}
+\begin{algorithmic}[1]
+\small
+%\State $\mathbb{M}:\{\mathbb{M}_{occupied},\mathbb{M}_{free},\mathbb{M}_{unknown}\}$ \Comment Volumetric map
+%\State $\mathbb{G},~\mathbb{G}_E, ~\mathbb{E}^{req}_E$ \Comment Graphs (original \& extended) 
+%\State $\xi^{req}_E\gets$ $\mathbf{GetVertices}( \mathbb{E}^{req}_E )$ \Comment 1$^{st}$ Extension vertices set
+\State \textcolor{ForestGreen}{\textbackslash* Part 1: Pocket Local Structure Characterization *\textbackslash}
+\State $\mathbb{M}_{boundary},\mathbb{M}_{missing},\mathbb{M}_{structure}$ \Comment Pocket structure sets
+\ForAll{$\xi^{i} \in \xi^{req}_E$}
+ \ForAll{$w \in [1 \ldots K]$} \Comment Contact points (e.g. wheels)
+   \State $\mathbf{x}^i_w \gets \mathbf{TransformContactFrame}(\xi^{i})$
+   \State $\mathbb{M}_{boundary} \gets \mathbf{GroundSupport}(\mathbf{x}^i_w,~d_{scan}$)
+  \EndFor
+\EndFor
+\State \textcolor{ForestGreen}{\textbackslash* Part 2: Environment Reconfiguration Planning *\textbackslash}
+%\State $\mathbb{M}_{tool},~\mathbf{\Xi}_{tool}$ \Comment Tool structure and test configurations
+%\State $\xi^{ref}_{tool} \gets \O$ \Comment Null-initialize solution
+\ForAll{$\mathbf{x}^i_m \in \mathbb{M}_{boundary}$}
+ \ForAll{$\xi_{tool} \in \mathbf{\Xi}_{tool}$}
+  \State $\xi^i_{T} \gets \mathbf{TransformToolFrame}(\mathbf{x}^i_m)$
+  \State $\mathbb{M}^i_{tool} \gets \mathbf{MapQuery}(\mathbb{M})$
+  \If{$\mathbb{M}^i_{tool} \subset \mathbb{M}_{free}$}
+   \State $s_{tool} \gets 0$ \Comment Count ground-supported tool voxels 
+   \ForAll{$\mathbf{x}^i_{tool} \in \mathbb{M}^i_{tool}$}
+    \If{$\mathbf{GroundSupport}(\mathbf{x}^i_{tool},~1)$}
+     \State $s_{tool} \gets s_{tool} + 1$
+    \EndIf
+   \EndFor
+   \If{$s_{tool} \ge S$} \Comment Stable tool statics in pocket
+    \State $\mathbb{G}^i_T \gets \mathbf{BuildTestGraph}(\mathbb{G}, \mathbb{M}^i_{tool})$
+    \State $\Sigma_i \gets \mathbf{DijkstraPathsToFrontiers}(\mathbb{G}^i_T)$
+    \ForAll{$\sigma_i \in \Sigma_i$}
+     \If{$\sigma_i \cap \sigma^{unreachable}_R \neq \O$}
+      \If{$\mathbf{ValidManipulation}(\mathbf{x}^i_{tool})$}
+       \State $\mathbf{return}$ $\xi^{ref}_{tool} = \xi^i_{T}$ \Comment Solution
+      \EndIf
+     \EndIf
+    \EndFor
+   \EndIf
+  \EndIf
+ \EndFor
+\EndFor
+%\State \Return $\xi^{ref}_{tool}$
+\normalsize
+\end{algorithmic}
+\end{algorithm}
+
+%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[h!]
+\centering
+    \includegraphics[width=0.99\columnwidth]{images/chapter_3/F3_ch3.png}
+\caption{\emph{Left}: Characterizing local pocket structure by scanning under required ground contact points in the local region of extension vertices $\xi^{req}_E$, \emph{Right}: Testing set of placement configurations $\mathbf{\Xi}_{tool}$ around the previously extracted ``boundary'' -- Indicative illustrations: a) flat with $4$ supports (valid), b) penetrating into occupied environment (invalid), c) fewer support points (possibly unstable), d) no support points (unstable).}\label{fig:environment_reconfiguration_planning_ch3}
+\vspace{-2.5ex}
+\end{figure}
+%%%%%%
+
+% 
+% 
+% 
+% 
+% 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%% Evaluation %%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Evaluation}\label{sec:evaluation_ch3}
+Additionally to simulation-based evaluations we assessed our pipeline in an experimental study with an in-house developed autonomous Mobile Manipulation System. The system comprises a differential-drive $4$-wheeled base and a $6$-DoF arm and parallel gripper, while also incorporating LiDAR and camera based perception systems (mounted in eye-in-hand configuration) allowing it to flexibly scan the environment additionally to its inherent manipulation capabilities. Based on established open-source works and products of own prior contributions, it is armed with multi-modal Simultaneous Localization and Mapping, volumetric reconstruction, exploration, Model Predictive Control, and manipulation motion planning pipelines \cite{RTABMAP_JFR,voxblox,ROS_PLANNING,TIMED_ELASTIC_BANDS_PLANNER,MOVEIT}. It is mentioned that the presented mission relies exclusively on on-board perception (no motion-capture) and is executed autonomously.
+
+The specific mock-up environment setup is locally constrained by box-obstacles, leaving only a narrow elevated bridge to cross over to a region which allows the robot to ``escape''. The bridge however has a gap, which makes it untraversable --as it stands--. Driven by its exploration objective, and relying on the proposed pipeline the robot manages to a) identify the required extension to escape, b) isolate the environment pocket that presents the mobility issue, c) pick up a \emph{known} ``tool'' (a plank identified by a mounted AprilTag), d) navigate to the problem region and inspect it, e) characterize the local structure, f) plan a valid and stable local reconfigurations using the plank structure, and finally g) autonomously execute the placement which restores traversability over the right side of the bridge.
+
+Similar traversability graph construction, gap detection, local structural characterization, and reconfiguration planning performance is observed in longer-range environments tested across Gazebo simulations, similarly to the scales visualized in Figure~\ref{fig:traversability_gap_detection_ch3}. The pipeline is real-time applicable (traversability graph --and-- gap detection at $\simeq 1 s$, local structural characterization --and-- reconfiguration planning at $\simeq 1s$), well-tailored to autonomous systems. The implementations of the aforementioned contributed components, alongside evaluation simulation setups, are planned be open-sourced to the community as with previous works \cite{GBPLANNER_IROS_2019,VSEP_ICRA_2018,RHEM_ICRA_2017}.
+
+% 
+% 
+% 
+% 
+% 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%% Conclusions %%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusions}\label{sec:concl_ch3}
+In this work, an autonomous environment reconfiguration pipeline, serving the purpose of extending reachable robotic exploration by restoring traversability in isolated mobility-constrained parts of the map, was proposed and demonstrated. The pipeline contributes a) an efficient ESDF based approach to estimate mid-range terrain traversability, b) a method for isolation of reconfiguration regions that can lead to beneficial mobility extensions, and c) an algorithm to perform local characterization and valid reconfiguration of a ``problem'' pocket. In the context of restoring traversability, the proposed pipeline was evaluated in experimental study comprising an autonomous Mobile Manipulation System and a mobility-constrained mockup environment.

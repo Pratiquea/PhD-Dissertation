@@ -1,0 +1,23 @@
+# LaTeX build outputs
+*.aux
+*.log
+*.toc
+*.lof
+*.lot
+*.out
+*.bbl
+*.blg
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+*-eps-converted-to.pdf
+
+# Compiled thesis PDFs (rebuild from source)
+mainthesis*.pdf
+
+# Large archives and backups
+*.zip
+*.bak
+*.bk
+old/
+Abstract_bak.tex

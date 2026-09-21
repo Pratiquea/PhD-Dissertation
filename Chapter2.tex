@@ -1,0 +1,138 @@
+%Chapter 2
+
+\nobibliography*
+\renewcommand{\thechapter}{2}
+
+\chapter{Contributions}
+This chapter summarizes the main concepts and contributions of each publication and subsection presented in the next three parts A, B, and C. These are aligned with the three research themes of this thesis as discussed in the introduction. 
+First, Part A comprises three papers presenting methods for overcoming adversarial challenges in unstructured environments for two different classes of robots, namely, a) Mobile Manipulation System (MMS), and b) Hybrid Tiltrotor Micro Aerial Vehicle. It is followed by Part B which presents one paper that proposes how fundamental capabilities can lend themselves as building blocks for marsupial teaming of legged and aerial robotic systems to allow wide-field deployment over large scale. Part C introduces a paper focusing on lidar-based mapping capability for flat terrain landscapes necessary for navigating often encountered in the wild.
+
+\section{Part A -- \ApproachPartAHeading}
+\noindent The following papers aim to provide advanced capabilities for robots to overcome adversarial challenges encountered in unstructured environments.
+
+\noindent \textbf{Paper I}
+
+% \noindent Prateek Arora and Christos Papachristos, \textbf{Environment Reconfiguration Planning for Autonomous Robotic Manipulation to Overcome Mobility Constraints}, 2021 IEEE International Conference on Robotics and Automation (ICRA 2021)
+
+\noindent \bibentry{AP_ICRA_2021}
+
+\noindent \textbf{Overview}
+
+% \noindent This paper presents a novel strategy for intelligent robotic environment reconfiguration applied to overcome mobility constraints with an autonomously exploring mobile manipulation system. A realistic problem arising during the exploration of unknown challenging environments is the encountering of untraversable areas –given the robot’s mobility constraints– resulting in the robot getting stuck. We propose that given the manipulation capabilities of an autonomous system, it should be possible to leverage loose entities in its surroundings to reconfigure its environment, and therefore potentially restore traversability to an unreachable region. This work’s contribution is two-fold: first, it proposes a mid-range traversability estimation graph-based backend which also allows early detection of terrain gaps, and secondly, it provides an algorithm for focused environment alteration that ensures stable and valid configurations. The plans of this generic policy are evaluated to decide if they resolve the robot’s problem, and are subsequently applied. The effectiveness of the proposed approach is demonstrated via experimental studies using a relevant autonomous system within a mobility-constrained mock-up environment.
+
+\noindent This research introduces a novel approach for intelligent reconfiguration of unstructured environments, specifically addressing mobility limitations encountered by autonomously exploring mobile manipulation systems while navigating through unstructured and challenging environments that are impassable, leading to entrapment. Despite the progress in robotic locomotion, traditional path-planning approaches remain focused on avoiding obstacles by navigating around or over them. Instead of considering the obstacles as impediments, we consider them as opportunities that can be leveraged as tools to overcome traversability constraints such as structural gaps. Our work proposes leveraging the manipulation capabilities of autonomous systems to modify their surroundings, potentially restoring traversability to previously unreachable regions. We propose a traversability estimation scheme that aims to explore frontiers offering maximal exploration gain allowing the discovery of novel unexplored regions and. at the same time, detects gaps in the ground terrain. To address the detected gap and restore traversability, a second algorithm is proposed that inspects the gap and modifies the environment by leveraging a tool with stable and valid configurations.
+
+\noindent \textbf{Contributions}
+
+\noindent The key contributions of this work are two-fold: a) the first is a mid-range traversability estimation graph-based backend, which detects terrain gaps early, and b) the second is an algorithm for targeted environment inspection and alteration, by leveraging a tool available in the environment with known geometric characteristics, ensuring stable and valid configurations of the tool that allows us to cover the gap. We evaluate the efficacy of this generic policy in resolving robot entrapment and demonstrate its effectiveness through experimental studies using a relevant autonomous system within a mobility-constrained mock-up environment.
+
+\noindent \textbf{Interrelations}
+
+\noindent In this paper, we develop a core solution to address adversarial mobility challenges encountered by a mobile manipulation system while navigating through unstructured environments that can be restored by leveraging objects available in the environment as tools and manipulating them to benefit the robot's primary exploration objective.
+
+\noindent \textbf{Paper II}
+
+% Prateek Arora and Christos Papachristos, \textbf{Mobile Manipulation–based Deployment of Micro Aerial Robot Scouts through Constricted Aperture-like Ingress Points}, 2021 IEEE International Conference on Intelligent Robots and Systems (IROS)
+
+\noindent \bibentry{AP_IROS_2021}
+
+\noindent \textbf{Overview}
+
+% \noindent This paper presents a novel strategy for the autonomous deployment of Micro Aerial Vehicle scouts through constricted aperture-like ingress points, by narrowly fitting and launching them with a high-precision Mobile Manipulation robot. A significant problem during exploration and reconnaissance into highly unstructured environments, such as indoor collapsed ones, is the encountering of impassable areas due to their constricted and rigid nature. We propose that a heterogeneous robotic system-of-systems armed with manipulation capabilities while also ferrying a fleet of microsized aerial agents, can deploy the latter through constricted apertures that marginally fit them in size, thus allowing them to act as scouts and resume the reconnaissance mission. This work’s contribution is twofold: first, it proposes active-vision based aperture detection to locate candidate ingress points and a hierarchical search-based aperture profile analysis to position a MAV’s body through them, and secondly it presents and experimentally demonstrates the novelty of a system-of-systems approach which leverages mobile manipulation to deploy other robots which are otherwise
+
+\noindent This paper introduces a novel method for the autonomous deployment of Micro Aerial Vehicle (MAV) scouts through narrow aperture-like ingress points by leveraging the manipulation capabilities of a mobile manipulation system to launch them with high-precision. In highly unstructured environments, such as collapsed indoor spaces typically seen in search and rescue scenarios, encountering impassable areas due to constricted and rigid passages where a robot is unable to traverse any further, is a significant challenge. We propose a heterogeneous robotic system-of-systems equipped with manipulation capabilities, ferrying nano-size dispensable aerial agents that can be deployed through constricted apertures that marginally fit their size, enabling them to serve as scouts and continue the reconnaissance mission. This is accomplished by a two-stage pipeline, namely, a) a graph-based traversability-aware frontier exploration pipeline purposed with detecting novel regions offering maximal exploration gain, i.e. finding paths that lead to unexplored areas, and b) an algorithm that scans the surroundings for potential ingress points after reaching an impassable area that can lend themselves as candidate apertures through which the aerial agents can be deployed as well as plan and execute the arm motion plans for the deployment.
+
+\noindent \textbf{Contributions}
+
+\noindent This work contributes two key elements: first, an active-vision-based aperture detection method to identify candidate ingress points along leveraging a hit-and-miss probabilistic model to filter out spurious detections, and second, an experimental demonstration of a system-of-systems approach that leverages mobile manipulation for deploying other robots in otherwise inaccessible areas. 
+
+\noindent \textbf{Interrelations}
+
+This paper focuses on another adversarial challenge that is frequently encountered during search and rescue missions and extends the operational envelope of robotic capabilities that remain unaddressed, essentially allowing robots to continue their mission where they would have otherwise terminated.
+
+\noindent \textbf{Paper III}
+
+% Prateek Arora, Stephen J. Carlson, Tolga Karakurt, Christos Papachristos, \textbf{Deep-Learned Autonomous Landing Site Discovery for a Tiltrotor Micro Aerial Vehicle}, 2022 International Conference on Unmanned Aircraft Systems (ICUAS)
+
+\noindent \bibentry{arora2022deep}
+
+\noindent \textbf{Overview}
+
+% \noindent This paper addresses the need for autonomous Micro Aerial Vehicle (MAV) landing in unstructured environments. For aerial robotics to become truly ubiquitous, the requirement for operation over generic environments where a priori knowledge of landing site locations is unavailable has to be met. We propose the utilization of a Deep Learning-based classification framework deployed on aerial view image captured by the aerial robot, to perform the functionalities of object detection and classification below the aircraft, in order to autonomously characterize potential sites that are safe for landing. The proposed solution employs a small-sized companion computer equipped with a Neural Processing Unit, capable of handling both the high-level autonomy tasks, as well as executing the Neural Network pipeline onboard a MAV– class aircraft. We demonstrate the system’s effectiveness by deploying it onboard the MiniHawk-VTOL, a custom-developed hybrid flight envelope aerial robot with solar energy harvesting capabilities, designed to accommodate the aforementioned needs with the ultimate goal of enabling autonomous migratory missions (via anytime/anyplace land-to-recharge over unknown, unstructured environments).
+
+\noindent This research addresses the challenge of autonomous landing for Micro Aerial Vehicles (MAVs) in unstructured environments. To achieve widespread adoption of aerial robotics, the ability to operate in generic environments without prior positional knowledge of landing sites is essential. Our proposed solution involves deploying a Deep Learning-based localization and classification framework on aerial view images captured by the MAV to characterize potential safe landing sites that conform to the landing constraints of a vehicle. A benefit of this solution that relies on purely vision is the ability to remain robust to adversarial communication attacks or GPS failure. We utilize a small-sized companion computer equipped with a Neural Processing Unit, capable of handling both high-level autonomy tasks and executing the Neural Network pipeline onboard the MAV-class aircraft. The effectiveness of our system is demonstrated through deployment on the MiniHawk-VTOL, a custom-developed hybrid aerial robot with solar energy harvesting capabilities. The ultimate goal is to enable autonomous migratory missions, allowing anytime/anyplace land-to-recharge operations over unknown and unstructured environments.
+
+\noindent \textbf{Contributions}
+
+\noindent The Main contribution of this work is an appropriately trained, quantized, and onboard integrated deep-learned framework that executes efficiently in real-time with minimal performance accuracy tradeoff. Another contribution is the field deployment of the proposed system validating the approach. As a result, the vehicle is able to characterize the landing zones at various flying altitudes showcasing the ability of the network to perform at various scales of image.
+
+\noindent \textbf{Interrelations}
+
+\noindent This paper addresses a critical adversarial challenge to flying vehicles, i.e. the loss of positioning/communication due to subsystem failure or adversarial attack where the aerial agents are required to rely on onboard passive sensors like cameras.
+
+\section{Part B -- \ApproachPartBHeading}
+\noindent The following papers are related to expanding the operational capacity of robots to wide, open-field settings by allowing teaming of heterogeneous marsupial systems consisting of legged and aerial robots.
+
+\noindent \textbf{Paper IV}
+
+% Prateek Arora, Tolga Karakurt, Eleni Avlonitis, Stephen J. Carlson, Brandon Moore, David Feil-Seifer, Christos Papachristos, \textbf{Deep Learning–based Reassembling of an Aerial $\&$ Legged Marsupial Robotic System–of–Systems}, 2023 International Conference on Unmanned Aircraft Systems (ICUAS)
+
+\noindent \bibentry{arora2023deep} 
+
+\noindent \textbf{Overview}
+
+% \noindent In this work we address the System-of-Systems reassembling operation of a marsupial team comprising a hybrid Unmanned Aerial Vehicle and a Legged Locomotion robot, relying solely on vision-based systems and assisted by Deep Learning. The target application domain is that of large-scale field surveying operations under the presence of wireless communication disruptions. While most real-world field deployments of multi-robot systems assume some degree of wireless communication to coordinate key tasks such as multiagent rendezvous, a desirable feature against unrecoverable communication failures or radio degradation due to jamming cyber-attacks is the ability for autonomous systems to robustly execute their mission with onboard perception. This is especially true for marsupial air / ground teams, wherein landing onboard the ground robot is required. We propose a pipeline that relies on Deep Neural Network-based Vehicle-to-Vehicle detection based on aerial views acquired by flying at typical altitudes for Micro Aerial Vehicle-based real-world surveying operations, such as near the border of the 400ft Above Ground Level window. We present the minimal computing and sensing suite that supports its execution onboard a fully autonomous microTiltrotor aircraft that detects, approaches, and lands onboard a Boston Dynamics Spot-legged robot. We present extensive experimental studies that validate this marsupial aerial / ground robot’s capacity to safely reassemble while in the airborne scouting phase without the need for wireless communication.
+
+\noindent The efforts described in previous papers have limited operational workspace considering the broader scope of the missions in field robotics. Expanding the operational envelope of field robotics missions beyond its current capacity requires deploying multiple teams of heterogeneous marsupial robotic system-of-systems capable of covering larger regions. Marsupial teaming is a concept that includes an aerial flying robot and a legged ground robot offering complimentary navigational capabilities. An additional benefit to such teaming is the land-to-recharge capability offered by the legged system, allowing the aerial agent to recharge while the legged robot continues its primary mission, essentially providing zero operational downtime. A fundamental capability to allow such large-scale robotic system-of-system deployment is a reassembling operation within a System-of-Systems framework. This operation relies exclusively on vision-based systems leveraging a Deep Learning framework, particularly robust under conditions of wireless communication disruptions. Unlike most real-world multi-robot system deployments that depend on wireless communication for coordinating essential tasks such as multi-agent rendezvous, our approach emphasizes the robustness of autonomous systems to perform their missions using onboard perception, in the event of communication failures or radio interference due to jamming cyber-attacks. 
+To this end, we propose a pipeline utilizing Deep Neural Network-based Vehicle-to-Vehicle detection from aerial perspectives, captured at typical cruising altitudes for Micro Aerial Vehicle (MAV) surveying operations, near the 400ft Above Ground Level threshold. We detail the minimal computing and sensing suite required for this operation, implemented on a fully autonomous microTiltrotor aircraft. This aircraft is capable of detecting, approaching, and landing on a Boston Dynamics Spot-legged robot. 
+
+\noindent \textbf{Contributions}
+
+\noindent The main contribution of this work relates to a purely vision-based landing approach leveraging a deep-learned architecture that runs completely on the palm-sized compute onboard a micro aerial vehicle making the approach immune to any communication failures or adversarial communication jamming cyber-attacks. Furthermore, our extensive experimental studies validate the ability of this marsupial aerial/ground robot team to safely reassemble during the airborne scouting phase without relying on wireless communication while maintaining robust behavior against disturbances like wind.
+
+\noindent \textbf{Interrelations}
+
+\noindent This work arms the marsupial robotic system of systems with fundamental capabilities that allow their deployment to wide-field large-scale settings. 
+
+\section{Part C -- \ApproachPartCHeading}
+
+\noindent The following paper focuses on providing fundamental LiDAR-based mapping capability to enable autonomous navigation in the wild.
+
+\noindent \textbf{Paper V}
+
+% \noindent Prateek Arora, Pau Alcolea Vila, Aiden Borghese, Stephen J. Carlson, David Feil-Seifer, Christos Papachristos, \textbf{UAV–based Foliage Plant Species Classification for Semantic Characterization of Pre–Fire Landscapes}, 2023 International Conference on Unmanned Aircraft Systems (ICUAS)
+
+\noindent \bibentry{arora2024uav}
+
+\noindent \textbf{Overview}
+
+\noindent While the previous paper focuses on enabling autonomy by proposing reassembling behavior, this work aims to provide mapping capabilities that would serve as a foundation for autonomous navigation and planning pipelines. We address the challenge of developing a system architecture to enable real-time autonomous volumetric mapping and semantic characterization of typical flat terrain landscapes often encountered in wide-field deployment such as sagebrush ecosystem landscapes commonly found in the Northern Nevada region. 
+The nature of the terrain presents certain challenges that make mapping such landscapes difficult, namely, a) the lack of tall vertical structures/features that are required for constraining LiDAR-based mapping to get a consistent map, and b) the presence of dynamic visual features due to swaying of sagebrush occupying the landscape rendering vision-based mapping ineffective. To this end, we propose a perception and multi-modal mapping architecture for an aerial robotic system that produces accurate and consistent reconstruction of the environment.
+
+\noindent \textbf{Contributions}
+
+\noindent This work contributes a perception and mapping architecture that: a) reconstructs LiDAR-based centimeter-level map, b) performs robust multi-modal sensor fusion Simultaneous Localization and Mapping (SLAM) utilizing LiDAR, IMU, and Differential GPS within a global optimization mapping framework, and c) leverages a gimbal-driven point-zoom camera for efficient real-time collection of close-up imagery of foliage for specific target plants. This enables real-time identification based on leaf micro-structure using Deep-Learned classification on a Neural Processing Unit. We present the associated systems, the overall hardware and software architecture, and a series of field deployment studies validating the proposed aerial robotic capabilities.
+
+\noindent \textbf{Interrelations}
+
+\noindent This work provides a consistent map that allows autonomous agents to navigate in the wild, without any prior 3d knowledge of the surrounding.
+
+\section{List of Publications}
+The following publications were achieved in the context of the author’s doctoral studies.
+\noindent \textbf{Peer Reviewed Conference Papers}
+\begin{itemize}
+% We will get "___" instead of author's name if the same name and order is repeated since we are following IEEEtran style
+    \item \bibentry{AP_ISVC_2020}
+    \item \bibentry{AP_AEROCONF_2021}
+    \item \bibentry{AP_ICRA_2021}
+    \item \bibentry{AP_IROS_2021}
+    \item \bibentry{carlson2022integrated}
+    \item \bibentry{carlson2022multi}
+    \item \bibentry{arora2022deep}
+    \item \bibentry{moore2023combined}
+    \item \bibentry{carlson2023towards}
+    \item \bibentry{arora2023deep}
+    \item \bibentry{carlson2023gannet}
+    \item \bibentry{arora2024uav}
+    % \item \bibentry{}
+\end{itemize}

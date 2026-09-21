@@ -1,0 +1,40 @@
+%Abstract Page
+
+\hbox{\ } \vspace{.7in}
+\renewcommand{\baselinestretch}{1}
+\small \normalsize
+
+\begin{center}
+\large{{ABSTRACT}}
+
+\vspace{3em}
+
+\end{center}
+\hspace{-.15in}
+\begin{tabular}{ll}
+% Towards overcoming adversarial challenges for autonomous systems in the wild for field robotics
+Title of Dissertation:    & {\large  ADDRESSING ADVERSARIAL CHALLENGES }\\
+&                     {\large  ENCOUNTERED DURING AUTONOMOUS ROBOTIC} \\
+&                     {\large  MISSIONS IN FIELD ROBOTICS   } \\
+\ \\
+&                          {\large  Prateek Arora} \\
+&                           {\large Doctor of Philosophy, 2025} \\
+\ \\
+Dissertation Directed by: & {\large  Dr. Christos Papachristos} \\
+&               {\large  Department of Computer Science and Engineering } \\
+\end{tabular}
+
+\vspace{3em}
+
+\renewcommand{\baselinestretch}{2}
+\large \normalsize
+
+Autonomous robots are increasingly being deployed in critical applications such as search and rescue, inspection of industrial and civilian infrastructure, surveillance missions as well as extraterrestrial planetary exploration. However, several such environments remain a challenge even for state-of-the-art robotic systems, presenting significant adversarial challenges for robotic mobility and resilient autonomy operations. For instance, search-and-rescue missions are usually characterized by partially collapsed infrastructure posing severe traversability and mobility challenges for robotic autonomy due to its geometrically constrained and unstructured setting, lack of communication infrastructure, and uneven terrain. These conditions test the limits of current robotic systems, which have shown success in environments that are large and unstructured but free of traversability and adversarial challenges.
+Conversely, environments with more open, wide-field settings, such as those encountered in the Northern Nevada region, offer a different set of challenges for robotic autonomy and mapping due to its broad scale and mostly flat terrain along with sagebrush foliage that sway in the presence of wind, essentially contributing dynamic features. In response to these facts, this study focuses on a) overcoming adversarial challenges encountered in the field deployment of autonomous robotic systems, and b) enabling robotic autonomy for wide-field and flat terrain foliage-covered landscapes via a heterogeneous system-of-systems deployment.
+
+Part A of this dissertation aims to address the adversarial challenges encountered in robotic field operations. More specifically, we focus on a) tackling traversability and mobility challenges for a wheeled mobile manipulator system in partially collapsed settings, and b) ensuring robust operation during sensory degradation such as adversarial attacks aimed at disrupting GPS for a micro aerial vehicle. The first sub-class of mobility challenges is addressed by leveraging mid-range traversability estimation graph-based backend which also allows early detection of terrain gaps presenting mobility challenges as well as an algorithm that focuses on environment alteration ensuring stable and valid configurations. The second sub-class of mobility challenges is addressed by deploying a heterogeneous robotic system-of-systems, armed with manipulation capabilities while also ferrying a fleet of microsized aerial agents, which can deploy through constricted apertures that marginally fit them in size, thus allowing them to act as scouts and resume the mission. The latter category of challenges involving GPS degradation is overcome by proposing an approach that relies on onboard computing and passive sensors. More specifically, a vision-based landing approach leveraging deep-learning-based terrain detection is proposed allowing landing at safe sites in the event of GPS disruption. The effectiveness of the proposed approach is demonstrated via experimental studies using a relevant autonomous system with onboard deployed algorithms that run in real time.
+
+Part B focuses on extending robotic operations to large areas with wide-field settings aiming to execute missions with long-term resilience. The vision in this work is to address this problem by deploying a fleet of marsupial robotic system-of-systems comprising a legged ground robot and an aerial robot. A fundamental capability required to achieve the teaming of marsupial units is vision-based reassembling of aerial and legged robots, resilient to any GPS degradation or adversarial attacks without relying on vehicle-to-vehicle communication. We address the System-of-Systems reassembling operation of a marsupial team relying solely on vision-based systems and assisted by Deep Learning. The target application domain is that of large-scale field surveying operations under the presence of wireless communication disruptions. While most real-world field deployments of multi-robot systems assume some degree of wireless communication to coordinate key tasks such as multiagent rendezvous, a desirable feature against unrecoverable communication failures or radio degradation due to jamming cyber-attacks is the ability for autonomous systems to robustly execute their mission with onboard perception. This is especially true for marsupial air / ground teams, wherein landing onboard the ground robot is required. We propose a pipeline that relies on Deep Neural Network-based Vehicle-to-Vehicle detection based on aerial views acquired by flying at typical altitudes for Micro Aerial Vehicle-based real-world surveying operations, such as near the border of the 400ft Above Ground Level window. We present the minimal computing and sensing suite that supports its execution onboard a fully autonomous microTiltrotor aircraft which detects, approaches, and lands onboard a Boston Dynamics Spot legged robot. We present extensive experimental studies that validate this marsupial aerial / ground robot’s capacity to safely reassemble while in the airborne scouting phase without the need for wireless communication.
+
+Part C of this dissertation focuses on lidar-based volumetric mapping as well as semantic characterization of the flat terrain landscape typically encountered in open, wide-field settings to aid autonomous navigation amongst other autonomous behaviors. Unlike other unstructured environments, the flat terrain landscape considered in this work offers unique challenges such as a lack of vertical structures for lidar-based mapping, and high
+dynamic movement of foliage due to propeller gush and wind poses a challenge for visual feature matching rendering purely vision-based mapping methods inadequate.

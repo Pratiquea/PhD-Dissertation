@@ -1,0 +1,82 @@
+%Chapter 1
+
+\renewcommand{\thechapter}{1}
+
+\chapter{Introduction}
+
+\section{Motivation}
+The Robotics research community has constantly turned to nature to derive inspiration not only for the mechanical design of robotic systems but also to develop various aspects of planning, perception, and control that are more efficient. For billions of years, nature has been the ultimate researcher, meticulously evolving myriad of creatures, each with its own set of skills and abilities tailored to their unique habitat, body, and objectives. The evolution journey has not been a random process, rather it has been an objectively targeted endeavor, with each species developing physical, perceptual, and behavioral traits intricately linked to their survival and adaptation needs. As a result, animals and humans have become highly specialized problem-solvers, honing their capabilities to tackle challenges specific to their ecological niches with remarkable efficiency, essentially making them repositories of vast, time-tested robust biological algorithms. Nature's extensive 'research and development' offers a treasure trove of knowledge that can be unraveled by studying the evolutionary blueprints of biological creatures that can guide us in creating more sophisticated, robust, and capable robotic systems. 
+
+In stark contrast, the field of robotics and artificial intelligence is relatively nascent, with only 60 years of research behind it. Nevertheless, within this short span, there's been remarkable progress in the development of autonomous robots and artificial intelligence with their versatility being showcased through a broad spectrum of applications, ranging from everyday personal tasks to critical operations such as search and rescue missions \cite{tomic2012toward, AP_IROS_2021,arora2022deep}, meticulous inspection of civilian infrastructure \cite{bircher2015structural,P_future_2,P_future_4,papachristos2016augmented,paul2011autonomous}, exploration of harsh subterranean environment \cite{khattak2019robust,P_future_1,P_future_5,P_future_11,papachristos2019autonomous} as well as planetary exploration \cite{johnson2020mars,lorenz2018dragonfly}. Relevant research in multi-modal resilient perception \cite{KEYFRAME_1,KEYFRAME_2,khattak2019visual,khattak2018marker}, path planning \cite{dang2019field}, and control have been foundational in fueling their success.
+Across all these applications, the primary objective is to provide fundamental capabilities to the respective autonomous systems with a certain set of foundational assumptions critical to their functional efficacy that are valid for the corresponding environment. However, challenges encountered during their deployment in real-world settings often violate these assumptions leading to sub-optimal solutions, necessitating an immediate need to address these problems. For instance, navigation policies for a wheeled robot are designed to avoid obstacles with the assumption of sufficient traction between the ground and the wheels as well as maintaining continuous ground contact. Although this may hold in most anthropogenic settings, such as offices and warehouses, the unpredictable nature of outdoor terrains usually encountered in field robotics can lead to deviations from the ideal conditions. Furthermore, there is an inherent assumption that the sub-systems will perform reliably and robustly failing to incorporate the possibility of adversarial attacks or degrading situations. The successful deployment of autonomous systems in wild, unstructured, and wide-field settings requires advanced cognitive capabilities to overcome the challenges offered by them.
+
+% Deployment of autonomous systems in the wild and field requires these systems to develop a higher level of intelligence to overcome challenges offered by the real world and develop algorithms that take these challenges into consideration for robustness. these challenges open more avenues for innovative research that had not been imagined before. 
+
+% However, to further push the envelope of robotic autonomy by providing robotics systems the ability to think and reason, we must look to nature’s millennia of innovation.
+
+To address these problems, and to enhance the resilience of robotic systems in particularly challenging environments, the focus of this thesis is threefold, namely a) \ApproachPartA, b) \ApproachPartB, and c) \ApproachPartC.
+
+% a) strategies for overcoming adversarial challenges offered by the unstructured environments in field robotics, b) marsupial teaming of autonomous systems for wide-field deployment, and c) fundamental lidar-based mapping capability.
+
+The first research topic focuses on providing intelligent capabilities to autonomous systems for resilient operation in adversarial events or settings. Within the context of this work, we deal with adversarial scenarios belonging to two major categories, namely, a) hostile environmental settings that pose mobility constraints such as partially collapsed structures, underground mines, etc, and b) disruptive events that degrade nominal functioning of subsystems such as GPS degradation or signal interference adversarial attacks. For the former, we leverage the manipulation capabilities of a Mobile Manipulation System, a 4-wheeled robot equipped with 6 degrees of freedom robotic arm, partly in combination with palm-sized quadrotors to overcome mobility constraints posed by the environment. For the latter category of challenges, we propose a vision-based pipeline that allows a flying vehicle to land appropriately in case of GPS failure relying on imagery captured onboard the vehicle. These fundamental capabilities are not restricted to such settings but can also be applied and integrated to achieve enhanced efficiency across robotic application domains and industries. Figure \ref{fig:part_a_ch1} presents a visual representation of physical adversarial challenges encountered during search-and-rescue missions.
+
+\begin{figure*}[!ht]
+\centering
+ \includegraphics[width=0.99\textwidth]{images/chapter_1/F_part_a_ch1.png}
+\caption{Indicative examples of adversarial challenges encountered during field missions that are addressed in this work. Images ``a'' and ``b'' depict a partially collapsed ground structure presenting mobility constraint that precludes traditional robotic locomotion. Image ``c'' presents another class of adversarial settings with only a small opening/ingress opportunity that offers a mobility challenge to a ground robotic agent.}\label{fig:part_a_ch1}
+\vspace{-2.5ex}
+\end{figure*}
+
+
+The second part of this research focuses on extending robotic operations to large areas with wide-field settings aiming to execute missions with long-term resilience. Recent works have presented promising small-scale approaches attempting to expand the operational envelope of their missions by undertaking tasks such as airborne surveillance over large-scale field locations in the wild \cite{carlson2022integrated,arora2022deep,carlson2022solar,carlson2022multi} and performing multi-day autonomous missions via self-sustained landing and recharging. However, even with self-sustainable systems, the Size, Weight, Area, and Power (SWAP) constraints limit the maximum battery capacity that these systems can carry which costs critical operational time during missions when replenishing the energy reserves, essentially preventing maximum utilization of the total operational capacity available. This requires a fleet of heterogeneous marsupial robotic system-of-systems providing two-fold benefits, a) marsupial teaming allows one agent to lend itself as a docking/recharging base, essentially benefitting from the other during operational downtime, and b) the numerous units of these system-of-systems can span over large-scale covering vast regions. In this work, we consider a marsupial team consisting of a legged ground robot and an aerial robot with the legged unit lending itself as a recharging base for the flying agents while simultaneously performing its independent mission. A fundamental capability to achieve the envisioned task is vision-based reassembling of aerial and legged robots, resilient to any GPS degradation or adversarial attacks without relying on vehicle-to-vehicle communication. To this end, an approach relying purely on vision leveraging appropriately trained Deep-Learned framework and custom-designed Fiducial-Marker setup is proposed and experimentally validated.
+
+\begin{figure*}[!ht]
+\centering
+ \includegraphics[width=0.99\textwidth]{images/chapter_1/F_part_b_ch1.png}
+\caption{caption}\label{fig:part_b_ch1}
+\vspace{-2.5ex}
+\end{figure*}
+
+% semantics can potentially be used to improve mapping
+The third part of this study focuses on lidar-based volumetric mapping as well as semantic characterization of the sagebrush ecosystem. Deployment of multiple marsupial robots over large-scale wide-field settings requires fundamental mapping capabilities to aid autonomous navigation amongst other autonomous behaviors. Unlike other unstructured environments, the terrain landscape considered in this work offers unique challenges, namely, a) the flat nature of the sagebrush landscape lacks tall vertical structures that anchor lidar-based mapping, and b) the high dynamic movement of sagebrush due to propeller gush and wind poses a challenge for visual feature matching rendering purely vision-based mapping methods inadequate. To this end, we propose a perception and mapping architecture of an aerial robotic system that is capable of a) LiDAR-based centimeter-level reconstruction, b) robust multi-modal sensor fusion Simultaneous Localization and Mapping (SLAM) leveraging LiDAR, IMU, Visual-Inertial Odometry, and Differential GPS in a global optimization mapping framework, as well as c) a gimbal-driven point-zoom camera for the efficient real-time collection of close-up imagery of foliage pertaining to specific target plants, to allow their real-time identification based on their leaf micro-structure, by leveraging Deep-Learned semantic segmentation that can be deployed on Neural compute stick.
+
+\begin{figure*}[!ht]
+\centering
+ \includegraphics[width=0.99\textwidth]{images/chapter_1/F_part_c_ch1.png}
+\caption{Illustrative example of the sagebrush landscape considered in this work.}\label{fig:part_c_ch1}
+\vspace{-2.5ex}
+\end{figure*}
+
+To enable autonomy on various scales and emphasize comprehensive experimental evaluation, the presented methods have been tested on different robotics platforms including, a) Wheeled Mobile Manipulation System (MMS), b) migratory Vertical Take-off and Landing, fixed-wing tiltrotor UAV, and c) a DJI M600 Pro Hexacopter UAV with additional sensor payload. The field evaluation activities for this project involved several deployments in the Northern Nevada region, including both unstructured wild terrain and human-established landscape as well as mock-up unstructured environments created indoors to emulate collapsed scenarios. 
+% Figure \ref{fig:part_c_ch1} captures 
+
+% To enable robust autonomy at various scales, my research focuses on aspects of planning, perception as well as control primarily for three different robotic systems, namely, a) Wheeled Mobile Manipulation System, b) migratory Vertical Take-off and Landing, fixed-wing tiltrotor UAV, and c) Hexacopter UAV. 
+% Inspired by nature, this thesis deals with an active perception framework for robots to develop algorithms that are efficient, effective, and purposive robots with onboard autonomy.
+
+% Active vision is a concept in computer vision and robotics that describes a system’s ability to control the focus of its attention rather than passively analyzing an entire scene. This is often achieved through physical motion or manipulation of the sensor or environment. It reflects the concept of “looking around” to gather information, mimicking the way humans and animals actively observe their surroundings. Active vision systems equipped with manipulation capabilities can also dynamically modify their environment and reconfigure certain aspects of their surroundings to their advantage. This allows the robots to lend themselves as interactive agents instead of being just an observation/data collection tool and perform meaningful actions that aid humans in accomplishing their objectives.
+% In real-world applications, active vision, and corresponding manipulation strategies could significantly enhance the capabilities of automated systems, such as industrial robots, food delivery robots, and search-and-rescue systems. For instance, an autonomous vehicle equipped with an active vision system can adjust its sensors to focus on specific areas of interest like pedestrians, road signs, or other vehicles. Similarly, in surveillance applications, an active vision system can concentrate on unusual movements or behavior, making the overall system more effective and efficient.
+% Thus, active vision forms a critical part of advanced AI systems, enabling them to interact more effectively with their environments.\
+
+\section{Approach}
+With the aim of addressing the above mentioned challenges, the research presented in this dissertation is categorized into three main themes. The first part presents techniques for overcoming mobility challenges for an autonomously navigating mobile manipulator platform and a visual servoing-based strategy for a micro aerial vehicle in the event of adversarial GPS failure. Subsequently, the second part focuses on extending the resilience of robotic systems-of-systems for wide-field robotic missions while aiming to reduce the reliance on human input, such as battery replacement for aerial vehicles. Finally, the third part presents a fundamental mapping capability for autonomous robots suited for wide, open fields relying on multiple sensor modalities. This section elaborates on the approach taken for solving the problems as well as the layout of the main research direction in each part.
+
+\noindent \textbf{Part A -- \ApproachPartAHeading}
+
+we deal with three main sub-sections in this part
+1) The first one deals with partial mobility constraints of MMS that can be categorized as either obstacles elevated above the ground or gaps in the ground plane that lack support to hold the robot. While most of the literature in planning has focused on avoiding the obstacles above ground, this work focuses on the latter category of obstacles.
+
+2)
+
+3)
+
+\noindent \textbf{Part B -- \ApproachPartBHeading}
+
+\noindent \textbf{Part C -- \ApproachPartCHeading}
+
+
+
+\section{Content}
+This dissertation is organized as follows. First, chapter 2 details the main contributions of each study and their relation with others. It is followed by Part A with three representative publications directly related to overcoming adversarial challenges in field robotics.
+Subsequently, Part B includes another two published papers regarding the marsupial teaming of robots for wide-field operation. Part C presents another fundamental mapping capability that is essential for wide-field characterization which can be extended to other domains of science such as fire sciences.
+
+
