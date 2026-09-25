@@ -19,7 +19,7 @@
 % https://tex.stackexchange.com/questions/567959/where-how-and-when-to-load-xcolor-options
 % since thesis class loads xcolor by default we can pass the dvipsnames option this way
 \PassOptionsToPackage{dvipsnames}{xcolor}
-\documentclass[12pt,\mydriver]{thesis}  %12pt is larger than 11pt
+\documentclass[12pt,\mydriver]{thesis} 
 
 \usepackage{titlesec}
    \titleformat{\chapter}
@@ -28,10 +28,14 @@
 % https://tex.stackexchange.com/questions/387937/bibentry-with-template-causes-error-lonely-item-perhaps-a-missing-list-enviro
 \makeatletter\let\saved@bibitem\@bibitem\makeatother
 \usepackage{tikz}
-\usepackage{times}
 \usepackage[USenglish]{babel}
 \usepackage{subcaption}
 \usepackage{graphicx}
+% uncomment for times new roman font
+\usepackage{times}
+% \usepackage[T1]{fontenc}
+% \usepackage{ebgaramond}
+
 \usepackage{cite}
 \usepackage{lscape}
 \usepackage{indentfirst}
@@ -41,14 +45,19 @@
 \usepackage{tabls}
 \usepackage{wrapfig}
 \usepackage{slashbox}
-\usepackage{subeqn}
+%\usepackage{subeqn}
 \usepackage{float}
 \usepackage{caption}
 \usepackage{supertabular}
+\usepackage{siunitx}
+\usepackage{booktabs}
 \usepackage{citesort}
 \usepackage{amsmath} % assumes amsmath package installed
 \usepackage{amssymb}  % assumes amsmath package installed
+% needs to be after amsmath and amssymb
+% \usepackage[ebgaramond]{newtxmath} 
 \usepackage{algorithm}
+\usepackage{pdfpages}
 \usepackage[noend]{algpseudocode}
 \usepackage[onehalfspacing]{setspace} %used for footnote spacing
 \DeclareMathAlphabet{\pazocal}{OMS}{zplm}{m}{n}
@@ -104,24 +113,36 @@
 \setlength{\cftchapnumwidth}{6em} %adds space between chapter/appendix and title in toc
 
 %hyperref should be the last package to include
-\usepackage[colorlinks=true,urlcolor=black,linkcolor=blue,citecolor=blue]{hyperref}
+% \usepackage[colorlinks=true,urlcolor=black,linkcolor=blue,citecolor=blue]{hyperref}
+\usepackage[hidelinks]{hyperref}
 \makeatletter\let\@bibitem\saved@bibitem\makeatother
 
-\newcommand{\ApproachPartA}{resilient autonomous behaviors under adversarial conditions in unstructured settings for field robotics}
-\newcommand{\ApproachPartB}{long-term resilience for wide-field robotics missions with marsupial aerial \& legged system-of-systems}
-\newcommand{\ApproachPartC}{fundamental LiDAR-based perception and multi-modal mapping capability}
+% \newcommand{\ApproachPartA}{resilient autonomous behaviors under adversarial conditions in unstructured settings for field robotics}
+% \newcommand{\ApproachPartB}{long-term resilience for wide-field robotics missions with marsupial aerial \& legged system-of-systems}
+% \newcommand{\ApproachPartC}{fundamental LiDAR-based perception and multi-modal mapping capability}
 
-\newcommand{\ApproachPartAHeading}{Resilient autonomous behaviors under adversarial conditions in unstructured settings for field robotics}
-\newcommand{\ApproachPartBHeading}{Long-term resilience for wide-field robotics missions with marsupial aerial \& legged system-of-systems}
-\newcommand{\ApproachPartCHeading}{Fundamental LiDAR-based perception and multi-modal mapping capability}
+% \newcommand{\ApproachPartAHeading}{Resilient autonomous behaviors under adversarial conditions in unstructured settings for field robotics}
+% \newcommand{\ApproachPartBHeading}{Long-term resilience for wide-field robotics missions with marsupial aerial \& legged system-of-systems}
+% \newcommand{\ApproachPartCHeading}{Fundamental LiDAR-based perception and multi-modal mapping capability}
 
-\newcommand{\ApproachPartACaps}{Resilient Autonomous Behaviors Under Adversarial Conditions in Unstructured Settings for Field Robotics}
-\newcommand{\ApproachPartBCaps}{Long-term Resilience for Wide-Field Robotics Missions with Marsupial Aerial \& Legged System-of-Systems}
-\newcommand{\ApproachPartCCaps}{Fundamental LiDAR-Based Perception and Multi-Modal Mapping Capability}
+% \newcommand{\ApproachPartACaps}{Resilient Autonomous Behaviors Under Adversarial Conditions in Unstructured Settings for Field Robotics}
+% \newcommand{\ApproachPartBCaps}{Long-term Resilience for Wide-Field Robotics Missions with Marsupial Aerial \& Legged System-of-Systems}
+% \newcommand{\ApproachPartCCaps}{Fundamental LiDAR-Based Perception and Multi-Modal Mapping Capability}
 
+\newcommand{\ApproachPartA}{overcoming manipulation challenges: agent agnostic non-prehensile manipulation of large ungraspable objects}
+\newcommand{\ApproachPartB}{overcoming mobility challenges: resilient autonomy in unstructured environments under degraded operating conditions}
+\newcommand{\ApproachPartC}{resilient large-scale field operations: fundamental capabilities for long-term field robotics missions}
+
+\newcommand{\ApproachPartAHeading}{Overcoming manipulation challenges: agent agnostic non-prehensile manipulation of large ungraspable objects}
+\newcommand{\ApproachPartBHeading}{Overcoming mobility challenges: resilient autonomy in unstructured environments under degraded operating conditions}
+\newcommand{\ApproachPartCHeading}{Resilient large-scale field operations: fundamental capabilities for long-term field robotics missions}
+
+\newcommand{\ApproachPartACaps}{Overcoming Manipulation Challenges: Agent Agnostic Non-Prehensile Manipulation of Large Ungraspable Objects}
+\newcommand{\ApproachPartBCaps}{Overcoming Mobility Challenges: Resilient Autonomy in Unstructured Environments under Degraded Operating Conditions}
+\newcommand{\ApproachPartCCaps}{Resilient Large-Scale Field Operations: Fundamental Capabilities for Long-Term Field Robotics Missions}
 
 \newcommand{\tbsp}{\rule{0pt}{18pt}} %used to get a vertical distance after \hline
-\renewcommand{\baselinestretch}{2}
+\renewcommand{\baselinestretch}{1.655}
 \setlength{\textwidth}{6.4in} \setlength{\textheight}{9in}
 \setlength{\topmargin}{-.55in}
 % \setlength{\topmargin}{0in}    % use this setting if the printer makes
@@ -132,14 +153,23 @@
 
 \hyphenation{tem-po-ral-ly}
 
+\makeatletter
+\providecommand{\bstctlcite}[1]{\@bsphack
+  \@for\@citeb:=#1\do{\edef\@citeb{\expandafter\@firstofone\@citeb}%
+    \if@filesw\immediate\write\@auxout{\string\citation{\@citeb}}\fi}%
+  \@esphack}
+\makeatother
+
 \begin{document}
+\bstctlcite{IEEEexample:BSTcontrol}
 \pagestyle{empty}
-\include{Abstract} %(must be first, required, non-numbered)
 \include{Titlepage} %(must follow Abstract, required, non-numbered)
 \include{Copyright} %(highly recommended, non-numbered)
+\includepdf[pages=1]{dr-committee-approval-6-member_filled.pdf}
+%Pages from this point start at lower-case Roman number i)
+\pagestyle{plain} \pagenumbering{roman} \setcounter{page}{1}
+\include{Abstract}
 
-%Pages from this point start at lower-case Roman number ii)
-\pagestyle{plain} \pagenumbering{roman} \setcounter{page}{2}
 
 % \phantomsection %create the correct anchor for the bookmark
 % \include{Preface}  %(if present, start at lower-case Roman number ii)
@@ -196,40 +226,42 @@
 
 %%%%%%%%%% Part A %%%%%%%%%%
 \phantomsection 
-\addcontentsline{toc}{chapter}{\ApproachPartACaps}
-\begin{Huge}
+\addcontentsline{toc}{chapter}{A \; \ApproachPartACaps}
+\begin{huge}
 \noindent Part A 
 
 \noindent \ApproachPartACaps     
-\end{Huge}
+\end{huge}
 \newpage
 \include{Chapter3}
-\include{Chapter4}
-\include{Chapter5}
+
 %%%%%%%%%% End Part A %%%%%%%%%%
 
 %%%%%%%%%% Part B %%%%%%%%%%
 \phantomsection 
-\addcontentsline{toc}{chapter}{\ApproachPartBCaps}
-\begin{Huge}
+\addcontentsline{toc}{chapter}{B \; \ApproachPartBCaps}
+\begin{huge}
 \noindent Part B 
 
 \noindent \ApproachPartBCaps     
-\end{Huge}
+\end{huge}
 \newpage
+\include{Chapter4}
+\include{Chapter5}
 \include{Chapter6}
 %%%%%%%%%% End Part B %%%%%%%%%%
 
 %%%%%%%%%% Part C %%%%%%%%%%
 \phantomsection 
-\addcontentsline{toc}{chapter}{\ApproachPartCCaps}
-\begin{Huge}
+\addcontentsline{toc}{chapter}{C \; \ApproachPartCCaps}
+\begin{huge}
 \noindent Part C 
 
 \noindent \ApproachPartCCaps     
-\end{Huge}
+\end{huge}
 \newpage
 \include{Chapter7}
+\include{Chapter8}
 %%%%%%%%%% End Part C %%%%%%%%%%
 \titleformat{\chapter}
 {\normalfont\large}{Appendix \thechapter:}{1em}{}

@@ -5,12 +5,35 @@
 
 \chapter{Contributions}
 This chapter summarizes the main concepts and contributions of each publication and subsection presented in the next three parts A, B, and C. These are aligned with the three research themes of this thesis as discussed in the introduction. 
-First, Part A comprises three papers presenting methods for overcoming adversarial challenges in unstructured environments for two different classes of robots, namely, a) Mobile Manipulation System (MMS), and b) Hybrid Tiltrotor Micro Aerial Vehicle. It is followed by Part B which presents one paper that proposes how fundamental capabilities can lend themselves as building blocks for marsupial teaming of legged and aerial robotic systems to allow wide-field deployment over large scale. Part C introduces a paper focusing on lidar-based mapping capability for flat terrain landscapes necessary for navigating often encountered in the wild.
+First, Part A presents a foundational work for addressing manipulation challenges encountered while dealing with large, ungraspable object in the real-world filed conditions. Second, Part B comprises three papers presenting methods for addressing mobility challenges in unstructured environments for two different classes of robots, namely, a) Mobile Manipulation System (MMS), and b) Hybrid Tiltrotor Micro Aerial Vehicle. Finally, Part C presents two papers that proposes how fundamental capabilities can lend themselves as building blocks for wide-field deployment over large scale by leveraging marsupial teaming of legged and aerial robotic systems as well as mapping and semantic characterization capability for vast flat terrain landscapes.
+%  marsupial teaming of legged and aerial robotic systems to allow wide-field deployment over large scale. Part C introduces a paper focusing on lidar-based mapping capability for flat terrain landscapes necessary for navigating often encountered in the wild.
 
 \section{Part A -- \ApproachPartAHeading}
-\noindent The following papers aim to provide advanced capabilities for robots to overcome adversarial challenges encountered in unstructured environments.
+
+\noindent The paper aim to provide advanced manipulation capabilities for robots to overcome non-prehensile challenges encountered while moving large objects.
 
 \noindent \textbf{Paper I}
+
+\noindent \bibentry{AP_ICRA_2026}
+
+\noindent \textbf{Overview}
+\noindent This work addresses the problem of point-to-point manipulation of a large, heavy, ungraspable object with non-trivial geometry, operating on field-like terrain that is rugged, compliant, and sufficiently high in friction that prohibits trivial slip-based motion. Contemporary manipulation research largely focuses on either dexterous manipulation of small objects for which grasp affordances are available, or non-prehensile pushing of large objects that remain indifferent to geometry and consequently restricts itself to convex, man-made shapes while avoiding complex motions such as toppling. Neither of the approaches address the constraints presented by field deployment, and that NASA's Moon-to-Mars vision of robotic surface infrastructure deployment makes concrete: objects that can be neither lifted nor slid. We propose a Deep Reinforcement Learning framework that explicitly learns the object's geometric structure embeddings and incorporate them into the policy, and in doing so allow complex motion sequences - pushing, tilting, rolling, and tumbling - to be leveraged rather than avoided, conditioned on the object's geometry and current pose. The policy takes as input the object's surface Pointcloud, surface Normals, and physical state, to emit a contact point and a physically admissible contact force to successfully move it towards the goal.
+
+\noindent \textbf{Contributions}
+
+\noindent The key contributions of this work are four-fold: a) a Deep Reinforcement Learning policy that infers from an object's geometric structure, scale, and physical state to jointly predict where contact should be made and what force should be applied, yielding a unified policy that generalizes across classes of primitive geometries while remaining agent-agnostic; b) a network architecture leveraging Pointer Attention mechanism, which selects the contact point by comparing a learned query against per-point embeddings rather than regressing an index directly, together with a combined mean-and-max pooling of those embeddings; c) a lightweight implementation in its execution which can be run in real-time by a typical field robot's onboard compute, even on CPU; and d) a massively parallelizable Reinforcement Learning environment and real-world manipulation training formulation, to be open-sourced, that can promote further research in forceful manipulation. We validate the approach in simulation, where the trained policy converges to the goal across randomly sampled object geometries and initial configurations, and experimentally, by deploying the policy without onto a Boston Dynamics Spot legged robot equipped with the Spot Arm to manipulate a parallelepiped and a cylindrical object exceeding nine kilograms across a compliant, high-friction surface, across multiple initial object poses and goal-relative positions.
+
+\noindent \textbf{Interrelations}
+
+\noindent This paper establishes the foundational manipulation capability to overcome real-world manipulation challenges encountered in the field, where the objects are large, ungraspable, and lie on terrain that precludes trivial behaviors like sliding. To this end, it contributes to the central objective of this dissertation, namely the pursuit of autonomy in the wild, by leveraging a generalized policy that operates across different object geometries without the need of engineering or fine-tuning per-object otherwise required in most contemporary works to manipulate them.
+% which the remainder of this dissertation builds. By enabling an autonomous system to deliberately reconfigure the placement of the large objects in its surroundings, it supplies the primitive that Part B subsequently applies in service of mobility, where the manipulation of loose entities in the environment is precisely what restores a traversable path to a robot that would otherwise remain entrapped.
+
+
+\section{Part B -- \ApproachPartBHeading}
+
+\noindent The following papers aim to provide advanced capabilities for robots to overcome mobility challenges encountered in unstructured environments.
+
+\noindent \textbf{Paper II}
 
 % \noindent Prateek Arora and Christos Papachristos, \textbf{Environment Reconfiguration Planning for Autonomous Robotic Manipulation to Overcome Mobility Constraints}, 2021 IEEE International Conference on Robotics and Automation (ICRA 2021)
 
@@ -30,7 +53,7 @@ First, Part A comprises three papers presenting methods for overcoming adversari
 
 \noindent In this paper, we develop a core solution to address adversarial mobility challenges encountered by a mobile manipulation system while navigating through unstructured environments that can be restored by leveraging objects available in the environment as tools and manipulating them to benefit the robot's primary exploration objective.
 
-\noindent \textbf{Paper II}
+\noindent \textbf{Paper III}
 
 % Prateek Arora and Christos Papachristos, \textbf{Mobile Manipulation–based Deployment of Micro Aerial Robot Scouts through Constricted Aperture-like Ingress Points}, 2021 IEEE International Conference on Intelligent Robots and Systems (IROS)
 
@@ -50,7 +73,7 @@ First, Part A comprises three papers presenting methods for overcoming adversari
 
 This paper focuses on another adversarial challenge that is frequently encountered during search and rescue missions and extends the operational envelope of robotic capabilities that remain unaddressed, essentially allowing robots to continue their mission where they would have otherwise terminated.
 
-\noindent \textbf{Paper III}
+\noindent \textbf{Paper IV}
 
 % Prateek Arora, Stephen J. Carlson, Tolga Karakurt, Christos Papachristos, \textbf{Deep-Learned Autonomous Landing Site Discovery for a Tiltrotor Micro Aerial Vehicle}, 2022 International Conference on Unmanned Aircraft Systems (ICUAS)
 
@@ -70,10 +93,10 @@ This paper focuses on another adversarial challenge that is frequently encounter
 
 \noindent This paper addresses a critical adversarial challenge to flying vehicles, i.e. the loss of positioning/communication due to subsystem failure or adversarial attack where the aerial agents are required to rely on onboard passive sensors like cameras.
 
-\section{Part B -- \ApproachPartBHeading}
+\section{Part C -- \ApproachPartCHeading}
 \noindent The following papers are related to expanding the operational capacity of robots to wide, open-field settings by allowing teaming of heterogeneous marsupial systems consisting of legged and aerial robots.
 
-\noindent \textbf{Paper IV}
+\noindent \textbf{Paper V}
 
 % Prateek Arora, Tolga Karakurt, Eleni Avlonitis, Stephen J. Carlson, Brandon Moore, David Feil-Seifer, Christos Papachristos, \textbf{Deep Learning–based Reassembling of an Aerial $\&$ Legged Marsupial Robotic System–of–Systems}, 2023 International Conference on Unmanned Aircraft Systems (ICUAS)
 
@@ -94,11 +117,10 @@ To this end, we propose a pipeline utilizing Deep Neural Network-based Vehicle-t
 
 \noindent This work arms the marsupial robotic system of systems with fundamental capabilities that allow their deployment to wide-field large-scale settings. 
 
-\section{Part C -- \ApproachPartCHeading}
 
-\noindent The following paper focuses on providing fundamental LiDAR-based mapping capability to enable autonomous navigation in the wild.
+% \noindent The following paper focuses on providing fundamental LiDAR-based mapping capability to enable autonomous navigation in the wild.
 
-\noindent \textbf{Paper V}
+\noindent \textbf{Paper VI}
 
 % \noindent Prateek Arora, Pau Alcolea Vila, Aiden Borghese, Stephen J. Carlson, David Feil-Seifer, Christos Papachristos, \textbf{UAV–based Foliage Plant Species Classification for Semantic Characterization of Pre–Fire Landscapes}, 2023 International Conference on Unmanned Aircraft Systems (ICUAS)
 

@@ -2,7 +2,8 @@
 
 
 @IEEEtranBSTCTL{IEEEexample:BSTcontrol,
-  CTLdash_repeated_names = "no"
+  CTLdash_repeated_names = "no",
+  CTLuse_alt_spacing = "no"
 }
 
 
@@ -477,7 +478,7 @@
 
 
 
-@software{Wada_Labelme_Image_Polygonal,
+@misc{Wada_Labelme_Image_Polygonal,
 author = {Wada, Kentaro},
 doi = {10.5281/zenodo.5711226},
 license = {GPL-3},
@@ -494,7 +495,7 @@ url = {https://github.com/wkentaro/labelme}
 }
 
 
-@inproceedings{brommer2020,
+@article{brommer2020,
    author   = {Brommer, Christian and Jung, Roland and Steinbrener, Jan and Weiss, Stephan},
    doi      = {10.1109/LRA.2020.3043195},
    journal  = {IEEE Robotics and Automation Letters},
@@ -517,7 +518,7 @@ url = {https://github.com/wkentaro/labelme}
                 editor      = "Anis Koubaa",
                 booktitle   = "Robot Operating System (ROS) The Complete Reference, Volume 2",
                 publisher   = "Springer",
-                year = “2017”,
+                year = "2017",
 }
 
 @inproceedings{arora2024uav,
@@ -829,15 +830,6 @@ url = {https://github.com/wkentaro/labelme}
   organization={IEEE}
 }
 
-@inproceedings{papachristos2013linear,
-  title={Linear quadratic optimal trajectory-tracking control of a longitudinal thrust vectoring-enabled unmanned Tri-TiltRotor},
-  author={Papachristos, Christos and Alexis, Kostas and Tzes, Anthony},
-  booktitle={IECON 2013-39th Annual Conference of the IEEE Industrial Electronics Society},
-  pages={4174--4179},
-  year={2013},
-  organization={IEEE}
-}
-
 @phdthesis{papachristos2015design,
   title={Design, control, and autonomous navigation of tilt--rotor unmanned aerial vehicles},
   author={Papachristos, Christos},
@@ -926,8 +918,13 @@ url = {https://github.com/wkentaro/labelme}
 }
 %  pages={\emph{to appear}},
 
-
-
+@inproceedings{AP_ICRA_2026,
+  author={Arora, Prateek and Papachristos, Christos},
+  title={Geometry--aware Deep Reinforcement Learning for Nonprehensile Manipulation of Large \& Ungraspable Objects using a Mobile Robot},
+  booktitle={2026 Pre-Print arXiv},
+  year={2026},
+  organization={arXiv}
+}
 
 
 
@@ -1005,15 +1002,7 @@ pages={6423-6430},
 url={https://github.com/ethz-asl/StructuralInspectionPlanner},
 }
 
-@article{SIP_AURO_2015,
-year={2015},
-journal={Autonomous Robots},
-title={Three-dimensional Coverage Path Planning via Viewpoint Resampling and Tour Optimization for Aerial Robots  },
-publisher={Springer US},
-author="{A. Bircher, M. Kamel, K. Alexis, M. Burri, P. Oettershagen, S. Omari, T. Mantel and R. Siegwart}",
-pages={1-25},
-language={English}
-}
+
 
 @article{balta2017integrated,
   title={Integrated Data Management for a Fleet of Search-and-rescue Robots},
@@ -3199,27 +3188,6 @@ year = {2018}
   doi={10.1109/CVPR.2013.179}
 }
 
-@article{caprari2012highly,
-  title={Highly compact robots for inspection of power plants},
-  author={Caprari, Gilles and Breitenmoser, Andreas and Fischer, Wolfgang and H{\"u}rzeler, Christoph and T{\^a}che, Fabien and Siegwart, Roland and Nguyen, Olivier and Moser, Roland and Schoeneich, Patrick and Mondada, Francesco},
-  journal={Journal of Field Robotics},
-  volume={29},
-  number={1},
-  pages={47--68},
-  year={2012},
-  publisher={Wiley Online Library}
-}
-
-@article{SIP_AURO_2015,
-year={2015},
-journal={Autonomous Robots},
-title={Three-dimensional Coverage Path Planning via Viewpoint Resampling and Tour Optimization for Aerial Robots  },
-publisher={Springer US},
-author="{A. Bircher, M. Kamel, K. Alexis, M. Burri, P. Oettershagen, S. Omari, T. Mantel and R. Siegwart}",
-pages={1-25},
-language={English}
-}
-
 @article{michael2012collaborative,
   title={Collaborative mapping of an earthquake-damaged building via ground and aerial robots},
   author={Michael, Nathan and Shen, Shaojie and Mohta, Kartik and Mulgaonkar, Yash and Kumar, Vijay and Nagatani, Keiji and Okada, Yoshito and Kiribayashi, Seiga and Otake, Kazuki and Yoshida, Kazuya and others},
@@ -3235,544 +3203,6 @@ language={English}
 
 
 
-@article{rinaldi2014pid,
-  title={PID and LQ regulation of a multirotor attitude: Mathematical modelling, simulations and experimental results},
-  author={Rinaldi, Finaldi and Gargioli, Alessio and Quagliotti, Fulvia},
-  journal={Journal of Intelligent \& Robotic Systems},
-  volume={73},
-  number={1},
-  pages={33--50},
-  year={2014},
-  publisher={Springer}
-}
-
-@inproceedings{park2004new,
-  title={A new nonlinear guidance logic for trajectory tracking},
-  author={Park, Sanghyuk and Deyst, John and How, Jonathan},
-  booktitle={AIAA guidance, navigation, and control conference and exhibit},
-  pages={4900},
-  year={2004}
-}
-
-@book{yechout2003introduction,
-  title={Introduction to aircraft flight mechanics},
-  author={Yechout, Thomas R},
-  year={2003},
-  publisher={Aiaa}
-}
-
-@book{tischler1996advances,
-  title={Advances in aircraft flight control},
-  author={Tischler, Mark B},
-  year={1996},
-  publisher={CRC Press}
-}
-
-@book{bertin2021aerodynamics,
-  title={Aerodynamics for engineers},
-  author={Bertin, John J and Cummings, Russell M},
-  year={2021},
-  publisher={Cambridge University Press}
-}
-
-@article{bolsunovsky2001flying,
-  title={Flying wing—problems and decisions},
-  author={Bolsunovsky, AL and Buzoverya, NP and Gurevich, BI and Denisov, VE and Dunaevsky, AI and Shkadov, LM and Sonin, OV and Udzhuhu, AJ and Zhurihin, JP},
-  journal={Aircraft design},
-  volume={4},
-  number={4},
-  pages={193--219},
-  year={2001},
-  publisher={Elsevier}
-}
-
-@article{tomac2014predictions,
-  title={Predictions of stability and control for a flying wing},
-  author={Tomac, Maximilian and Stenfelt, Gloria},
-  journal={Aerospace Science and Technology},
-  volume={39},
-  pages={179--186},
-  year={2014},
-  publisher={Elsevier}
-}
-
-
-
-@inproceedings{bachmann2005utility,
-  title={Utility of a sensor platform capable of aerial and terrestrial locomotion},
-  author={Bachmann, R. and Boria, F.J. and Ifju, P.G. and Quinn, R.D. and Kline, J.E. and Vaidyanathan, R.},
-  booktitle={Advanced Intelligent Mechatronics. Proceedings, 2005 IEEE/ASME International Conference on},
-  pages={1581--1586},
-  year={2005},
-  organization={IEEE}
-}
-
-@phdthesis{polakowski2012improved,
-  title={An Improved Lightweight Micro Scale Vehicle Capable of Aerial and Terrestrial Locomotion},
-  author={Polakowski, M.R.},
-  year={2012},
-  school={Case Western Reserve University}
-}
-
-@article{bachmann2009biologically,
-  title={A biologically inspired micro-vehicle capable of aerial and terrestrial locomotion},
-  author={Bachmann, R.J. and Boria, F.J. and Vaidyanathan, R. and Ifju, P.G. and Quinn, R.D.},
-  journal={Mechanism and Machine Theory},
-  volume={44},
-  number={3},
-  pages={513--526},
-  year={2009},
-  publisher={Elsevier}
-}
-
-@inproceedings{bachmann2009drive,
-  title={Drive train design enabling locomotion transition of a small hybrid air-land vehicle},
-  author={Bachmann, R.J. and Vaidyanathan, R. and Quinn, R.D.},
-  booktitle={Intelligent Robots and Systems, 2009. IROS 2009. IEEE/RSJ International Conference on},
-  pages={5647--5652},
-  year={2009},
-  organization={IEEE}
-}
-
-@article{bachmann2008miniature,
-  title={A Miniature Vehicle with Extended Aerial and Terrestrial Mobility},
-  author={Bachmann, R.J. and Vaidyanathan, R. and Boria, F.J. and Pluta, J. and Kiihne, J. and Taylor, B.K. and Bledsoe, R.H. and Ifju, P.G. and Quinn, R.D.},
-  journal={Flying Insects and Robots},
-  year={2008}
-}
-
-
-% Books
-@book{floreano2009flying,
-  title={Flying Insects and Robots},
-  author={Floreano, D. and Zufferey, J.C. and Srinivasan, M.V. and Ellington, C.},
-  isbn={9783540893929},
-  url={http://books.google.com/books?id=qS-PSsQRnFUC},
-  year={2009},
-  publisher={Springer}
-}
-
-
-
-@inproceedings{boria2005sensor,
-  title={A sensor platform capable of aerial and terrestrial locomotion},
-  author={Boria, F.J. and Bachmann, R.J. and Ifju, P.G. and Quinn, R.D. and Vaidyanathan, R. and Perry, C. and Wagener, J.},
-  booktitle={Intelligent Robots and Systems, 2005.(IROS 2005). 2005 IEEE/RSJ International Conference on},
-  pages={3959--3964},
-  year={2005},
-  organization={IEEE}
-}
-
-@inproceedings{whitty2009development,
-  title={Development of the MAVSTAR micro aerial vehicle and base station for IMAV09},
-  author={Whitty, M. and Mak, L.C. and Taprell, D. and Ma, A. and Lee, S. and Ng, C.Y. and Robinson, N. and Xiao, H.},
-  booktitle={4th US-European Workshop and Flight Competition for Micro Air Vehicles},
-  year={2009}
-}
-
-@article{doyle2012avian,
-  title={An avian-inspired passive mechanism for quadrotor perching},
-  author={Doyle, C.E. and Bird, J.J. and Isom, T.A. and Kallman, J.C. and Bareiss, D.F. and Dunlop, D.J. and King, R.J. and Abbott, J.J. and Minor, M.A.},
-  year={2012},
-  publisher={IEEE}
-}
-
-@article{yu2012bio,
-  title={On a bio-inspired amphibious robot capable of multimodal motion},
-  author={Yu, J. and Ding, R. and Yang, Q. and Tan, M. and Wang, W. and Zhang, J.},
-  journal={Mechatronics, IEEE/ASME Transactions on},
-  volume={17},
-  number={5},
-  pages={847--856},
-  year={2012},
-  publisher={IEEE}
-}
-
-@article{yang2015survey,
-  title={Survey on the novel hybrid aquatic--aerial amphibious aircraft: Aquatic unmanned aerial vehicle (AquaUAV)},
-  author={Yang, Xingbang and Wang, Tianmiao and Liang, Jianhong and Yao, Guocai and Liu, Miao},
-  journal={Progress in Aerospace Sciences},
-  volume={74},
-  pages={131--151},
-  year={2015},
-  publisher={Elsevier}
-}
-
-
-@inproceedings{lock2012design,
-  title={Design and experimental verification of a biologically inspired multi-modal wing for aerial-aquatic robotic vehicles},
-  author={Lock, R.J. and Vaidyanathan, R. and Burgess, S.C.},
-  booktitle={Biomedical Robotics and Biomechatronics (BioRob), 2012 4th IEEE RAS \& EMBS International Conference on},
-  pages={681--687},
-  year={2012},
-  organization={IEEE}
-}
-
-@phdthesis{larson2011development,
-  title={DEVELOPMENT AND TESTING OF AN ACTIVE PERCHING SYSTEM},
-  author={LARSON, A.},
-  year={2011},
-  school={Oklahoma State University}
-}
-
-@article{Bachmann2009513,
-  title = {A biologically inspired micro--vehicle capable of aerial and terrestrial locomotion},
-  journal = {Mechanism and Machine Theory},
-  volume = {44},
-  number = {3},
-  pages = {513--526},
-  year = {2009},
-  note = {Special Issue on Bio-Inspired Mechanism Engineering},
-  issn = {0094-114X},
-  doi = {10.1016/j.mechmachtheory.2008.08.008},
-  url = {http://www.sciencedirect.com/science/article/pii/S0094114X08001808},
-  author = {Richard J. Bachmann and Frank J. Boria and Ravi Vaidyanathan and Peter G. Ifju and Roger D. Quinn},
-}
-
-@inproceedings{desbiens2010hybrid,
-  title={Hybrid aerial and scansorial robotics},
-  author={Desbiens, A.L. and Asbeck, A. and Cutkosky, M.},
-  booktitle={Robotics and Automation (ICRA), 2010 IEEE International Conference on},
-  pages={72--77},
-  year={2010},
-  organization={IEEE}
-}
-
-@inproceedings{kovac2011epfl,
-  title={The EPFL jumpglider: A hybrid jumping and gliding robot with rigid or folding wings},
-  author={Kovac, M. and Hraiz, W. and Fauria, O. and Zufferey, J.C. and Floreano, D.},
-  booktitle={Robotics and Biomimetics (ROBIO), 2011 IEEE International Conference on},
-  pages={1503--1508},
-  year={2011},
-  organization={IEEE}
-}
-
-@INPROCEEDINGS{6181502,
-author={Kovac, M. and Hraiz, W. and Fauria, O. and Zufferey, J.-C. and Floreano, D.},
-booktitle={Robotics and Biomimetics (ROBIO), 2011 IEEE International Conference on}, title={The EPFL jumpglider: A hybrid jumping and gliding robot with rigid or folding wings},
-year={2011},
-month={dec.},
-volume={},
-number={},
-pages={1503 -1508},
-keywords={EPFL jumpglider;folding wings;gliding locomotion;gliding robot;hybrid locomotion principle;miniature jumping robots;rigid wings;steered hybrid jumping;systematic evaluation;legged locomotion;},
-doi={10.1109/ROBIO.2011.6181502},
-ISSN={},}
-
-@article{desbiens2011landing,
-  title={Landing, perching and taking off from vertical surfaces},
-  author={Desbiens, A.L. and Asbeck, A.T. and Cutkosky, M.R.},
-  journal={The International Journal of Robotics Research},
-  volume={30},
-  number={3},
-  pages={355--370},
-  year={2011},
-  publisher={SAGE Publications}
-}
-
-@inproceedings{rudakevych2007man,
-  title={A man portable hybrid UAV/UGV system},
-  author={Rudakevych, P. and Yamauchi, B.},
-  booktitle={Defense and Security Symposium},
-  pages={65611B--65611B},
-  year={2007},
-  organization={International Society for Optics and Photonics}
-}
-
-@phdthesis{doyle2011avian,
-  title={Avian-inspired passive landing mechanisms for perching rotorcraft},
-  author={Doyle, C.E.},
-  year={2011},
-  school={The University of Utah}
-}
-
-@phdthesis{moses2010durable,
-  title={A Durable Terrestrial Drive Train for a Small Air Vehicle},
-  author={MOSES, K.C.},
-  year={2010},
-  school={Case Western Reserve University}
-}
-
-@article{cutkosky2008bio,
-  title={Bio-Inspired Perching and Crawling Air Vehicles},
-  author={Cutkosky, M.R. and Desbiens, A.L.},
-  year={2008}
-}
-
-@inproceedings{kossett2010design,
-  title={Design of an improved land/air miniature robot},
-  author={Kossett, A. and D'Sa, R. and Purvey, J. and Papanikolopoulos, N.},
-  booktitle={Robotics and Automation (ICRA), 2010 IEEE International Conference on},
-  pages={632--637},
-  year={2010},
-  organization={IEEE}
-}
-
-@INPROCEEDINGS{5509453,
-author={Kossett, A. and D'Sa, R. and Purvey, J. and Papanikolopoulos, N.},
-booktitle={Robotics and Automation (ICRA), 2010 IEEE International Conference on}, title={Design of an improved land/air miniature robot},
-year={2010},
-month={may},
-volume={},
-number={},
-pages={632 -637},
-keywords={ground travel;improved land-air miniature robot;inadequate control electronics;insufficient landing gear;miniature hybrid-locomotion robots;overheating motors;rotary-wing flight;small ground robots;aerospace control;microrobots;mobile robots;remotely operated vehicles;},
-doi={10.1109/ROBOT.2010.5509453},
-ISSN={1050-4729},}
-
-@article{hasnan2011first,
-  title={First Design and Testing of an Unmanned Three-mode Vehicle},
-  author={Hasnan, K. and Wahab, A.A. and others},
-  journal={International Journal on Advanced Science, Engineering and Information Technology},
-  volume={2},
-  number={1},
-  pages={13--20},
-  year={2011}
-}
-
-@article{peterson2011wing,
-  title={A wing-assisted running robot and implications for avian flight evolution},
-  author={Peterson, K. and Birkmeyer, P. and Dudley, R. and Fearing, RS},
-  journal={Bioinspiration \& Biomimetics},
-  volume={6},
-  number={4},
-  pages={046008},
-  year={2011},
-  publisher={IOP Publishing}
-}
-
-@inproceedings{kossett2011robust,
-  title={A robust miniature robot design for land/air hybrid locomotion},
-  author={Kossett, A. and Papanikolopoulos, N.},
-  booktitle={Robotics and Automation (ICRA), 2011 IEEE International Conference on},
-  pages={4595--4600},
-  year={2011},
-  organization={IEEE}
-}
-
-
-
-
-
-% Self-Righting Mechanisms 
-@article{klaptocz2012active,
-  title={An Active Uprighting Mechanism for Flying Robots},
-  author={Klaptocz, A. and Daler, L. and Briod, A. and Zufferey, J. and Floreano, D. and others},
-  year={2012},
-  publisher={IEEE}
-}
-
-@ARTICLE{6213136,
-author={Klaptocz, A. and Daler, L. and Briod, A. and Zufferey, J-.C. and Floreano, D.},
-journal={Robotics, IEEE Transactions on}, title={An Active Uprighting Mechanism for Flying Robots},
-year={2012},
-month={oct. },
-volume={28},
-number={5},
-pages={1152 -1157},
-keywords={},
-doi={10.1109/TRO.2012.2201309},
-ISSN={1552-3098},}
-
-
-
-
-@inproceedings{aktas2014low,
-  title={A low cost prototyping approach for design analysis and flight testing of the turac vtol uav},
-  author={Aktas, Yucel Orkut and Ozdemir, Ugur and Dereli, Yasin and Tarhan, Ahmed Farabi and Cetin, Aykut and Vuruskan, Aslihan and Yuksek, Burak and Cengiz, Hande and Basdemir, Serkan and Ucar, Mesut and others},
-  booktitle={2014 International Conference on Unmanned Aircraft Systems (ICUAS)},
-  pages={1029--1039},
-  year={2014},
-  organization={IEEE}
-}
-
-% Woah! Not only is this citing the OrangeHawk VTOL, but they also used my renderings for the Beard/Mclain UAV Book!
-@inproceedings{bautista2017modeling,
-  title={Modeling and analysis of a tricopter/flying-wing convertible uav with tilt-rotors},
-  author={Bautista, Jose A and Osorio, Antonio and Lozano, Rogelio},
-  booktitle={2017 International Conference on Unmanned Aircraft Systems (ICUAS)},
-  pages={672--681},
-  year={2017},
-  organization={IEEE}
-}
-
-
-@article{chen2017control,
-  title={Control and flight test of a tilt-rotor unmanned aerial vehicle},
-  author={Chen, Chao and Zhang, Jiyang and Zhang, Daibing and Shen, Lincheng},
-  journal={International Journal of Advanced Robotic Systems},
-  volume={14},
-  number={1},
-  pages={1729881416678141},
-  year={2017},
-  publisher={SAGE Publications Sage UK: London, England}
-}
-
-@book{collins2016system,
-  title={System Design and Nonlinear State-Dependent Riccati Equation Control of an Autonomous Y-4 Tilt-Rotor Aerobot for Martian Exploration},
-  author={Collins, Nathan Scott},
-  year={2016},
-  publisher={University of Surrey (United Kingdom)}
-}
-
-
-
-
-
-
-
-
-
-% VTOL Tricopter Fixed-Wings
-@inproceedings{chao2016mathematical,
-  title={Mathematical modeling and control of a tiltrotor UAV},
-  author={Chao, Chen and Lincheng, Shen and Daibing, Zhang and Jiyang, Zhang},
-  booktitle={2016 IEEE International Conference on Information and Automation (ICIA)},
-  year={2016},
-  organization={IEEE}
-}
-
-@misc{sloan2020remotely,
-  title={Remotely controlled VTOL aircraft},
-  author={Sloan, Adam Riley and Miller, Nathaniel},
-  year={2020},
-  month={feb},
-  publisher={Google Patents},
-  note={US Patent 10,562,623}
-}
-
-@article{srigrarom2016development,
-  title={Development of flight control for UGS Tri-copter MAV},
-  author={Srigrarom, Sutthiphong and Teo, Wei Kang and Quek, Jun Kheng and Lim, Jing Jie},
-  journal={Journal of Unmanned System Technology},
-  volume={4},
-  number={1},
-  year={2016},
-  publisher={Unisys}
-}
-
-@inproceedings{haider2019modeling,
-  title={Modeling, Design and Implementation of Hybrid Fixed-Wing Tri-copter},
-  author={Haider, Zarrar and Atif, Muhammad Shahzaib and Mansoor, Suleman and Bhatti, Muhammad Nouman},
-  booktitle={2019 22nd International Multitopic Conference (INMIC)},
-  pages={1--6},
-  year={2019},
-  organization={IEEE}
-}
-
-
-
-% Collections/Orrerys/Reviews/Survey
-@inproceedings{saeed2015review,
-  title={A review on the platform design, dynamic modeling and control of hybrid UAVs},
-  author={Saeed, Adnan S and Younes, Ahmad Bani and Islam, Shafiqul and Dias, Jorge and Seneviratne, Lakmal and Cai, Guowei},
-  booktitle={2015 International Conference on Unmanned Aircraft Systems (ICUAS)},
-  pages={806--815},
-  year={2015},
-  organization={IEEE}
-}
-
-@article{herbst2016conceptual,
-  title={Conceptual design studies of vertical takeoff and landing remotely piloted aircraft systems for hybrid missions},
-  author={Herbst, S and Wortmann, G and Hornung, M},
-  journal={CEAS Aeronautical Journal},
-  volume={7},
-  number={1},
-  pages={135--148},
-  year={2016},
-  publisher={Springer}
-}
-
-@article{saeed2018survey,
-  title={A survey of hybrid unmanned aerial vehicles},
-  author={Saeed, Adnan S and Younes, Ahmad Bani and Cai, Chenxiao and Cai, Guowei},
-  journal={Progress in Aerospace Sciences},
-  volume={98},
-  pages={91--105},
-  year={2018},
-  publisher={Elsevier}
-}
-
-@article{floreano2015science,
-  title={Science, technology and the future of small autonomous drones},
-  author={Floreano, Dario and Wood, Robert J},
-  journal={Nature},
-  volume={521},
-  number={7553},
-  pages={460--466},
-  year={2015},
-  publisher={Nature Publishing Group}
-}
-
-
-
-
-
-
-% ETH Solar Paper
-@phdthesis{noth2008design,
-  title={Design of solar powered airplanes for continous flight},
-  author={Noth, Andre},
-  year={2008},
-  school={ETH Zurich}
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-% Migratory Papers
-@inproceedings{eubank2010unattended,
-  title={Unattended operation of an autonomous seaplane for persistent surface and airborne ocean monitoring},
-  author={Eubank, R and Atkins, E and Meadows, G},
-  booktitle={OCEANS 2010 MTS/IEEE SEATTLE},
-  pages={1--8},
-  year={2010},
-  organization={IEEE}
-}
-
-@phdthesis{vandermey2011tilt,
-  title={A tilt rotor uav for long endurance operations in remote environments},
-  author={VanderMey, Josiah T},
-  year={2011},
-  school={Massachusetts Institute of Technology}
-}
-
-% SUWAVE Migratory Papers
-@article{peloquin2016design,
-  title={Design of a passive vertical takeoff and landing aquatic UAV},
-  author={Peloquin, Richard-Alexandre and Thibault, Dominik and Desbiens, Alexis Lussier},
-  journal={IEEE Robotics and Automation Letters},
-  volume={2},
-  number={2},
-  pages={381--388},
-  year={2016},
-  publisher={IEEE}
-}
-
-@article{tetreault2020active,
-  title={Active Vertical Takeoff of an Aquatic UAV},
-  author={T{\'e}treault, {\'E}tienne and Rancourt, David and Desbiens, Alexis Lussier},
-  journal={IEEE Robotics and Automation Letters},
-  volume={5},
-  number={3},
-  pages={4844--4851},
-  year={2020},
-  publisher={IEEE}
-}
-
-
-
-% Modern Papers
 @inproceedings{papachristos2011design,
   title={Design and experimental attitude control of an unmanned tilt-rotor aerial vehicle},
   author={Papachristos, Christos and Alexis, Kostas and Tzes, Anthony},
@@ -3798,565 +3228,6 @@ ISSN={1552-3098},}
 
 
 %%%%%%%%%%%%%%%%%%%%%% My own paper(s)
-@inproceedings{carlson2014hybrid,
-  title={A hybrid tricopter/flying-wing vtol uav},
-  author={Carlson, Stephen},
-  booktitle={52nd Aerospace Sciences Meeting},
-  pages={0016},
-  year={2014}
-}
-
-@misc{carlson2021minihawk_github,
-  title = {{MiniHawk}-{VTOL}},
-  url = {https://github.com/StephenCarlson/MiniHawk-VTOL},
-  abstract = {Artwork for the MiniHawk VTOL, a 3D-Printed Tricopter/Fixed-wing hybrid aircraft.},
-  urldate = {2021-03-01},
-  author = {Carlson, Steve},
-  month = {feb},
-  year = {2021},
-  note = {original-date: 2020-06-15T22:15:39Z}
-}
-
-% Minor Sources, Reference
-@misc{sunpower2020gen3_pdf,
-  type = {Text},
-  title = {{SunPower} {Maxeon} {Gen} {III} {Solar} {Cells}},
-  url = {https://us.sunpower.com/solar-resources/sunpower-maxeon-gen-iii-solar-cells},
-  language = {en},
-  urldate = {2021-03-04},
-  journal = {SunPower - United States},
-  author = {{SunPower}},
-  month = {oct},
-  year = {2020},
-}
-
-@misc{hinst2021minihawk_video,
-  title = {{MiniHawk} {RealFlight} 9.5 with {ArduPilot} {SITL} - {YouTube}},
-  url = {https://www.youtube.com/watch?v=bEYFqMf6CiY},
-  urldate = {2021-03-01},
-  author = {Hinst, Adrian Nagy},
-  month = {jan},
-  year = {2021}
-}
-
-
-% XFLR5 Analysis Citation
-@misc{deperrois2010xflr5,
-  title={XFLR5 Stability and Analysis},
-  url = {http://www.xflr5.tech/docs/XFLR5_and_Stability_analysis.pdf},
-  author={Deperrois, A},
-  year={2010},
-  publisher={XFLR5}
-}
-
-% PID Tuning Method
-@article{ziegler1942optimum,
-  title={Optimum settings for automatic controllers},
-  author={Ziegler, John G and Nichols, Nathaniel B and others},
-  journal={trans. ASME},
-  volume={64},
-  number={11},
-  year={1942}
-}
-
-% Useful as comparison for other BWB flying wing designs, uses MH45 airfoil
-@article{paudel2016aerodynamic,
-  title={Aerodynamic and stability analysis of blended wing body aircraft},
-  author={Paudel, Sanjiv and Rana, Shailendra and Ghimire, Saugat and Subedi, Kshitiz Kumar and Bhattrai, Sudip},
-  journal={International Journal of Mechanical Engineering and Applications},
-  volume={4},
-  number={4},
-  pages={143--151},
-  year={2016},
-  publisher={Science Publishing Group}
-}
-
-
-% Flight Stack VTOL Ecology
-@misc{px4_eflite_documentation,
-  title = {E-flite {Convergence} {Tiltrotor} {VTOL} ({Pixfalcon}) {\textbar} {PX4} {User} {Guide}},
-  url = {https://docs.px4.io/master/en/frames_vtol/vtol_tiltrotor_eflite_convergence_pixfalcon.html},
-  abstract = {PX4 is the Professional Autopilot. Developed by world-class developers from industry and academia, and supported by an active world wide community, it powers all kinds of vehicles from racing and cargo drones through to ground vehicles and submersibles.},
-  urldate = {2021-03-07},
-}
-
-@misc{ardupilot_tilt_documentation,
-  title = {Tilt {Rotor} {Planes} — {Plane} documentation},
-  url = {https://ardupilot.org/plane/docs/guide-tilt-rotor.html},
-  urldate = {2021-03-07},
-}
-
-
-
-
-% General Flight Controller Papers:
-@inproceedings{zhang2021best,
-  title={Which Is the Best Real-Time Operating System for Drones? Evaluation of the Real-Time Characteristics of NuttX and ChibiOS},
-  author={Zhang, Mingyang and Timmerman, Martin and Perneel, Luc and Goedem{\'e}, Toon},
-  booktitle={2021 International Conference on Unmanned Aircraft Systems (ICUAS)},
-  pages={582--590},
-  year={2021},
-  organization={IEEE}
-}
-
-
-
-
-% Perching Papers:
-@inproceedings{lin2018automated,
-  title={Automated perching of a multirotor UAV atop round timber posts},
-  author={Lin, Tzu-Jui and Long, Siyu and Stol, Karl A},
-  booktitle={2018 IEEE/ASME International Conference on Advanced Intelligent Mechatronics (AIM)},
-  pages={486--491},
-  year={2018},
-  organization={IEEE}
-}
-
-@inproceedings{von2020detection,
-  title={Detection of Long Narrow Landing Features for Autonomous UAV Perching},
-  author={von Frankenberg, Florentin and Nokleby, Scott},
-  booktitle={2020 11th IEEE Annual Information Technology, Electronics and Mobile Communication Conference (IEMCON)},
-  pages={0565--0570},
-  year={2020},
-  organization={IEEE}
-}
-
-
-
-
-% Visual Servoing / Vision-based feedback, docking
-% Mentioned in cooper2018dynamics and montalvo2012meta
-% litman2021vision
-
-
-
-
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Reconfigurable ICRA 2022 Paper
-
-@article{derrouaoui2021comprehensive,
-  title={A Comprehensive Review on Reconfigurable Drones: Classification, Characteristics, Design and Control Technologies},
-  author={Derrouaoui, Saddam Hocine and Bouzid, Yasser and Guiatni, Mohamed and Dib, Islam},
-  journal={Unmanned Systems},
-  pages={1--27},
-  year={2021},
-  publisher={World Scientific}
-}
-
-
-
-
-
-%%%%%%%%% Modular Robotics - General
-@article{gilpin2010modular,
-  title={Modular robot systems},
-  author={Gilpin, Kyle and Rus, Daniela},
-  journal={IEEE robotics \& automation magazine},
-  volume={17},
-  number={3},
-  pages={38--55},
-  year={2010},
-  publisher={IEEE}
-}
-
-@book{stoy2010self,
-  title={Self-reconfigurable robots: an introduction},
-  author={Stoy, Kasper and Brandt, David and Christensen, David J and Brandt, David},
-  year={2010},
-  publisher={Mit Press Cambridge}
-}
-
-
-
-%%%%%%%%%% Fixed-wing linking/docking with wingtips:
-
-@article{anderson2000dangerous,
-  title={Dangerous Experiments: Wingtip Coupling at 15,000 Feet},
-  author={Anderson, CE},
-  journal={Flight Journal},
-  volume={5},
-  number={6},
-  pages={64},
-  year={2000}
-}
-
-@article{cooper2018dynamics,
-  title={Dynamics and control of in-flight wing tip docking},
-  author={Cooper, John R and Rothhaar, Paul M},
-  journal={Journal of Guidance, Control, and Dynamics},
-  volume={41},
-  number={11},
-  pages={2327--2337},
-  year={2018},
-  publisher={American Institute of Aeronautics and Astronautics}
-}
-
-@phdthesis{magill2002compound,
-  title={Compound Aircraft Transport: Wing Tip-Docking Compared to Formation Flight},
-  author={Magill, S},
-  year={2002},
-  school={Ph. D. Dissertation, Dept. of Mechanical and Aerospace Engineering, Virginia~…}
-}
-
-
-% Papers/Mentored by Carlos Montalvo
-% Carlos's Site: http://fastlabprojects.blogspot.com/?view=classic
-@article{carithers2018experimental,
-  title={Experimental control of two connected fixed wing aircraft},
-  author={Carithers, Collin and Montalvo, Carlos},
-  journal={Aerospace},
-  volume={5},
-  number={4},
-  pages={113},
-  year={2018},
-  publisher={Multidisciplinary Digital Publishing Institute}
-}
-@article{cobar2021takeoff,
-  title={Takeoff and Landing of a Wing-Tip-Connected Meta Aircraft with Feedback Control},
-  author={Cobar, Maxwell and Montalvo, Carlos},
-  journal={Journal of Aircraft},
-  pages={1--10},
-  year={2021},
-  publisher={American Institute of Aeronautics and Astronautics}
-}
-@article{montalvo2015meta,
-  title={Meta aircraft flight dynamics},
-  author={Montalvo, Carlos and Costello, Mark},
-  journal={Journal of Aircraft},
-  volume={52},
-  number={1},
-  pages={107--115},
-  year={2015},
-  publisher={American Institute of Aeronautics and Astronautics}
-}
-@inproceedings{montalvo2012meta,
-  title={Meta Aircraft Connection Dynamics},
-  author={Montalvo, Carlos and Costello, Mark},
-  booktitle={AIAA Guidance, Navigation, and Control Conference},
-  pages={4677},
-  year={2012}
-}
-@inproceedings{troub2016meta,
-  title={Meta aircraft controllability},
-  author={Troub, Brandon and Montalvo, Carlos J},
-  booktitle={AIAA Atmospheric Flight Mechanics Conference},
-  pages={3395},
-  year={2016}
-}
-% Also see cooper2018dynamics
-
-
-
-@article{wu2021effect,
-  title={Effect of wingtip connection on the energy and flight endurance performance of solar aircraft},
-  author={Wu, Mingjian and Shi, Zhiwei and Xiao, Tianhang and Ang, Haisong},
-  journal={Aerospace Science and Technology},
-  volume={108},
-  pages={106404},
-  year={2021},
-  publisher={Elsevier}
-}
-
-
-@incollection{puetz2018unlinking,
-  title={Unlinking of Multiple Autonomous, Unmanned, Aerial Vehicles Mid-Flight},
-  author={Puetz, Andrew and Fares, Ali O and Goldsberry, Jacob and Navio, Carie and Kaiser, Ben and Bender, Theresa and Denis, Alex and Kawagley, Collete and Markel, Jonathan and Martin, Jordan and others},
-  booktitle={2018 AIAA Information Systems-AIAA Infotech@ Aerospace},
-  pages={0989},
-  year={2018}
-}
-
-
-@article{levis2020viability,
-  title={Viability of joined flight for small unmanned aerial vehicles},
-  author={Levis, Errikos and Pleho, Faris and Hedges, James},
-  journal={The Aeronautical Journal},
-  volume={124},
-  number={1273},
-  pages={297--322},
-  year={2020},
-  publisher={Cambridge University Press}
-}
-
-
-% Hobbyist
-@misc{stclair2018flex9flight_video,
-  title = { {Ran D. St. Clair Flex 9 Flight} - {YouTube}},
-  url = {https://www.youtube.com/watch?v=mrJgoQz5wSU},
-  urldate = {2021-09-13},
-  author = {St. Clair, Ran D.},
-  month = {nov},
-  year = {2018}
-}
-@misc{stclair2018flex9explain_video,
-  title = { {Ran D. St. Clair Flex 9 Explainer} - {YouTube}},
-  url = {https://www.youtube.com/watch?v=GWGqs3zqttA},
-  urldate = {2021-09-13},
-  author = {St. Clair, Ran D.},
-  month = {nov},
-  year = {2018}
-}
-
-
-
-
-
-% More general catagory of fixed-wing docking or linking, general controls for multi-body
-@article{geuther2018vtol,
-  title={A VTOL Small Unmanned Aircraft System to Expand Payload Capabilities},
-  author={Geuther, Steven and Capristan, Francisco and Kirk, Jason and Erhard, Racheal},
-  journal={31st Congress of the International Council of the Aeronautical Sciences},
-  year={2018}
-}
-@inproceedings{cesnik2011nonlinear,
-  title={Nonlinear aeroelastic simulation of X-HALE: A very flexible UAV},
-  author={Cesnik, Carlos and Su, Weihua},
-  booktitle={49th AIAA Aerospace Sciences Meeting Including the New Horizons Forum and Aerospace Exposition},
-  pages={1226},
-  year={2011}
-}
-% Blending into the super-flexible aircraft papers:
-@book{noll2004investigation,
-  title={Investigation of the helios prototype aircraft mishap volume i mishap report},
-  author={Noll, Thomas E and Brown, John M and Perez-Davis, Marla E and Ishmael, Stephen D and Tiffany, Geary C and Gaier, Matthew},
-  year={2004},
-  publisher={NASA}
-}
-
-@inproceedings{cesnik2005nonlinear,
-  title={Nonlinear aeroelastic modeling and analysis of fully flexible aircraft},
-  author={Cesnik, Carlos and Su, Weihua},
-  booktitle={46th AIAA/ASME/ASCE/AHS/ASC Structures, Structural Dynamics and Materials Conference},
-  pages={2169},
-  year={2005}
-}
-@phdthesis{shearer2006coupled,
-  title={Coupled nonlinear flight dynamics, aeroelasticity, and control of very flexible aircraft.},
-  author={Shearer, Christopher M},
-  year={2006},
-  school={University of Michigan}
-}
-
-
-
-
-
-
-
-
-%%%%%%%%%% Multicopter reconfigurable papers
-
-% ETH Distro-verse
-@article{oung2011distributed,
-  title={The distributed flight array},
-  author={Oung, Raymond and D’Andrea, Raffaello},
-  journal={Mechatronics},
-  volume={21},
-  number={6},
-  pages={908--917},
-  year={2011},
-  publisher={Elsevier}
-}
-@inproceedings{oung2009feasibility,
-  title={Feasibility of a distributed flight array},
-  author={Oung, Raymond and Ramezani, Alireza and D'Andrea, Raffaello},
-  booktitle={Proceedings of the 48h IEEE Conference on Decision and Control (CDC) held jointly with 2009 28th Chinese Control Conference},
-  pages={3038--3044},
-  year={2009},
-  organization={IEEE}
-}
-@article{oung2014distributed,
-  title={The distributed flight array: Design, implementation, and analysis of a modular vertical take-off and landing vehicle},
-  author={Oung, Raymond and D’Andrea, Raffaello},
-  journal={The International Journal of Robotics Research},
-  volume={33},
-  number={3},
-  pages={375--400},
-  year={2014},
-  publisher={SAGE Publications Sage UK: London, England}
-}
-
-
-
-% Upenn GRASP Lab, KMel Dude, Saldana, and anyone mentored by Kumar
-@incollection{mellinger2013cooperative,
-  title={Cooperative grasping and transport using multiple quadrotors},
-  author={Mellinger, Daniel and Shomin, Michael and Michael, Nathan and Kumar, Vijay},
-  booktitle={Distributed autonomous robotic systems},
-  pages={545--558},
-  year={2013},
-  publisher={Springer}
-}
-@article{litman2021vision,
-  title={Vision-Based Self-Assembly for Modular Multirotor Structures},
-  author={Litman, Yehonathan and Gandhi, Neeraj and Phan, Linh Thi Xuan and Salda{\~n}a, David},
-  journal={IEEE Robotics and Automation Letters},
-  volume={6},
-  number={2},
-  pages={2202--2208},
-  year={2021},
-  publisher={IEEE}
-}
-@inproceedings{saldana2018modquad,
-  title={Modquad: The flying modular structure that self-assembles in midair},
-  author={Saldana, David and Gabrich, Bruno and Li, Guanrui and Yim, Mark and Kumar, Vijay},
-  booktitle={2018 IEEE International Conference on Robotics and Automation (ICRA)},
-  pages={691--698},
-  year={2018},
-  organization={IEEE}
-}
-@article{saldana2019design,
-  title={Design and control of aerial modules for inflight self-disassembly},
-  author={Saldana, David and Gupta, Parakh M and Kumar, Vijay},
-  journal={IEEE Robotics and Automation Letters},
-  volume={4},
-  number={4},
-  pages={3410--3417},
-  year={2019},
-  publisher={IEEE}
-}
-@article{gabrich2021finding,
-  title = {Finding Structure Configurations for Flying Modular Robots},
-  author = {Gabrich, Bruno and Saldana, David and Yim, Mark},
-  journal = {2021 IEEE/RSJ International Conference on Intelligent Robots and Systems},
-  address = {Czech Republic, Prague},
-  year = {2021},
-  organization={IEEE}
-}
-@inproceedings{gabrich2018flying,
-  title={A flying gripper based on cuboid modular robots},
-  author={Gabrich, Bruno and Saldana, David and Kumar, Vijay and Yim, Mark},
-  booktitle={2018 IEEE International Conference on Robotics and Automation (ICRA)},
-  pages={7024--7030},
-  year={2018},
-  organization={IEEE}
-}
-
-
-@article{derrouaoui2021nonlinear,
-  title={Nonlinear Robust Control of a New Reconfigurable Unmanned Aerial Vehicle},
-  author={Derrouaoui, Saddam Hocine and Bouzid, Yasser and Guiatni, Mohamed},
-  journal={Robotics},
-  volume={10},
-  number={2},
-  pages={76},
-  year={2021},
-  publisher={Multidisciplinary Digital Publishing Institute}
-}
-@inproceedings{shi2020aerial,
-  title={Aerial regrasping: Pivoting with transformable multilink aerial robot},
-  author={Shi, Fan and Zhao, Moju and Murooka, Masaki and Okada, Kei and Inaba, Masayuki},
-  booktitle={2020 IEEE International Conference on Robotics and Automation (ICRA)},
-  pages={200--207},
-  year={2020},
-  organization={IEEE}
-}
-@article{zhao2018design,
-  title={Design, modeling, and control of an aerial robot dragon: A dual-rotor-embedded multilink robot with the ability of multi-degree-of-freedom aerial transformation},
-  author={Zhao, Moju and Anzai, Tomoki and Shi, Fan and Chen, Xiangyu and Okada, Kei and Inaba, Masayuki},
-  journal={IEEE Robotics and Automation Letters},
-  volume={3},
-  number={2},
-  pages={1176--1183},
-  year={2018},
-  publisher={IEEE}
-}
-@article{zhao2018transformable,
-  title={Transformable multirotor with two-dimensional multilinks: Modeling, control, and whole-body aerial manipulation},
-  author={Zhao, Moju and Kawasaki, Koji and Anzai, Tomoki and Chen, Xiangyu and Noda, Shintaro and Shi, Fan and Okada, Kei and Inaba, Masayuki},
-  journal={The International Journal of Robotics Research},
-  volume={37},
-  number={9},
-  pages={1085--1112},
-  year={2018},
-  publisher={SAGE Publications Sage UK: London, England}
-}
-@article{falanga2018foldable,
-  title={The foldable drone: A morphing quadrotor that can squeeze and fly},
-  author={Falanga, Davide and Kleber, Kevin and Mintchev, Stefano and Floreano, Dario and Scaramuzza, Davide},
-  journal={IEEE Robotics and Automation Letters},
-  volume={4},
-  number={2},
-  pages={209--216},
-  year={2018},
-  publisher={IEEE}
-}
-
-
-
-
-
-
-
-%%%%%%%%%% Combined Multicopter-FixedWing Linking
-
-% Patterson - Dude at NASA
-@misc{quinlan2019system,
-  title={System and method for modular unmanned aerial system},
-  author={Quinlan, Jesse R and Patterson, Michael D},
-  year={2019},
-  month=feb # "~5",
-  publisher={Google Patents},
-  note={{US} Patent 10,196,143}
-}
-@misc{patterson2019modular,
-  title={Modular unmanned aerial system with multi-mode propulsion},
-  author={Patterson, Michael D and Quinlan, Jesse R and Fredericks, William J},
-  year={2019},
-  month=jan # "~29",
-  publisher={Google Patents},
-  note={{US} Patent 10,189,565}
-}
-@inproceedings{patterson2017modular,
-  title={A modular unmanned aerial system for missions requiring distributed aerial presence or payload delivery},
-  author={Patterson, Michael D and Quinlan, Jesse and Fredericks, William J and Tse, Elmer and Bakhle, Ishaan},
-  booktitle={55th AIAA Aerospace Sciences Meeting},
-  pages={0210},
-  year={2017}
-}
-
-
-% UNR Group
-@article{kulkarni2020reconfigurable,
-  title={The reconfigurable aerial robotic chain: Shape and motion planning},
-  author={Kulkarni, Mihir and Nguyen, Huan and Alexis, Kostas},
-  journal={IFAC-PapersOnLine},
-  volume={53},
-  number={2},
-  pages={9295--9302},
-  year={2020},
-  publisher={Elsevier}
-}
-@inproceedings{nguyen2020reconfigurable,
-  title={The reconfigurable aerial robotic chain: Modeling and control},
-  author={Nguyen, Huan and Dang, Tung and Alexis, Kostas},
-  booktitle={2020 IEEE International Conference on Robotics and Automation (ICRA)},
-  pages={5328--5334},
-  year={2020},
-  organization={IEEE}
-}
-
-% Christos Entries:
-
-@inproceedings{P_ECC_13,
-  title={Hybrid model predictive flight mode conversion control of unmanned quad-tiltrotors},
-  author={Papachristos, Christos and Alexis, Kostas and Tzes, Anthony},
-  booktitle={2013 European Control Conference (ECC)},
-  pages={1793--1798},
-  year={2013},
-  organization={IEEE}
-}
-
-
-@inproceedings{P_ICRA_14,
-  title={Efficient force exertion for aerial robotic manipulation: Exploiting the thrust-vectoring authority of a tri-tiltrotor uav},
-  author={Papachristos, Christos and Alexis, Kostas and Tzes, Anthony},
-  booktitle={2014 IEEE international conference on robotics and automation (ICRA)},
-  pages={4500--4505},
-  year={2014},
-  organization={IEEE}
-}
-
 @article{ma2018arbitrary,
   title={Arbitrary-oriented scene text detection via rotation proposals},
   author={Ma, Jianqi and Shao, Weiyuan and Ye, Hao and Wang, Li and Wang, Hong and Zheng, Yingbin and Xue, Xiangyang},
@@ -4430,73 +3301,6 @@ ISSN={1552-3098},}
 }
 
 
-@inproceedings{P_ECC_13,
-  title={Hybrid model predictive flight mode conversion control of unmanned quad-tiltrotors},
-  author={Papachristos, Christos and Alexis, Kostas and Tzes, Anthony},
-  booktitle={2013 European Control Conference (ECC)},
-  pages={1793--1798},
-  year={2013},
-  organization={IEEE}
-}
-
-@article{P_JINT2_16,
-  title={Robust model predictive flight control of unmanned rotorcrafts},
-  author={Alexis, Kostas and Papachristos, Christos and Siegwart, Roland and Tzes, Anthony},
-  journal={Journal of Intelligent \& Robotic Systems},
-  volume={81},
-  number={3-4},
-  pages={443--469},
-  year={2016},
-  publisher={Springer Netherlands}
-}
-
-
-
-@inproceedings{P_future_3,
-  title={Autonomous exploration and simultaneous object search using aerial robots},
-  author={Dang, Tung and Papachristos, Christos and Alexis, Kostas},
-  booktitle={2018 IEEE Aerospace Conference},
-  pages={1--7},
-  year={2018},
-  organization={IEEE}
-}
-
-@inproceedings{papachristos2011model,
-  title={Model predictive attitude control of an unmanned tilt-rotor aircraft},
-  author={Papachristos, Christos and Alexis, Kostas and Nikolakopoulos, George and Tzes, Anthony},
-  booktitle={2011 IEEE International Symposium on Industrial Electronics},
-  pages={922--927},
-  year={2011},
-  organization={IEEE}
-}
-
-@inproceedings{papachristos2013large,
-  title={Large object pushing via a direct longitudinally-actuated unmanned tri-tiltrotor},
-  author={Papachristos, Christos and Tzes, Anthony},
-  booktitle={21st Mediterranean Conference on Control and Automation},
-  pages={173--178},
-  year={2013},
-  organization={IEEE}
-}
-
-@inproceedings{papachristos2013trajectory,
-  title={Trajectory control of an unmanned Tri-TiltRotor in hover flight via direct longitudinal actuation},
-  author={Papachristos, Christos and Alexis, Kostas and Tzes, Anthony},
-  booktitle={21st Mediterranean Conference on Control and Automation},
-  pages={369--374},
-  year={2013},
-  organization={IEEE}
-}
-
-@inproceedings{papachristos2013linear,
-  title={Linear quadratic optimal position control for an unmanned tri-tiltrotor},
-  author={Papachristos, Christos and Alexis, Kostas and Tzes, Anthony},
-  booktitle={2013 International Conference on Control, Decision and Information Technologies (CoDIT)},
-  pages={708--713},
-  year={2013},
-  organization={IEEE}
-}
-
 @inproceedings{papachristos2013linearvector,
   title={Linear quadratic optimal trajectory-tracking control of a longitudinal thrust vectoring-enabled unmanned Tri-TiltRotor},
   author={Papachristos, Christos and Alexis, Kostas and Tzes, Anthony},
@@ -4506,23 +3310,384 @@ ISSN={1552-3098},}
   organization={IEEE}
 }
 
-@phdthesis{papachristos2015design,
-  title={Design, control, and autonomous navigation of tilt--rotor unmanned aerial vehicles},
-  author={Papachristos, Christos},
-  year={2015},
-  school={University of Patras, Department of Electrical \& Computer Engineering}
-}
-
-@inproceedings{papachristos2013uavs,
-  title={UAVs Overcoming Physical Limitations: The Tri--TiltRotor in Obstacle Manipulation},
-  author={Papachristos, Christos and Tzes, Anthony},
-  booktitle={Proceedings of the 2013 RSS Workshop on Aerial Mobile Manipulation},
-  year={2013}
-}
-
 @INPROCEEDINGS{CAP_ICRA_2022,
   author={Carlson, Stephen J and Arora, Prateek and Papachristos, Christos},
   booktitle={2022 IEEE International Conference on Robotics and Automation (ICRA)}, 
   title={A Multi--VTOL Modular Aspect Ratio Reconfigurable Aerial Robot}, 
   year={2022},
+}
+
+% ---- Ongoing work (Chapter 1): onboard non-prehensile manipulation ----
+@article{xu2022fastlio2,
+  author={Xu, Wei and Cai, Yixi and He, Dongjiao and Lin, Jiarong and Zhang, Fu},
+  title={{FAST-LIO2}: Fast Direct LiDAR-Inertial Odometry},
+  journal={IEEE Transactions on Robotics},
+  volume={38},
+  number={4},
+  pages={2053--2073},
+  year={2022}
+}
+
+@inproceedings{shan2020liosam,
+  author={Shan, Tixiao and Englot, Brendan and Meyers, Drew and Wang, Wei and Ratti, Carlo and Rus, Daniela},
+  title={{LIO-SAM}: Tightly-coupled Lidar Inertial Odometry via Smoothing and Mapping},
+  booktitle={2020 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  pages={5135--5142},
+  year={2020}
+}
+
+@inproceedings{millane2024nvblox,
+  author={Millane, Alexander and Oleynikova, Helen and Wirbel, Emilie and Steiner, Remo and Ramasamy, Vikram and Tingdahl, David and Siegwart, Roland},
+  title={nvblox: GPU-Accelerated Incremental Signed Distance Field Mapping},
+  booktitle={2024 IEEE International Conference on Robotics and Automation (ICRA)},
+  year={2024}
+}
+
+@inproceedings{rusu2011pcl,
+  author={Rusu, Radu Bogdan and Cousins, Steve},
+  title={{3D} is here: Point Cloud Library ({PCL})},
+  booktitle={2011 IEEE International Conference on Robotics and Automation (ICRA)},
+  year={2011}
+}
+
+@article{fischler1981ransac,
+  author={Fischler, Martin A. and Bolles, Robert C.},
+  title={Random Sample Consensus: A Paradigm for Model Fitting with Applications to Image Analysis and Automated Cartography},
+  journal={Communications of the ACM},
+  volume={24},
+  number={6},
+  pages={381--395},
+  year={1981}
+}
+
+@inproceedings{lee2022patchworkpp,
+  author={Lee, Seungjae and Lim, Hyungtae and Myung, Hyun},
+  title={Patchwork++: Fast and Robust Ground Segmentation Solving Partial Under-Segmentation Using {3D} Point Cloud},
+  booktitle={2022 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  pages={13276--13283},
+  year={2022}
+}
+
+@inproceedings{ester1996dbscan,
+  author={Ester, Martin and Kriegel, Hans-Peter and Sander, J{\"o}rg and Xu, Xiaowei},
+  title={A Density-Based Algorithm for Discovering Clusters in Large Spatial Databases with Noise},
+  booktitle={Proceedings of the Second International Conference on Knowledge Discovery and Data Mining (KDD)},
+  pages={226--231},
+  year={1996}
+}
+
+@inproceedings{kirillov2023segment,
+  author={Kirillov, Alexander and Mintun, Eric and Ravi, Nikhila and Mao, Hanzi and Rolland, Chloe and Gustafson, Laura and Xiao, Tete and Whitehead, Spencer and Berg, Alexander C. and Lo, Wan-Yen and Doll{\'a}r, Piotr and Girshick, Ross},
+  title={Segment Anything},
+  booktitle={Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)},
+  pages={4015--4026},
+  year={2023}
+}
+
+@inproceedings{hoppe1992surface,
+  author={Hoppe, Hugues and DeRose, Tony and Duchamp, Tom and McDonald, John and Stuetzle, Werner},
+  title={Surface Reconstruction from Unorganized Points},
+  booktitle={Proceedings of the 19th Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH)},
+  pages={71--78},
+  year={1992}
+}
+
+@article{kazhdan2013screened,
+  author={Kazhdan, Michael and Hoppe, Hugues},
+  title={Screened Poisson Surface Reconstruction},
+  journal={ACM Transactions on Graphics},
+  volume={32},
+  number={3},
+  pages={29:1--29:13},
+  year={2013}
+}
+
+@article{besl1992icp,
+  author={Besl, Paul J. and McKay, Neil D.},
+  title={A Method for Registration of {3-D} Shapes},
+  journal={IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume={14},
+  number={2},
+  pages={239--256},
+  year={1992}
+}
+
+@inproceedings{segal2009gicp,
+  author={Segal, Aleksandr and Haehnel, Dirk and Thrun, Sebastian},
+  title={Generalized-{ICP}},
+  booktitle={Robotics: Science and Systems (RSS)},
+  year={2009}
+}
+
+@inproceedings{rusu2009fpfh,
+  author={Rusu, Radu Bogdan and Blodow, Nico and Beetz, Michael},
+  title={Fast Point Feature Histograms ({FPFH}) for {3D} Registration},
+  booktitle={2009 IEEE International Conference on Robotics and Automation (ICRA)},
+  pages={3212--3217},
+  year={2009}
+}
+
+@article{kalman1960new,
+  author={Kalman, Rudolph E.},
+  title={A New Approach to Linear Filtering and Prediction Problems},
+  journal={Journal of Basic Engineering},
+  volume={82},
+  number={1},
+  pages={35--45},
+  year={1960}
+}
+
+@misc{sola2017quaternion,
+  author={Sol{\`a}, Joan},
+  title={Quaternion Kinematics for the Error-State {K}alman Filter},
+  howpublished={arXiv preprint arXiv:1711.02508},
+  year={2017}
+}
+
+@article{fankhauser2018probabilistic,
+  author={Fankhauser, P{\'e}ter and Bloesch, Michael and Hutter, Marco},
+  title={Probabilistic Terrain Mapping for Mobile Robots With Uncertain Localization},
+  journal={IEEE Robotics and Automation Letters},
+  volume={3},
+  number={4},
+  pages={3019--3026},
+  year={2018}
+}
+
+@inproceedings{miki2022elevation,
+  author={Miki, Takahiro and Wellhausen, Lorenz and Grandia, Ruben and Jenelten, Fabian and Homberger, Timon and Hutter, Marco},
+  title={Elevation Mapping for Locomotion and Navigation using {GPU}},
+  booktitle={2022 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  pages={2273--2280},
+  year={2022}
+}
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+@article{schwarke2025rsl,
+  title={Rsl-rl: A learning library for robotics research},
+  author={Schwarke, Clemens and Mittal, Mayank and Rudin, Nikita and Hoeller, David and Hutter, Marco},
+  journal={arXiv preprint arXiv:2509.10771},
+  year={2025}
+}
+
+@inproceedings{rudin2022learning,
+  title={Learning to walk in minutes using massively parallel deep reinforcement learning},
+  author={Rudin, Nikita and Hoeller, David and Reist, Philipp and Hutter, Marco},
+  booktitle={Conference on robot learning},
+  pages={91--100},
+  year={2022},
+  organization={PMLR}
+}
+
+@inproceedings{qi2017pointnet,
+  title={Pointnet: Deep learning on point sets for 3d classification and segmentation},
+  author={Qi, Charles R and Su, Hao and Mo, Kaichun and Guibas, Leonidas J},
+  booktitle={Proceedings of the IEEE conference on computer vision and pattern recognition},
+  pages={652--660},
+  year={2017}
+}
+
+@article{andrychowicz2020learning,
+  title={Learning dexterous in-hand manipulation},
+  author={Andrychowicz, OpenAI: Marcin and Baker, Bowen and Chociej, Maciek and Jozefowicz, Rafal and McGrew, Bob and Pachocki, Jakub and Petron, Arthur and Plappert, Matthias and Powell, Glenn and Ray, Alex and others},
+  journal={The International Journal of Robotics Research},
+  volume={39},
+  number={1},
+  pages={3--20},
+  year={2020},
+  publisher={SAGE Publications Sage UK: London, England}
+}
+
+@article{fan2019hybrid,
+  title={Hybrid actor-critic reinforcement learning in parameterized action space},
+  author={Fan, Zhou and Su, Rui and Zhang, Weinan and Yu, Yong},
+  year={2019},
+  journal={arXiv:1903.01344}, 
+}
+%journal={arXiv preprint arXiv:1903.01344},
+
+
+@inproceedings{mysore2021regularizing,
+  title={Regularizing action policies for smooth control with reinforcement learning},
+  author={Mysore, Siddharth and Mabsout, Bassel and Mancuso, Renato and Saenko, Kate},
+  booktitle={2021 IEEE International Conference on Robotics and Automation (ICRA)},
+  pages={1810--1816},
+  year={2021},
+  organization={IEEE}
+}
+@article{haarnoja2018soft,
+  title={Soft actor-critic algorithms and applications},
+  author={Haarnoja, Tuomas and Zhou, Aurick and Hartikainen, Kristian and Tucker, George and Ha, Sehoon and Tan, Jie and Kumar, Vikash and Zhu, Henry and Gupta, Abhishek and Abbeel, Pieter and others},
+  journal={arXiv preprint arXiv:1812.05905},
+  year={2018}
+}
+@incollection{Goodfellow-2016-ch6,
+    author={Ian Goodfellow and Yoshua Bengio and Aaron Courville},
+    title={Deep Feedforward Networks},
+    booktitle={Deep Learning},
+    publisher={MIT Press},
+    year={2016},
+    chapter={6},
+    pages={166--220},
+    url={http://deeplearningbook.org}
+}
+@article{narvekar2020curriculum,
+  author  = {Sanmit Narvekar and Bei Peng and Matteo Leonetti and Jivko Sinapov and Matthew E. Taylor and Peter Stone},
+  title   = {Curriculum Learning for Reinforcement Learning Domains: A Framework and Survey},
+  journal = {Journal of Machine Learning Research},
+  year    = {2020},
+  volume  = {21},
+  number  = {20},
+  pages   = {1--50},
+  url     = {http://jmlr.org/papers/volume21/20-212/20-212.pdf}
+}
+
+@inproceedings{ferrandis2023nonprehensile,
+  title={Nonprehensile planar manipulation through reinforcement learning with multimodal categorical exploration},
+  author={Ferrandis, Juan Del Aguila and Moura, Joao and Vijayakumar, Sethu},
+  booktitle={2023 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  pages={5606--5613},
+  year={2023},
+  organization={IEEE}
+}
+@inproceedings{peng2018sim,
+  title={Sim-to-real transfer of robotic control with dynamics randomization},
+  author={Peng, Xue Bin and Andrychowicz, Marcin and Zaremba, Wojciech and Abbeel, Pieter},
+  booktitle={2018 IEEE international conference on robotics and automation (ICRA)},
+  pages={3803--3810},
+  year={2018},
+  organization={IEEE}
+}
+@article{cong2022reinforcement,
+  title={Reinforcement learning with vision-proprioception model for robot planar pushing},
+  author={Cong, Lin and Liang, Hongzhuo and Ruppel, Philipp and Shi, Yunlei and G{\"o}rner, Michael and Hendrich, Norman and Zhang, Jianwei},
+  journal={Frontiers in Neurorobotics},
+  volume={16},
+  pages={829437},
+  year={2022},
+  publisher={Frontiers Media SA}
+}
+@article{rizzardo2023sim,
+  title={Sim-to-real via latent prediction: Transferring visual non-prehensile manipulation policies},
+  author={Rizzardo, Carlo and Chen, Fei and Caldwell, Darwin},
+  journal={Frontiers in Robotics and AI},
+  volume={9},
+  pages={1067502},
+  year={2023},
+  publisher={Frontiers Media SA}
+}
+@article{heins2024force,
+  title={Force push: Robust single-point pushing with force feedback},
+  author={Heins, Adam and Schoellig, Angela P},
+  journal={IEEE Robotics and Automation Letters},
+  volume={9},
+  number={8},
+  pages={6856--6863},
+  year={2024},
+  publisher={IEEE}
+}
+@article{ozdamar2024pushing,
+  title={Pushing in the dark: A reactive pushing strategy for mobile robots using tactile feedback},
+  author={Ozdamar, Idil and Sirintuna, Doganay and Arbaud, Robin and Ajoudani, Arash},
+  journal={IEEE Robotics and Automation Letters},
+  volume={9},
+  number={8},
+  pages={6824--6831},
+  year={2024},
+  publisher={IEEE}
+}
+@inproceedings{kaul2021fatnet,
+  title={FatNet: A feature-attentive network for 3D point cloud processing},
+  author={Kaul, Chaitanya and Pears, Nick and Manandhar, Suresh},
+  booktitle={2020 25th International conference on pattern recognition (ICPR)},
+  year={2021},
+  organization={IEEE}
+}
+
+@InProceedings{ANYMAL_INSPECTION_1,
+author="Gehring, C.
+and Fankhauser, P.
+and Isler, L.
+and Diethelm, R.
+and Bachmann, S.
+and Potz, M.
+and Gerstenberg, L.
+and Hutter, M.",
+editor="Ishigami, Genya
+and Yoshida, Kazuya",
+title="ANYmal in the Field: Solving Industrial Inspection of an Offshore HVDC Platform with a Quadrupedal Robot",
+booktitle="Field and Service Robotics",
+year="2021",
+publisher="Springer Singapore",
+address="Singapore",
+pages="247--260",
+abstract="Offshore HVDC converter stations for transportation of offshore wind energy to the coast need regular human inspection. Automated surveillance of such a platform by a mobile robot has high potential of improving the speed and quality of decision-making while reducing operating expenses and risk of unmanned operation of the platforms. However, the challenging environment of such platforms has prevented operators from making use of mobile robots to this date. Recent progress in legged robotics resulted in systems that are becoming feasible for such tasks nowadays. For this reason, the quadrupedal robot ANYmal was tested on a platform in the North Sea for automated inspection. This paper presents the results of the field tests and discusses the challenges of industrial inspection of offshore sites.",
+isbn="978-981-15-9460-1"
+}
+
+
+@INPROCEEDINGS{QUARRYBOT_1,
+  author={Castrejon, Zahir Abram and Oh, Paul},
+  booktitle={2025 IEEE International Conference on Robotics and Automation (ICRA)}, 
+  title={Quarry-Bot: A Reconfigurable Cable-Suspended Robot for Lunar Site Engineering}, 
+  year={2025},
+  volume={},
+  number={},
+  keywords={Regulators;Moon;Predictive models;Rocks;Motors;Space exploration;Robots;Gravity;Predictive control;NEMA;Cable Driven Robot;Space Exploration;Reconfigurable},
+  doi={10.1109/ICRA55743.2025.11127900}
+}
+
+
+@INPROCEEDINGS{MANIP_DEXTEROUS_1,
+  AUTHOR = {Aravind Rajeswaran AND Vikash Kumar AND Abhishek Gupta AND Giulia Vezzani AND John Schulman AND Emanuel Todorov AND Sergey Levine},
+  TITLE = "{Learning Complex Dexterous Manipulation with Deep Reinforcement Learning and Demonstrations}",
+  BOOKTITLE = {Proceedings of Robotics: Science and Systems (RSS)},
+  YEAR = {2018},
+  DOI = {10.15607/RSS.2018.XIV.049}
+}
+
+@ARTICLE{MANIP_DEXTEROUS_2,
+  author={Cui, Yuanzhe and Xu, Zhipeng and Zhong, Lou and Xu, Pengjie and Shen, Yichao and Tang, Qirong},
+  journal={IEEE Transactions on Automation Science and Engineering}, 
+  title={A Task-Adaptive Deep Reinforcement Learning Framework for Dual-Arm Robot Manipulation}, 
+  year={2025},
+  volume={22},
+  number={},
+  pages={466-479},
+  keywords={Robots;Manipulators;Task analysis;Planning;Reinforcement learning;Aerospace electronics;Service robots;Dual-arm robot manipulation;deep reinforcement learning},
+  doi={10.1109/TASE.2024.3352584}
+}
+
+@article{MANIP_SOFT,
+  title={Soft robotic grippers},
+  author={Shintake, Jun and Cacucciolo, Vito and Floreano, Dario and Shea, Herbert},
+  journal={Advanced materials},
+  volume={30},
+  number={29},
+  pages={1707035},
+  year={2018},
+  publisher={Wiley Online Library}
+}
+
+@INPROCEEDINGS{MANIP_TABLETOP_1,
+  author={Nasiriany, Soroush and Liu, Huihan and Zhu, Yuke},
+  booktitle={2022 International Conference on Robotics and Automation (ICRA)}, 
+  title={Augmenting Reinforcement Learning with Behavior Primitives for Diverse Manipulation Tasks}, 
+  year={2022},
+  volume={},
+  number={},
+  keywords={Scalability;Reinforcement learning;Grasping;Libraries;Hardware;Behavioral sciences;Task analysis},
+  doi={10.1109/ICRA46639.2022.9812140}
+}
+
+@INPROCEEDINGS{MANIP_POINTCLOUD_1,
+  author={Dadiotis, Ioannis and Mittal, Mayank and Tsagarakis, Nikos and Hutter, Marco},
+  booktitle={2025 IEEE International Conference on Robotics and Automation (ICRA)}, 
+  title={Dynamic Object Goal Pushing with Mobile Manipulators Through Model-Free Constrained Reinforcement Learning}, 
+  year={2025},
+  volume={},
+  number={},
+  pages={13363-13369},
+  keywords={Uncertainty;Shape;Friction;Reinforcement learning;Switches;Hardware;Robustness;Quadrupedal robots;Manipulator dynamics;Floors},
+  doi={10.1109/ICRA55743.2025.11128166}
 }

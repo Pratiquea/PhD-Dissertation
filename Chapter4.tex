@@ -2,7 +2,8 @@
 
 \renewcommand{\thechapter}{4}
 
-\chapter{Mobile Manipulation–based Deployment of Micro Aerial Robot Scouts through Constricted Aperture-like Ingress Points}
+\chapter{Environment Reconfiguration Planning for Autonomous
+Robotic Manipulation to Overcome Mobility Constraints}
 
 Prateek Arora and Christos Papachristos
 \section*{Abstract}
@@ -17,20 +18,21 @@ This paper presents a novel strategy for the autonomous deployment of Micro Aeri
 %%%%%%%%%%%%%%%%%%% Introduction %%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Introduction}
-Advancing the real-world potential of autonomous robotic systems by leveraging heterogeneity \cite{CERBERUS_JFR_2021} is an increasingly pursued area of research. As standalone system classes, Mobile Manipulation Systems (MMS) have been extensively deployed in exploration, construction, and inspection \cite{karavaev2018construction,stuckler2016nimbro,natarajan2014autonomous,paul2011autonomous}, while Micro Aerial Vehicles (MAVs) have been utilized for search and rescue, surveillance, industrial inspection, and broader commercial activities \cite{balta2017integrated,tomic2012toward,bircher2015structural,bircher2016three,grocholsky2006cooperative,rao2016societal}. Exploration of unknown and unstructured environments remains a core mission objective with numerous algorithms developed \cite{GBPLANNER_IROS_2019,marchant2014bayesian,jones2013receding,berenson2012robot,stoyanov2010path}. However their focus remains on finding exploratory paths which follow collision-free routes achievable by a single agent --the exploring one-- therefore disregarding edge cases where an agent may only fit through an opening safely with the help of a second robot. To this end, we argue that a heterogeneous system-of-systems robotic platform can gain entry into otherwise inaccessible areas, by autonomously detecting such marginal ingress opportunities (gaps or \emph{apertures}) in an unstructured / partially-collapsed environment, and deploy a different class of miniature robot through them by leveraging high-precision mobile manipulation.
+Robotic autonomy remains a constantly rising trend in robotic applications. Indicatively, Mobile Manipulation Systems (MMS) are an effective choice in real-world exploration, inspection, and construction applications \cite{karavaev2018construction,stuckler2016nimbro,natarajan2014autonomous,paul2011autonomous}, aerial robots are deployed in search and rescue, industrial inspection, surveillance, and broader commercial activities \cite{balta2017integrated,tomic2012toward,bircher2015structural,bircher2016three,grocholsky2006cooperative,rao2016societal}, while further visionary prospects encompass planetary exploration and remote inspection \cite{mehling2007centaur,schenker2003planetary,stilman2009optimized} with robots that are capable of autonomously navigating and manipulating their environment.
+A key component required by such autonomous systems is exploration of an unknown environment, where a rich body of work dedicated to it exists \cite{dang2019graph,marchant2014bayesian,jones2013receding,berenson2012robot,stoyanov2010path}.
+However, such efforts focus on finding maximally-exploring collision-free paths inside a rigid, non-flexible environment, assuming that the route which guarantees continuous exploration is going to present itself as traversable, essentially disregarding the possibility of considering partially untraversable areas that can be modified to allow ``escaping'' into novel, originally unreachable regions. We argue that such a class of robots should be armed with intelligence that leverages their perception and manipulation capabilities to autonomously reconfigure their environment, and thus become capable of creatively resolve such locomotion-constraint problems.
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{figure}[!ht]
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[h!]
 \centering
-\includegraphics[width=0.99\columnwidth]{images/chapter_4/F0_ch4.png} %,height=5.0cm
-\caption{Autonomous heterogeneous robotic system exploration into a partially-collapsed setting, by detecting \emph{aperture}-like ingress points, inserting two micro-sized MAV scouts, and conducting visually-servoed exploration through remote guidance by the MMS. Corresponding video available at: \href{https://www.youtube.com/watch?v=Avt0Gnv3CAI}{https://www.youtube.com/watch?v=Avt0Gnv3CAI}}\label{fig:intro_ch4}
+    \includegraphics[width=0.99\columnwidth]{images/chapter_4/F0_ch4.png}
+\caption[Environment reconfiguration-enhanced autonomous navigation]{Autonomous environment reconfiguration-enhanced navigation for an autonomously exploring Mobile Manipulation System (MMS), overcoming constraints by analyzing and altering its surroundings.}\label{fig:intro_ch3}
 \vspace{-3.5ex}
 \end{figure}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-Motivated by the above, in this work we focus on the problem of autonomously deploying MAVs through a constrained arbitrarily-shaped aperture via precise mobile manipulation for the purpose of continued exploration. First, we propose an active vision based approach to detect and characterize any marginal apertures which may lend themselves as ingress opportunities. We propose an exhaustive search-based aperture profile analysis pipeline, to ascertain poses that can lead to a collision-free insertion of the MAV. Subsequently, we plan for robot arm trajectories to position and ``slip'' it through the aperture, and eventually launch it. Finally, we demonstrate using the MAV as a micro-scout, with the MMS processing the wirelessly relayed visual imagery to derive monocular depth-map estimates and remotely guide the MAV to perform visually-servoed exploration. The presented work is experimentally verified on real world mock-up environment illustrated in Figure~\ref{fig:intro_ch4} using an autonomous heterogeneous robotic system comprising a MMS ferrying two mounted micro-scout MAVs.
+Motivated by the above, we focus in this work on the problem of overcoming a robot's mobility constraints through intelligent environment modification for the purpose of an exploration mission. First, we propose a mid-range traversability estimation pipeline which is graph-based, and underpins the processes of mobility-aware exploration in unstructured settings. At the same time, its architecture facilitates the discovery of isolated traversability gaps which --when resolved through environment alteration-- can lead to large exploration benefits. Determining the specific traversability problem region, we propose an environment reconfiguration pipeline relying on exhaustive profile evaluation to ascertain the placement of a ``loose'' object-tool of known structure in a valid and stable configuration. Once such a new environment state which resolves the specific problem is autonomously discovered (a traversability problem in this case), reconfiguration is executed. The presented environment reconfiguration-aware planning methods are tested in a real-world mock-up using an autonomous MMS.
 
-The rest of this paper is organized as follows: Section~\ref{sec:literature_ch4} presents related work, followed by the problem statement in~\ref{sec:ProbStat_ch4}. The proposed approach is detailed in Section~\ref{sec:approach_ch4}, while evaluation is presented in Section~\ref{sec:evaluation_ch4}. Finally, conclusions are drawn in Section~\ref{sec:concl_ch5}.
+The remainder of this paper is organized as follows: Section~\ref{sec:literature_ch3} presents related work, followed by the problem statement in~\ref{sec:ProbStat_ch3}. The proposed approach is detailed in Section~\ref{sec:approach_ch3}, while evaluation evaluation is presented in Section~\ref{sec:evaluation_ch3}. Finally, conclusions are drawn in Section~\ref{sec:concl_ch3}. 
 
 % 
 % 
@@ -40,15 +42,12 @@ The rest of this paper is organized as follows: Section~\ref{sec:literature_ch4}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%% Related Work %%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Related Work}\label{sec:literature_ch4}
-MAV safe navigation in complex indoor environments through obstacle avoidance and collision-free planning \cite{gosiewski2011vision,al2016monocular,bai2015research,esrafilian2016autonomous} has been widely studied by the robotics community.  
-Aggressive control accompanied by advanced estimation and trajectory planning strategies have been demonstrated to manage flying through gaps \cite{lyu2015vision,Loianno2016,Falanga2017,lia2018autonomous}, by relying on monocular visual/inertial information.
-In most works, the gaps have a priori known convex-shaped structures, while certain more recent works have come to address flight through structure-less gaps \cite{sanket2018gapflyt}.
-All the aforementioned efforts however consider openings with relatively large clearances ($5~[cm]$ in \cite{sanket2018gapflyt}), to allow for perception uncertainty, and more importantly for reasonable tolerances in control error tracking during real-world MAV flight. 
-%Furthermore, these methods are contingent upon the availability of distinctive features either on the surface or in the surroundings of the gap for its detection. For instance, \cite{lyu2015vision} relies background color and \cite{sanket2018gapflyt} assumes background features used for navigation.
-In this work, we focus on deploying miniaturized MAVs into the tightest possible apertures, by changing the common paradigm and considering fitting them through, while their propellers are not spinning such that there is no risk to their structural integrity. This additionally renders the use of propeller guards / protective cages / etc. irrelevant, thus keeping the required MAV-scout body profile at a minimum.
-Our proposed strategy first detects \emph{aperture} proposals for the micro-scout's deployment, followed by exhaustive search algorithm of a candidate's profile to fit the MAV. This caters to a generic, broad category of gap-like openings without requiring prior knowledge of a specific profile shape and/or size. The pipeline is able to obtain collision-free poses that can marginally ``slip'' the MAV body profile through the gap at tight clearances. 
-To achieve the required high-precision motion, we leverage a MMS which ferries the MAV and is capable to perform autonomous motion planning to a) retrieve it from its body, b) exactly position it to fit through the \emph{aperture} profile, c) level it to facilitate safe launching, and d) remotely guide it past the aperture to achieve continued exploration.
+\section{Related Work}\label{sec:literature_ch3}
+Early works have focused on the displacement of movable objects to aid a humanoid robot's locomotion \cite{wilfong1991motion,okada2004environment,stilman2005navigation,stilman2008planning,stilman2007manipulation}. However, these efforts consider the environment entities as obstacles that preclude the robot to reach its goal rather than opportunities to modify the environment to its advantage. Recent literature proposes using objects as tools to facilitate a humanoid's locomotion with relaxed constrained motion planning \cite{levihn2014autonomous,levihn2015using,levihn2014using}.
+The aforementioned methods however attempt to explicitly plan for locomotion extension around a predetermined goal. Furthermore, there is emphasis on ``finding objects'' to modify the environment in specific, a priori encoded ways. For instance, the work in \cite{levihn2015using} aims to find an object large enough to cover an untraversable gap which eventually leads towards a predefined goal.
+In contrast, we focus on a more generic strategy that allows the robot to autonomously identify potential problem regions to a higher-level objective (e.g. exploration) that can only be resolved through environment alteration, and followingly inspect locally and plan valid and stable environment states that may be achieved through manipulation. Armed with this reconfiguration-aware scene understanding, the robot can enact the state that overcomes its envisaged problem (e.g. restore connectivity to inaccessible regions).
+Finally, legged locomotion-centered approaches per \cite{levihn2014autonomous} have limitations since they rely on discovery of extended paths through constraint-relaxation, as intermediate steppingstones are tailored to such a class of robots, contrary to wheeled systems which require continuous terrain traversability.  
+
 % 
 % 
 % 
@@ -58,69 +57,42 @@ To achieve the required high-precision motion, we leverage a MMS which ferries t
 %%%%%%%%%%%%%% Problem Statement %%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\section{Problem Statement}\label{sec:ProbStat_ch4}
-The problem of exploration of particularly constricted environments --such as partially collapsed sections of buildings after catastrophic events-- is considered within this work along the lines of autonomous deployment of heterogeneous robotic systems. More specifically, we aim to address such constraints that cannot be overcome by the standalone use of any one robotic class, but instead require the intelligent combination of the unique capabilities offered by each platform. Considering robotic operations within highly unstructured settings, littered with debris and presenting heavy structural damage, we distinguish two broad classes of navigation constraints, namely a) obstacles and structures that constitute significant collision volumes, and b) structural \emph{apertures}, i.e. hole-like sections in the environment architecture. Within the proposed approach, the first class-ones are considered as part of a groundmap to be navigated while avoiding obstacles and respecting traversability conditions, while the latter class of structural \emph{apertures} lend themselves as opportunities to gain entrance into caved-down locations that are otherwise inaccessible.
-
-Given the existence of such ingress/egress points which can be situated at various points within an unstructured indoor environment, the natural robotic class of preference to gain access through them is the Micro Aerial Vehicle. At the same time however, this work does not consider openings that are by-design accessible (e.g. doors, windows, hatches), but highly constricted and arbitrarily shaped \emph{apertures} that may be the product of structural failures (wall holes, gaps in piled-up debris, etc.). As such, their narrow and irregular shape may preclude even the most aggressively maneuverable MAV from flying through them.
-
-A novel robotic deployment approach to address this scenario is the vision presented in this work, which considers the careful ``shoving'' of the aerial robot body into the constrained \emph{aperture} until it has come all the way through the other end, and then follow up with the takeoff and deployment. This determines the following required robotic modalities: a) a high-end robotic platform capable of long-term autonomous exploration and mapping, b) a versatile manipulation system to perform $6-\textrm{DoF}$ positioning and insertion of a small rigid body into an \emph{aperture}, and c) one-or-more MAV class robots miniaturized to the level of being able to fit through the narrowest possible opening size.
-
-\subsection{Definitions}
-The overarching mission objective is the exhaustive exploration of an unknown, unstructured location. We assume the existence of an onboard imaging--and--depth sensor $\mathbb{S}$, and denote its frame of reference as $\pazocal{F}_\mathbb{S}$.
-Within a subset bounded volume $\pazocal{V}$ of the environment, let $\pazocal{M}$ be a $3\textrm{D}$ volumetric map of it, which is incrementally constructed \cite{octomap} by using the sensor $\mathbb{S}$. This is further distinguished into voxels $m$ that in either of the occupied, free, and unknown subsets $\pazocal{M}_{occupied}$, $\pazocal{M}_{free}$, $\pazocal{M}_{unknown}$. Moreover, let $\pazocal{D}_\mathbb{S}$ define the $3\textrm{D}$-depth dense pointcloud representation over a view of a subset of the environment as observed from a certain $\pazocal{F}_\mathbb{S}$.
-
-We put forward the overarching definitions employed and the specific problems addressed within this work: 
+\section{Problem Statement}\label{sec:ProbStat_ch3}
+The problem of intelligent environment reconfiguration to overcome mobility constraints within the context of this work, is considered along the lines of a mobile ground robotic exploration mission within an environment that poses traversability limitations. More specifically, such constraints correspond to the two broad classes of a) obstacles and structures that constitute significant collision volumes whose elevation cannot be traversed over, and b) floor gaps that lack the required support for a subset of the robot's ground contact points to stand over. Within the proposed approach, the first class-ones are considered as part of the rigid environment structure, while the latter class of structural gaps are thought to offer themselves as ``fill-in'' opportunities, where a traversable path could potentially be \emph{constructed} if appropriate tools are available \emph{and} the specific geometry of the site allows it.
+At the same time, the environment contains physically interactable entities that are loose, i.e. they can be manipulated and positioned in different configurations within the MMS' feasible workspace. Based on the premise of using such entities as \emph{tools} for construction, the overarching question of how to extend the robot's reach to overcome certain constraints presented by the terrain structure is recasted into a sequence of problems, namely those of \emph{traversability gap detection} with the objective of identifying isolated constraining ``pockets'' which --if they could be overcome-- would enable access to significant novel parts of the environment, and that of \emph{mobility-aware reconfiguration} which focuses on a) structurally analyzing a specific pocket structure,  b) planning for the optimal positioning of an available tool (a physically interactable loose entity) to ensure structural stability, and c) evaluating the validity of the novel environment configuration w.r.t. the robot's high-level exploration objective.
+Within a subset bounded volume $\pazocal{V}$ of the environment, let $\mathbb{M}$ be a $3\textrm{D}$ volumetric map \cite{octomap} of it, which is incrementally constructed through an onboard imaging--and--depth sensor $\mathbb{S}$. This is further distinguished into voxels $m$ that in either of the occupied, free, and unknown subsets $\mathbb{M}_{occupied}$, $\mathbb{M}_{free}$, $\mathbb{M}_{unknown}$. Moreover, let $\mathbb{F}$ be the Euclidian Signed Distance Field (ESDF) \cite{voxblox} representation of the same volume, the incrementally-derived $3\textrm{D}$ scalar field where each $3\textrm{D}$ point $f$ that corresponds to a free voxel $m \in \mathbb{M}_{free}$ holds the value of the Euclidian distance to the nearest occupied voxel $m \in \mathbb{M}_{free}$. We put forward the concepts of an ``admissible robot configuration'', of ``ground support'', and we also define the environment ``traversability condition'' as follows:
 
 \vspace{-0.5ex}
-\begin{definition}[Aperture]\label{def:aperture}
-Given the $\pazocal{D}_\mathbb{S}$ dense representation, an \emph{aperture} corresponds to a region of a planar subset of the map which is depressed by at least a $3\textrm{D}$-depth threshold value $d_C$, such that a contour $C_{a}$ can be detected. Additionally, given the $\pazocal{M}$ volumetric representations, the aperture region within $C_{a}$ and up to a depth threshold offset $d_a$ from the planar face corresponds to $\subset \pazocal{M}_{free}$, i.e. it is a ``see-through'' hole-like pocket.   
+\begin{definition}[Admissible Robot Configuration]\label{def:admissible_robot_configuration}
+Given a robot frame of reference $\pazocal{F}_R$ we determine a value $r_C$ which stands for a ground clearance distance beneath the robot corresponding to its virtual ``footprint'' (e.g. the plane determined by the 4 wheel ground contact points). From the ESDF field we define the admissible subset $\mathbb{A} \subset \mathbb{F}$ from the values where $[f_x,~f_y,~arg~min_{f_z} (\mathbb{F} \ge r_C)]^T$, i.e. points where first a) the nearest occupied volume provides a clearance of at least the amount of vertical clearance required by the robot, and that secondly b) their $z$-coordinate is lowest against any other such $3\textrm{D}$ point, meaning that from the ones observed it will lie the closest to a ground plane --if one exists--. 
 \end{definition}
 
-\begin{definition}[Launch Pose] \label{def:launch_pose}
-Given a structural \emph{aperture}, a launch pose corresponds to an Euler-angle parametrized reference pose $\xi^{ref}_{MAV}=[x,~y,~z,~\phi,~\theta,~\psi]^T$ for the MAV such that the translation part lies past the aperture plane, and the orientation is bounded by $|\phi,\theta| \le \alpha_{launch}$, where $\alpha_{launch}$ a roll-and-pitch constraint for the aerial robot to be able to take off safely. It is noted that if this value is too steep, an underactuated MAV will risk collision with the environment during aggressive takeoff thrusting. 
+\vspace{-0.5ex}
+\begin{definition}[Ground Support]\label{def:ground_support}
+Given a query $3\textrm{D}$ point $\mathbf{x}_q \in \mathcal{V}$, and a ray projected vertically downwards from it for a maximum depth $d_{max}$ reaching up to an endpoint $\mathbf{x}_{d_{max}}$, we define the notion of Ground-Support at depth $d$ as the case where a) $\{m_{\mathbf{x}_q} \rightarrow m_{\mathbf{x}_d}\} \in \mathbb{M}_{free}$, and b) $m_{\mathbf{x}_d} \in \mathbb{M}_{occupied}$, for c) $d \in (0,d_{max}]$. This implies that the query point $\mathbf{x}_q$ has vertical clearance up to a depth $d$, and is furthermore underpinned by occupied environment structure.
 \end{definition}
 
-\vspace{1.0ex}
-Then the problems addressed are given as follows:
+\vspace{-0.5ex}
+\begin{definition}[Traversability Conditions]\label{def:traversability_condition}
+For a mobile robot with a number of $K$ ground contact points $w:1 \ldots K$ (e.g. $K=4$ wheels), and whose pose w.r.t. to an inertial frame of reference $\pazocal{F}_I$ is represented as $\xi = [x, y, z, \psi]^T$ and belongs to the Admissible set $\mathbb{A}$, we define that $\xi$ is also ground-supported if $\mathbf{GroundSupport}(\mathbf{x}_w,~d_{max}) ~~ \forall w:1 \rightarrow K$. I.e. it has to be admissible and every one of its ground contact points has to be underpinned by occupied structure.
+Subsequently, we define that a \emph{small} transition $\xi_{origin} \rightarrow \xi_{goal}$ is traversable as long as both the origin and goal endpoints are ground-supported, and they differ no more than $r_T$ in elevation. The realism of such traversability considerations depends on the level of discretization for each transition; this is discussed in the following Section. 
+\end{definition}
+
+%\vspace{1.0ex}
+Then the problems to be addressed are given as follows:
 
 \vspace{-0.5ex}
-
-\begin{problem}[Volumetric Exploration]\label{prob:volumetric_exploration}
-It is defined as the Receding Horizon-based execution of motion plans which maximize the cumulative expected observation of unknown environment subsets $\mathbb{M}_{unknown}$ using the $\mathbb{S}$ depth sensor model. The concept is addressed in relevant works \cite{ROS_PLANNING,GBPLANNER_IROS_2019,RHEM_ICRA_2017,bircher2016receding}. In this paper, a relevant policy is executed, but assumed to (almost) immediately reach the maximum-possible exploration gain, due to some intentionally imposed environment constraints.
-This problem is mentioned for completeness.
+\begin{problem}[Traversability Gap Detection]\label{prob:traversability_gap_detection}
+Given the full set of traversable edges $\mathbb{E}$ over the currently known subset of the environment, certain parts of it can be reached through some sequence of transitions / path $\sigma_R=\{e_{\xi_{i \rightarrow j}} \in \mathbb{E}\}$, whereas other regions (which may be large and traversable themselves) are part of different disjoint sets and unreachable. The goal is to identify which parts of the current environment structural map $\mathbb{M}$ could act as traversability extensions and manage to restore connectivity to those regions. These subsets should lend themselves to structural reconfiguration.
 \end{problem}
 
 \vspace{-0.5ex}
-
-\begin{problem}[Visually-Servoed Exploration]\label{prob:visual_servoed_exploration}
-Defined as a reduced-order exploration problem, considering map-free \cite{hashimoto1993visual,LEARNING_EXPLORATION_ICRA_2020} robotic operation. It pertains to a reduced-modality sensor $\mathbb{S}_V$ (imaging-only) visiting uncharted locations of an unknown environment guided by a visual-servoing policy, and acquiring visual imagery. According to this paradigm, the goal is to inspect certain regions of the map, without providing consistent and comprehensive mapping, by making use of a limited-resources miniaturized robot.
+\begin{problem}[Environment Reconfiguration Planning]\label{prob:mobility_aware_reconfiguration}
+Given a candidate environment pocket considered for such extension, we care to identify how leveraging a known tool (a loose entity) by positioning it within this pocket may result in a feasible solution to an envisaged problem. For the particular context of this work, we consider the problem of composing a novel pathway for the robot. We identify the subproblems of a) characterizing its volumetric structure w.r.t. the problem requirements to identify what is ``missing'' from it, b) evaluate the possible reconfigurations of the tool that are physically reasonable (the tool should fit --and-- be stable once positioned), c) verify that they lead to a problem solution (achieve traversability extension), and finally d) identify a kinematically achievable one and perform it.
 \end{problem}
 
-\vspace{-0.5ex}
-
-\begin{problem}[Constricted Aperture MAV Deployment]\label{prob:constricted_aperture_mav_deployment}
-Defined as the problem of ``fitting'' the body of a miniaturized MAV through an \emph{aperture} which has been selected for its potential to be an ingress point into an otherwise occluded part of the environment. More specifically, we focus on proposing the apparatus and algorithm to find a viable \emph{launch pose} --as per the above definition-- that can be achieved via $6-\textrm{DoF}$ manipulation of the MAV held by a mobile robotic arm.
-\end{problem}
-
-\subsection{Heterogeneous Robotic System Setup}
-
-The proposed heterogeneous robotic system is closely tied to the aforementioned problem formulation. It is therefore presented as part of the overarching problem setup. 
-
-At the core lies a Mobile Manipulation System \cite{AP_ISVC_2020} comprising a differential-drive $4$-wheeled base and a $6-\textrm{DoF}$ arm and parallel gripper, while also incorporating LiDAR and camera based perception systems (mounted in eye-in-hand configuration) allowing it to flexibly scan the environment additionally to its inherent manipulation capabilities. Based on established open-source works and products of own prior contributions, it is armed with multi-modal Simultaneous Localization and Mapping, volumetric reconstruction, exploration, Model Predictive Control, and manipulation motion planning pipelines \cite{RTABMAP_JFR,voxblox,ROS_PLANNING,TIMED_ELASTIC_BANDS_PLANNER,MOVEIT}. It is mentioned that it relies exclusively on on-board perception (no external motion-capture support), executed all missions fully autonomously.
-
-The MMS additionally acts as a carrier \cite{AP_AEROCONF_2021} for a number of miniaturized RYZE Tello MAVs, which are mounted on launching apparatuses positioned into holster-like attachments on the main robot body. The launching apparatuses can be retrieved by the MMS by use of the arm and gripper.
-
-The MAVs represent a class of computational resource-limited robots, which are however sized to $0.1~[m]$-scale form factor making them ideal to fit through narrow openings. They support WiFi ($2.4~\textrm{Ghz}$) communication, offering electronically stabilized video streaming, and are equipped with onboard optical stabilization making them capable of executing remote velocity command-based navigation. In our proposed approach, they are envisioned as remotely piloted (by the MMS) micro-scouts, feeding back an encoded video stream to the main robot carrier which leverages its superior computational resources to calculate the \emph{Visual-Servoed Exploration} policy --as per the above definition-- that guides the MAV actions. The overall system architecture is visualized in Figure~\ref{fig:SYSTEM_ch4}.
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{figure}[htb]
-\centering
-\includegraphics[width=0.99\linewidth]{images/chapter_4/fig_SYSTEM_ch4.png}
-\caption{The heterogeneous robotic system considered within our approach: A ``carrier'' MMS with significant computational resources, and a set of mounted micro-sized MAV scouts, deployed for remote visually-servoed exploration past constricted openings.}
-\label{fig:SYSTEM_ch4}
-\vspace{-2.0ex}
-\end{figure}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\vspace{1.0ex}
+We finally mention that a pertinent problem is that of \emph{Exploration}, defined as the maximization of the cumulative expected volumetric observation of unknown environment subsets $\mathbb{M}_{unknown}$ using the $\mathbb{S}$ depth sensor model while following a candidate path, a concept addressed in relevant works \cite{ROS_PLANNING,GBPLANNER_IROS_2019,RHEM_ICRA_2017,bircher2016receding}. In this paper, it is simply leveraged to select maximally-exploring paths from a set of feasible ones and effectively provide an overarching navigation policy, while our work's focal point remains the capability to autonomously identify how to reconfigure the environment to ``escape'' from mobility (and in this context exploration) minima.
 
 % 
 % 
@@ -131,222 +103,151 @@ The MAVs represent a class of computational resource-limited robots, which are h
 %%%%%%%%%%%%%% Proposed Approach %%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\section{Proposed Approach}\label{sec:approach_ch4}
-This section outlines our contributions towards mobile manipulation-based micro-robotic scout deployment through constricted structural apertures.
+\section{Proposed Approach}\label{sec:approach_ch3}
+This section outlines our contributions towards environment reconfiguration-aware robotic autonomy.
 
-%\vspace{-0.5ex}
-\subsection{Overarching Architecture} \label{subsec:overarching_architecture}
+\vspace{-0.5ex}
+\subsection{Overarching Architecture}
 
-Robotic exploration missions are generally performed by operating in surroundings that are considered rigid, or present opportunities to reconfigure the environment accessibility through mobile manipulation of certain non-static entities \cite{AP_ICRA_2021,quigley2009high}. Our approach focuses on rigid environments (e.g. with large debris that cannot be cleared), which however present extremely \emph{limited} access through very narrow openings. This is the takeoff point for our pipeline: we consider that the robot already performs autonomous exploration based on an pre-established receding horizon next-best-view approach, and we initiate at the point where no feasible exploration routes offer any further exploration gain \cite{NBVP_ICRA_16}, i.e. the robot is ``stuck''. Figure\ref{fig:overarching_architecture_ch4} presents a flowchart of this paper's algorithmic components which are subsequently elaborated, illustrating the overarching logic of how these fundamental capabilities contributed through our work can be applied to autonomously gain entry into extremely constricted settings, by coordinating a heterogeneous robotic deployment which involves MMS and miniaturized MAV robots.
+Mobile robotic navigation is generally performed without need for any kind of reconfiguration-oriented manipulation, with the planning scene largely considered as rigid. While this is the norm, for a broad spectrum of settings in order to gain entry into certain regions physical interaction is required. This is the takeoff point for our pipeline: We consider that the robot already performs autonomous exploration based on an pre-established receding horizon next-best-view approach, and we initiate at the point where no feasible exploration routes offer any further exploration gain \cite{bircher2016receding}, i.e. the robot is ``stuck''. Figure\ref{fig:overarching_architecture_ch3} presents a flowchart of this paper's algorithmic components which are subsequently elaborated, illustrating the overarching logic of how these fundamental capabilities contributed through our work can be applied to autonomously overcome mobility constraints through composition of novel traversable paths.
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{figure}[h!]
 \centering
- \includegraphics[width=0.99\columnwidth]{images/chapter_4/Farch_ch4.png}
-\caption{Overarching architecture, indicating how the process of \emph{aperture}-like ingress point search is autonomously triggered once the robot exploration mission is ``stuck'', as well as the sequence of algorithmic steps.}\label{fig:overarching_architecture_ch4}
-\vspace{-3.5ex}
+    \includegraphics[width=0.99\columnwidth]{images/chapter_4/Farch_ch4.png}
+\caption[Environment reconfiguration overarching architecture]{Overarching architecture, indicating how the process of Environment Reconfiguration Planning is autonomously triggered once the robot exploration mission is ``stuck'', as well as the sequence of algorithmic steps.}\label{fig:overarching_architecture_ch3}
+\vspace{-4.0ex}
 \end{figure}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%
 
 \vspace{-0.5ex}
-\subsection{Aperture of Interest Detection} \label{subsec:aperture_of_interest_detection}
-The first module contributed in our work pertains to an efficient method to detect \emph{apertures}, i.e. structural regions that are see-through and hollow, and at least marginally wide enough to fit the MAV in order to act as ingress points to further the robotic exploration mission.
+\subsection{Traversability Graph}
 
-We employ a $N$-frame sliding window of the dense pointcloud data $\pazocal{D}^N_\mathbb{S} = \{\pazocal{D}^{\pazocal{F}_1}_\mathbb{S}, \cdots, \pazocal{D}^{\pazocal{F}_N}_\mathbb{S}\}$, where all incoming data are transformed per a common frame $\pazocal{F}_\mathbb{I}$ to acquire a dense and consistent $3-\textrm{D}$ representation of the local environment manifold. $\pazocal{F}_\mathbb{I}$ is a frame instantaneously coincident by position and azimuth with $\pazocal{F}_\mathbb{S}$, and inertially-aligned. 
-We subsequently perform plane model segmentation, fitting a major \emph{model plane} in the general form $\alpha x + \beta y + \gamma z = \delta$ using RANSAC, including the additional constraint of $\arccos(\hat{n}\cdot \hat{z}) <= \theta_{p}$, where $\hat{n} = [\alpha~ \beta~ \gamma]^{T}$, $\hat{z} = [0~ 0~ 1]^{T}$ w.r.t $\pazocal{F}_\mathbb{I}$ and $\theta_{p}=45^{\circ}$.
-The latter ensures that the plane doesn't correspond to the ground plane.
+The first noteworthy aspect of our work's contributions is a pipeline that leverages the ESDF-based representation of the environment to derive a mid-range terrain traversability estimate that is updated in real-time and is computationally efficient to conduct multiple queries. More specifically, using $2\textrm{D}$ ($\{x,~y\}$) voxel-hashing but maintaining the smallest $z$-component of the admissible ESDF subset $\mathbb{A}$, we construct a hashmap which retains the \emph{lowest admissible elevation} and provides fast access by $2\textrm{D}$ coordinate.
+Since the $\mathbb{S}$ sensor casts depth rays to update the ESDF, an entry may underestimate the distance to the ground due to occlusion, as visualized in Figure\ref{fig:traversability_graph_ch3}; it is hence highlighted that these entries are only \emph{candidate} locations for robot placement at this point.
+Based on that, we subsequently construct a $2(+1)\textrm{D}$ grid based graph $\mathbb{G}$ whose $\mathbb{V}$ vertices correspond to the admissible entries and their elevations, i.e. the points standing at least by a $r_C$ clearance radius away from the nearest occupied environment structure, as per \emph{Definition}~\ref{def:admissible_robot_configuration}, and its $\mathbb{E}$ edges to valid transitions (translations / rotations) for the entire robot, i.e. ground-supported transition segments for all its contact points.
+With the goal of reducing the search space for traversability computation we proceed as follows:
 
-The dense pointcloud part that corresponds to the major \emph{model plane} $\pazocal{D}^P_\mathbb{S}$ is extracted and transformed  to the ``fronto-parallel'' view of the sensor, i.e. it is rotated by $\mathbf{R}_{fp} \equiv q_{(-\hat{n})\rightarrow\hat{z}}$ such that $\hat{n}\cdot \hat{z} = -1$ (to represent the plane as perpendicular to the depth $z$-axis of $\pazocal{F}_\mathbb{S}$).
-We employ pinhole camera model-based projection to acquire an equivalent image representation $\mathbb{I}$ with floating-point pixel intensity characterizing the depth value.
-It is highlighted important that the fronto--parallel view transformation is crucial to get a $2-\textrm{D}$ projection unaffecetd by skew; working with an image domain representation significantly reduces the search space.
-Taking a binary version $\mathbb{I}_{binary}$ of $\mathbb{I}$, we first perform dilation morphological operation to get $\mathbb{I}_{opening}$ followed by Canny to get $\mathbb{I}_{canny}$ and subsequently perform contour detection to derive a set of candidate aperture contours $\mathbf{A}_\pazocal{S}$.
+\noindent $i)$ \indent We make a first pass over the grid entries and update in a star-connected fashion with edges where two neighboring vertices differ in elevation no more than $r_T$, the threshold elevation step size of \emph{Definition}~\ref{def:traversability_condition}. At this point, graph $\mathbb{G}$ contains transition edges which would be possible if the system did not have the ground support requirement of \emph{Definition}~\ref{def:ground_support}. It is clarified here that these edges are candidates to represent elementary traversable transitions; the level of discretization of the grid-based graph $\mathbb{G}$ is lower-bounded by the ESDF mapping discretization and should be sufficiently fine to represent the contact surface footprint of each $w:1 \ldots K$ ground contact point. Therefore based on the grid resolution, we define an elevation-step $r_T$ threshold that corresponds to a feasible transition; in a conservative-case implementation we consider $r_T=\textrm{elem\_size}(\mathbb{V})=m$, i.e. a single elevation step no larger than the voxel size --also used for the grid discretization-- is allowed.
 
-At the same time we compute the $2-\textrm{D}$ projection $MAV^{2D}$ of the ``fronto-parallel'' view of the MAV mesh, and project it onto the $\mathbb{I}$ image plane using the pinhole scale factor for the \emph{model plane} depth. From the previously detected contours $\mathbf{A}_\pazocal{S}$ we only keep the ones which correspond to a) hollow regions, i.e. their $\mathbb{I}$ floating point depth differs from the \emph{model plane} depth by a value larger than the $d_C$ threshold value, b) marginally wide regions, i.e. their image area is at least larger than the MAV contour $C_{m}$ area. 
+\noindent $ii)$ \indent Given this, in a second pass we isolate the connected component of $\mathbb{G}$ that contains the robot root configuration. This narrows down the actual traversability computation search space only to the subset that is potentially reachable given the considerations covered so far.
 
-%The previously detected contours $\mathbf{A}_\pazocal{S}$ correspond to two broad categories: a) noisy sensor data that form false detections, and b) hollow contours (have infinite depth value in floating point image $\mathbb{I}$ and have area larger than that of $MAV_{proj2D}^{s}$ contour. The former class of contour are filtered out by the aforementioned morphological operations and the fact that they constitute contours with significant depth $D\ll \inf$ and thereby dropped from consideration, while the later class serve as candidates that could potentially, after further profile analysis, be used to deploy the MAV.
+\noindent $iii)$ \indent In the third and final step, for each surviving edge $e_{\xi_{i \rightarrow j}} \in \mathbb{E}$, we conduct ground-support checking for each contact point $\mathbf{x}_w$ $w:1 \ldots K$ transformed by each of the $\{\xi_i,~\xi_j\}$ configuration endpoints. It is mentioned that since multiple duplicate such checks are required, the result is cached within the $2\textrm{D}$ hashmap structure which is appropriately augmented to facilitate this. For in-place rotation edges, we evaluate over an orientation-change step size determined by the grid resolution and the robot wheelbase radius. The process is illustrated in Figure~\ref{fig:traversability_graph_ch3}.
 
-\vspace{-0.5ex}
-\subsection{Candidate Aperture Filtering} \label{subsec:candidate_aperture_filtering}
+We highlight that the contributed approach does not attempt to construct an elevation mesh-map of the terrain; rather, it leverages the mapping backed ESDF to derive a $2(+1)\textrm{D}$ graph of admissible configuration vertices $\mathbb{V}$ where the robot is supported by the ground, and the traversable transition edges $\mathbb{E}$ between them. $\mathbb{G}$ is naturally undirected.
 
-The preceding pipeline can continuously detect candidate apertures while the eye-in-hand sensor $\mathbb{S}$ mounted on the manipulator arm performs environment scanning motions. It is expected that during this operation which is conducted at intermediate-to-longer range from the environment structures, discretization errors, sensor noise, and the simplified metric of accepting ``large enough'' contour areas (in terms of image moment as mentioned above) will lead to detection of inappropriate \emph{aperture} candidates.
-
-To allow a hierarchical focus of attention of the MMS, we operate by updating a probabilistic belief for each \emph{aperture} centroid detection location. We consider the aforementioned volumetric environment representation $\pazocal{M}$, and for each voxel $m_i$ we update a log-likelihood metric $L_a$ that corresponds to its probability $p_a$ to be a good \emph{aperture} candidate based on the sensor detections $z_{1:t}$ as:
-
-\vspace{-1.5ex}
-\small
-\begin{eqnarray}
-~ & L_a(m_i | z_{1:t}) = & L_a(m_i | z_{1:t-1}) + L_a(m_i | z_{t}) \\
-\textrm{with:} & L_a(m_i) ~~~~~= & log[\frac{p_a(m_i)}{1-p_a(m_i)}] \nonumber
-\end{eqnarray}
-\normalsize
-
-\noindent , where this can be considered as equivalent to a hits-or-misses update model. It is noted that a ``hit'' corresponds to an \emph{aperture} detection, while ``miss'' measurements are integrated for the remaining $m_i$ within the sensor's unobstructed field of view (by performing raycasting).
-The overall operation successfully rejects unstable detections, while the buildup of the confidence metric $p_a(m_i)$ allows to prioritize detections with increased consistency.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[h!]
+\centering
+    \includegraphics[width=0.99\columnwidth]{images/chapter_4/F1_ch4.png}
+\caption[Traversability graph construction]{\emph{Top row} -- \emph{Left}: ESDF free voxels color-mapped w.r.t. euclidian distance to closest occupied voxel cannot directly be considered as ``points above ground'' due to the projective model used for incremental mapping. \emph{Right}: Required ground contact point checks for each considered graph transition edge. \emph{Bottom row} -- $i)$: Conversion of admissible ``closest to ground'' voxel locations to \emph{candidate} $2\textrm{D}$ graph edges, $ii)$: Actual traversability focuses on root-including connected graph component, $iii)$: Computation of $2(+1)\textrm{D}$ graph of traversable translation(+rotation) edges based on ground-support checking for all contact points.}\label{fig:traversability_graph_ch3}
+\vspace{-2.5ex}
+\end{figure}
+%%%%%%
 
 \vspace{-0.5ex}
-\subsection{Planning for Mobile Robot Navigation \& Manipulator Arm Positioning} \label{subsec:planning_for_mobile_robot_and_manipulator_arm_positioning}
-% cone projected from setpoint, sample points for mobile base position, and arm orientation such that the aperture is entirely visible perform ik.
+\subsection{Traversability Gap Detection}
 
-After acquiring the most consistent candidate \emph{aperture} map-point location $m_A$, we compose the corresponding approach pose $\pazocal{P}_a=[t_a~q_a]^T$, where $t_a \in R^{3}$ and $q_a$ a unit quaternion parametrization $\in SO(3)$ of the \emph{model plane} normal vector.
-In order to achieve collision-free navigation of the MMS near the \emph{aperture} and reach if via the manipulator arm end-effector, we leverage a sampling based approach supported by our prior work in connectivity-based groundmap estimation and traversability-aware wheeled robot navigation \cite{AP_ICRA_2021}.
+Here we discuss our contributed approach on an efficient method for detecting exploration-unlocking traversability gaps, i.e. regions that better lend themselves to bridge disconnected components of $\mathbb{G}$. The $2\textrm{D}$ planar projection of $\mathbb{G}$ is considered, and more specifically it is converted into an equivalent image representation $\mathbb{I}$ where a floating-point intensity represents the admissible $\mathbf{x}$'s $z$-coordinate value, i.e. where the robot frame of reference $\pazocal{F}_R$ has appropriate vertical clearance and all its contact points stand on solid ground.
+Taking a binary version $\mathbb{I}_{binary}$ of the intensity image $\mathbb{I}$, we perform morphological operations to first compute the closing (dilation followed by erosion) binary image $\mathbb{I}_{closing}$, and subsequently the black hat (difference of the closing image with the original binary image) one $\mathbb{I}_{bhat}$. The core idea behind these image morphological transformations is to leverage the retained $2\textrm{D}$-grid representation of the operating space, and project a conservative \emph{closing} of small image gaps and then derive a binary mask $\mathbb{I}_{bhat}$ that contains the difference w.r.t. the original Traversability Graph projection.
+We follow by applying Fast Marching-based \emph{inpainting} \cite{OPENCV_INPAINTING_TELEA} of the actual floating-point image $\mathbb{I}$, which relies on the principle of normalized weighted sum filling of the values of ``missing'' pixels based on their neighboring ``known'' ones, starting from the (known-valued) boundary and progressing towards the closest unknown ones. The regions where this operation is applied on $\mathbb{I}$ is determined by the $\mathbb{I}_{bhat}$ mask, i.e. the unknown infilled pixels are the ones which close small image gaps of the the original Traversability Graph projection.
+It is important to note that the eventual infilled regions are weighted-averaged over a certain radius region, which should be sufficiently small to avoid the influence of non-neighboring environment structures. For a mostly uniform region with minor gaps, the value over these gaps will be the same as its surrounding level, while for a gap between two significantly different elevations the corresponding infilled value will follow a steep increase / decline.
+These infilled values can be used to override the real admissible $\mathbb{A}$ set and construct an Extended Traversability Graph $\mathbb{G}_E$. The process is similar to the one described in the the preceding Section, with the core differences being that in step $i)$ the infilled elevation values are not derived from the real ESDF subset $\mathbb{A}$, and in step $iii)$ ground-support query locations which correspond to infilled coordinates are assumed to pass the test, but the corresponding edges are marked as extension edges $\mathbb{E}_E$.
+The aforementioned operations are illustrated in Figure~\ref{fig:traversability_gap_detection_ch3}, which considers a simulated scenario study that allows to evaluate our approach in mid-range ($\simeq 10m$) traversability graph construction and gap detection. 
 
-Originating from the desired setpoint $\pazocal{P}_{a}$ we project a cone of constant radius $\rho=2~[m]$ onto the extracted groundmap plane, and randomly sample candidate poses for the mobile base within their intersection, which also qualifies as valid by a collision check query to the volumetric map $\pazocal{M}$. 
-Then, for each surviving candidate base location $b_{i}$:
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[h!]
+\centering
+    \includegraphics[width=0.99\columnwidth]{images/chapter_4/F2_ch4.png}
+\caption[Traversability gap detection pipeline]{a) Gazebo setup with an elevated bridge containing a gap on the right side, b) Original traversability graph (broken around the gap), c) Image $\mathbb{I}$ conversion of traversable vertices' elevations, d) Black-hat $\mathbb{I}_{bhat}$ morphological transformation, used to mask small gaps, e) Inpainted $\mathbb{I}$ at the $\mathbb{I}_{bhat}$ mask locations, f) Isolated infilled elevation values (based on neighbor weighted normalized sum) required to bridge small gaps.}\label{fig:traversability_gap_detection_ch3}
+\vspace{-2.0ex}
+\end{figure}
+%%%%%%
 
-\begin{itemize}
-\item Given the manipulator's current end-effector pose ${}_{curr}\pazocal{P}_{ee} = [{}_{curr}t_{ee}~{}_{curr}q_{ee}]^{T}$, we compute an end-effector goal pose ${}_{b_{i}}\pazocal{P}_{ee} = [{}_{b_{i}}t_{ee}~{}_{b_{i}}q_{ee}]^{T}$ translated by sampled mobile base location $b_{i}$ and oriented to maintain sight of characterized aperture, where ${}_{b_{i}}t_{ee} = {}_{curr}t_{ee} + b_{i}$,  ${}_{b_{i}}q_{ee} = {}_{curr}q_{ee}\cdot q_{a}\cdot {}_{curr}q_{ee}^{-1}$
-\item Leverage the groundmap-connectivity graph of \cite{AP_ICRA_2021}, we compute a reachable MMS motion plan that does not collide with the environment, or run into traversability constraints.
-\item Employ Inverse Kinematics-based collision-aware motion planning \cite{MOVEIT} to examine whether a feasible motion plan for the desired arm end-effector pose ${}_{b_{i}}\pazocal{P}_{ee}$ exists.
-\end{itemize}
-
-Once a feasible solution is found the pipeline is terminated, the MMS base is commanded to navigate towards the goal such that the mounted arm workspace reaches the \emph{aperture}, while the latter is also maintained within the eye-in-hand sensor $\mathbb{S}$ field-of-view.
+For each frontier of the reachable subset of the extended $\mathbb{G}_E$ (the connected component which contains the robot root configuration) we rely on Dijkstra's algorithm \cite{cormen2009introduction} to find all the shortest traversable paths $\Sigma_R$ leading from the robot root vertex to all reachable frontiers. Along each path, we compute the expected exploration gain as briefly summarized in the previous section and elaborated in relevant own works \cite{ROS_PLANNING,GBPLANNER_IROS_2019,RHEM_ICRA_2017} deriving the maximally-exploring one $\sigma^{best}_R$. Given that $\pazocal{V}$ is already explored to a level of completion, $\sigma^{best}_R$ will be one that requires crossing over to an originally untraversable region, ``escaping'' towards additional exploration gain.
+Having this extension-requiring $\sigma^{best}_R$ path, we break it down into $\sigma^{reachable}_R$, $\sigma^{extension}_R$, and $\sigma^{unreachable}_R$ where the first is the part leading \emph{up to} the first originally untraversable edge ($\notin \mathbb{E}$), the second is the part which contains the first set of extension edges ($\in \mathbb{E}_E$) until the next traversable one, and the last is the remaining path segment; this process isolates the first encountered extension edges $\mathbb{E}^{req}_E$ required to unlock access to the unreachable region.
 
 \vspace{-0.5ex}
-\subsection{Aperture Profile Analysis} \label{subsec:aperture_profile_analysis}
+\subsection{Environment Reconfiguration Planning}
 
-This section presents our contributed approach to determine MAV launch poses by analysing the \emph{aperture} profile. From a closer vantage point (after having approached the \emph{aperture} of interest with the MMS), we employ again the previously described pipeline in Section~\ref{subsec:aperture_of_interest_detection} to get an \emph{aperture} contour $C_{a}$ in the binary image $\mathbb{I}_{binary}$ and the scaled projection of the MAV contour $C_{m}$. We proceed to perform a hierarchical exhaustive search over the corresponding $2-\textrm{d}$ configuration space in order to find a solution where $C_{m}$ lies in the interior of $C_{a}$ (their boundaries remain non-intersecting):
-
-\noindent $i)$ \indent We first create a set $\mathbb{G}$ of all possible point-pairs $x_i,x_j \in C_{a}$, $x_i\neq x_j$ with the additional constraints that $l_{x_i,x_j} \in C_{a}$ \& $\Vert l_{x_i,x_j} \Vert \geq M_{C_{m}}$ i.e. the line segment $l_{x_i,x_j}$ formed by joining $x_i$ and $x_j$ lies in the interior of the aperture contour $C_{a}$ and euclidean norm of $l_{x_i,x_j}$ is greater than the length of the Major axis of the MAV contour represented by $M_{C_{m}}$. Following this, we rank the elements of the set $\mathbb{G}$ by employing the following heuristic:  $m_{l_{x_i,x_j}} = \min (m1,m2)$ where $m1 = w1 \cdot \Vert l_{x_i,x_j} - M_{C_{a}}\Vert + w2 \cdot \Vert \phi \angle(l_{x_i,x_j},M_{C_{a}})  \Vert$ $\&$ $m2 = w1 \cdot \Vert l_{x_i,x_j} - m_{C_{a}}\Vert + w2 \cdot \Vert \phi \angle(l_{x_i,x_j},m_{C_{a}})  \Vert$, i.e the weighted sum of the  difference between length and orientation of $l_{x_i,x_j}$ w.r.t. the Major and Minor axes of the aperture contour, denoted as $M_{C_{a}}$ $\&$ $m_{C_{a}}$ respectively.
-The set $\mathbb{G}$ at this point, contains sorted point-pairs such that the line segment $l_{x_i,x_j}$ a) is closer in length and orientation w.r.t $M_{C_{a}}$ $\&$ $m_{C_{a}}$, b) lies in the interior of $C_{a}$, and c) has Euclidean norm greater than $M_{C_{m}}$.
-
-\noindent $ii)$ \indent Provided the ranked set $\mathbb{G}$ and an empty set $\mathbb{V}=\phi$, $\forall~l_{x_i,x_j};~x_i,x_j\in \mathbb{G}$, we transform the MAV contour $C_{m}$ such that its center of mass is placed at the midpoint of $l_{x_i,x_j}$, and its Major axis $M_{C_{m}}$ is oriented along the line $l_{x_i,x_j}$, to get $C_{m}^{t}$.
-%It is clarified here that prior to any transformation of the MAV contour, it is positioned with its center of mass at the origin and  oriented such that its major axis is aligned to x-axis of image coordinate frame which corresponds to the nominal pose of MAV in the gripper frame of reference $\pazocal{F}_{G}$.
-We proceed to check for intersection of the \emph{aperture} and the transformed MAV contours $C_{a}$ and $C_{m}^{t}$. If the contours are non-intersecting the corresponding configuration $\{p,\theta\}$, where $p$ the mid point and $\theta$ the slope of $l_{x_i,x_j}$ are appended to the set of valid configurations $\mathbb{V}$. Otherwise the pair $\left\{x_i,x_j\right\}$ is appended to the set of initially-failed options $\mathbb{F}$. If $\mathbb{V} \equiv \emptyset$ (no valid options found) we execute to the next step.
-
-\noindent $iii)$ \indent As long as $\mathbb{V} \equiv \emptyset$, we iterate over the elements of the initially-failed set $\mathbb{F}$, performing a sliding-search along the line segments $l_{x_ix_j}$. More specifically, with the Major axis of $C_{m}$ oriented along the line $l_{x_ix_j}$ and the center of mass initially positioned at the midpoint, we keep shifting the $C_{m}$ along the line $l_{x_ix_j}$ by one pixel-unit, moving closer towards one of the end points of $l$, and until the edge of the $C_{m}$ coincides with that end point. This happens interchangeably; one step-shift on the left is followed by a one-step shift on the right, and vice versa.
-During each iteration we check for contour $C_{a}$, $C_{m}^{t}$ intersection, and if a valid configuration $[p',\theta]$ is found, where $p'$ the left-or-right-shifted center of mass, it is appended into the valid set $\mathbb{V}$.
-
-% Algorithm \ref{alg:aperture_profile_analysis} summarizes this process, and Figure~\ref{fig:aperture_analysis_ch4} presents relevant illustrations.
-% Additionally, Table~\ref{tab:excution_times} provides average execution times according to different \emph{aperture} shape classes.
-% It is mentioned that $\mathbb{V}$ is upper-bound by $N_{v}$, returning as soon as a sufficient number of candidate configurations are found.
+This section presents our contributed approach in planning to solve an envisaged problem --here the restoration of traversability through physical alteration of the site--. The previously derived extension edges $\mathbb{E}^{req}_E$ determining the ``problem region'' are leveraged; we perform ground-support checking for all contact points $\mathbf{x}_w$ while for the unsupported ones (where $\mathbf{GroundSupport}(\mathbf{x}_w,~d_{max})$ fails to find an occupied voxel at $d_{max}$ depth) we extend the maximum vertical-search depth to $d_{scan} > d_{max}$ to scan the underlying structure of the gap.
+During this operation we build the following unique-voxel sets: i) \emph{Boundary} voxels $\mathbb{M}_{boundary} \subset M_{free}$ are exactly below any unsupported contact point $\mathbf{x}_w$, ii) \emph{Missing} voxels $\mathbb{M}_{missing} \subset \mathbb{M}_{free}$ lie below the boundary-layer ones, and iii) \emph{Structure} voxels $\mathbb{M}_{structure} \subset \mathbb{M}_{occupied}$ correspond to the occupied structure subset.
+At this point where the isolated local pocket has been structurally characterized w.r.t. the envisaged problem, an assumption is made that we have a single tool available to reconfigure the site, and that we have prior knowledge of it which allows its representation it in geometric primitive form. More specifically, in the following analysis and studies we use a plank which we can represent as voxels $\mathbb{M}_{tool}$ aligned on a set of medial axis-aligned lines. We subsequently exhaustively search for transformations of the tool's frame of reference $\pazocal{F}_{T}$ w.r.t. the $M_{boundary}$ voxel locations, and a range of discrete orientations. This enables the robot to test the potential for differently configured placements of the tool in a region biased around the traversability-extension boundary layer, i.e. the identified part of the environment that presents the ``problem''. 
+To qualify valid test configurations, we employ a simplified model of statics. An $i^{th}$ test configuration $\xi^i_{T}$ for the tool is valid if: a) $\mathbb{M}^i_{tool} \subset M_{free}$, i.e. all voxels corresponding to the transformed tool frame lie within free environment volume, and b) there are at least $S$ ground-supported voxels in $\mathbb{M}^i_{tool}$ at a depth level of $1$ (directly below them), where $S \ge 2$ a value determining a threshold of contact points aiming to achieve static stability in the test configuration (a single contact point is easily to tip around). 
+From the surviving valid test configurations, we sequentially construct Test Traversability Graphs $\mathbb{G}^i_T$ by updating the original $\mathbb{G}$ in the isolated region of the reconfiguration pocket, until a solution leading to a candidate $\sigma_i$ path which crosses over the the $\sigma^{unreachable}_R$ region is encountered. The corresponding tool transformation $\xi^i_{T}$ is subsequently forwarded to the mobile manipulation kinematic planning policy for execution, and the process is repeated until the first feasible environment reconfiguration is achieved. 
+Algorithm~\ref{alg:reconfiguration_planner} summarizes this process; it is highlighted that a) the $\mathbf{GroundSupport}$ function in the first section is also used to update the unique-voxel sets of $\mathbb{M}_{boundary}$, $\mathbb{M}_{missing}$, $\mathbb{M}_{structure}$ as it performs map queries, b) the $\mathbf{MapQuery}$ function queries $\mathbb{M}$ for the status of the corresponding voxel locations, c) the $\mathbf{BuildTestGraph}$ simply copies the original $\mathbb{G}$ and accounting for the test $\mathbb{M}^i_{tool}$ updates traversability only around the pocket region, and d) $\mathbf{DijkstraToFrontiers}$ returns the set of regular shortest-paths towards all the $\mathbb{G}^i_T$ frontiers.
+Finally, Figure~\ref{fig:environment_reconfiguration_planning_ch3} presents intuitive illustration of the discussed processes of local pocket characterization and valid \& stable tool reconfiguration planning.
 
 \begin{algorithm}[H]
-\caption{Aperture profile analysis}
-\label{alg:aperture_profile_analysis}
+\caption{Environment Reconfiguration Planning}
+\label{alg:reconfiguration_planner}
 \small
-\hspace*{\algorithmicindent} \textbf{Inputs}:\\
-\hspace*{\algorithmicindent} Depth sensor pointcloud sliding-window $\pazocal{D}^N_\mathbb{S}$ \\
-\hspace*{\algorithmicindent} $C_{m} \gets \mathbf{GetContour}(MAV_{proj2D}^{s})$ \\
-\hspace*{\algorithmicindent} \textbf{Output}: Valid \& collision-free launch poses: $\xi_{MAV}$ \\
+\hspace*{\algorithmicindent} \textbf{Inputs}: \\
+\hspace*{\algorithmicindent} Volumetric map: $\mathbb{M}:\{\mathbb{M}_{occupied},\mathbb{M}_{free},\mathbb{M}_{unknown}\}$ \\
+\hspace*{\algorithmicindent} Graphs (original \& extended): $\mathbb{G},~\mathbb{G}_E, ~\mathbb{E}^{req}_E$ \\
+\hspace*{\algorithmicindent} 1$^{st}$ extension vertices set: $\xi^{req}_E\gets$ $\mathbf{GetVertices}( \mathbb{E}^{req}_E )$ \\
+\hspace*{\algorithmicindent} Tool structure and test configurations: $\mathbb{M}_{tool},~\mathbf{\Xi}_{tool}$ \\
+\hspace*{\algorithmicindent} \textbf{Output}: Valid \& feasible tool configuration: $\xi^{ref}_{tool}$ \\
 \normalsize
 \vspace{-1.5ex}
 \begin{algorithmic}[1]
 \small
-\State \textcolor{ForestGreen}{\textbackslash* Part 1: Aperture Characterization *\textbackslash}
-\State $\pazocal{D}^N_\mathbb{S} \gets \mathbf{TransformToFrame}(\pazocal{F}_\mathbb{I})$
-\State $[\alpha~\beta~\gamma~\delta] \gets \mathbf{RANSAC}(\pazocal{D}^N_\mathbb{S},\theta_{p})$ \Comment model plane parameters
-\State $\pazocal{D}^P_\mathbb{S} \gets \mathbf{ExtractInliers}(\pazocal{D}^N_\mathbb{S}, [\alpha~\beta~\gamma~\delta])$
-\State $\pazocal{D}^P_{fp} \gets \mathbf{FrontoParallelTransform}(\pazocal{D}^P_\mathbb{S})$
-\State $\mathbb{I} \gets \mathbf{ProjectToImagePlane}(\pazocal{D}^P_{fp})$
-\State $\mathbb{I}_{binary} \gets \mathbf{Threshold}(\mathbb{I})$
-\State $C_{a} \gets \mathbf{GetIngressApertureContour}(\mathbb{I})$
-\State \textcolor{ForestGreen}{\textbackslash* Part 2: Aperture profile analysis *\textbackslash}
-\State $\mathbb{G} \gets \left \{ \phi \right \}$ \Comment{set of candidate pair points}
-\State $M_{C_{a}},m_{C_{a}} \gets \mathbf{GetMajorMinorAxis}(C_{a})$
-\State $M_{C_{m}},m_{C_{m}} \gets \mathbf{GetMajorMinorAxis}(C_{m})$
-\ForAll{$l_{x_i, x_j};~ x_i, x_j \in C_{a}, x_i\neq x_j$ }
-  \If {$l_{x_i, x_j} \in C_{a} ~\&~ \Vert l_{x_i, x_j} \Vert \geq M_{C_{m}}$}
-    \State $\mathbb{G}\gets \mathbb{G}+ \left\{ x_i,x_j \right\}$
-  \EndIf
-\EndFor
-\ForAll{$l_{x_i, x_j};~ x_i, x_j \in \mathbb{G}$ }
-  \State $m1 \gets w1 \cdot \Vert l_{x_i,x_j} - M_{C_{a}}\Vert + w2 \cdot \Vert \phi \angle(l_{x_i,x_j},M_{C_{a}})  \Vert$
-  \State $m2 \gets w1 \cdot \Vert l_{x_i,x_j} - m_{C_{a}}\Vert + w2 \cdot \Vert \phi \angle(l_{x_i,x_j},m_{C_{a}})  \Vert$
-  \State $m_{l_{x_ix_j}} \gets \min(m1,m2)$
-  \State $\mathbb{G} \gets \mathbf{Sort}(\mathbb{G},m_{l_{x_ix_j}})$
-\EndFor
-\State $\mathbb{V}\gets \left\{ \phi \right\}$
-\State $\mathbb{F}\gets \left\{ \phi \right\}$
-\ForAll{$l_{x_i, x_j};~ x_i, x_j \in \mathbb{G}$ }
-  \State $t = \frac{(x_i+x_j)}{2}$
-  \State ${\theta} = \textrm{slope}(l_{x_ix_j})$
-  \State $\pazocal{T} = [\mathbf{R_{\theta}} ~t ]$
-  \State $ C_{m}^{T} = \mathbf{Transform}(C_{m},\pazocal{T})$
-  \If{$C_{a}\cap C_{m}^{T}$}
-    \State $\mathbb{V} \gets \mathbb{V}+\left\{ t,\theta \right\}$
-  \Else
-    \State $\mathbb{F} \gets \mathbb{F}+\left\{ x_i,x_j \right\}$
-  \EndIf
-\EndFor
-\If{$\mathbb{V}=\left\{ \phi \right\}$ or len$(\mathbb{V}) < N_{valid}$}
-  \ForAll{$l_{x_i,x_j};~x_ix_j\in \mathbb{F}$}
-    \State  $\mathbb{V} \gets \mathbb{V} + \mathbf{SlidingCheck}(l_{x_ix_j})$
+%\State $\mathbb{M}:\{\mathbb{M}_{occupied},\mathbb{M}_{free},\mathbb{M}_{unknown}\}$ \Comment Volumetric map
+%\State $\mathbb{G},~\mathbb{G}_E, ~\mathbb{E}^{req}_E$ \Comment Graphs (original \& extended) 
+%\State $\xi^{req}_E\gets$ $\mathbf{GetVertices}( \mathbb{E}^{req}_E )$ \Comment 1$^{st}$ Extension vertices set
+\State \textcolor{ForestGreen}{\textbackslash* Part 1: Pocket Local Structure Characterization *\textbackslash}
+\State $\mathbb{M}_{boundary},\mathbb{M}_{missing},\mathbb{M}_{structure}$ \Comment Pocket structure sets
+\ForAll{$\xi^{i} \in \xi^{req}_E$}
+ \ForAll{$w \in [1 \ldots K]$} \Comment Contact points (e.g. wheels)
+   \State $\mathbf{x}^i_w \gets \mathbf{TransformContactFrame}(\xi^{i})$
+   \State $\mathbb{M}_{boundary} \gets \mathbf{GroundSupport}(\mathbf{x}^i_w,~d_{scan}$)
   \EndFor
-\EndIf
-\State $\mathbf{return} \mathbb{V}$
+\EndFor
+\State \textcolor{ForestGreen}{\textbackslash* Part 2: Environment Reconfiguration Planning *\textbackslash}
+%\State $\mathbb{M}_{tool},~\mathbf{\Xi}_{tool}$ \Comment Tool structure and test configurations
+%\State $\xi^{ref}_{tool} \gets \O$ \Comment Null-initialize solution
+\ForAll{$\mathbf{x}^i_m \in \mathbb{M}_{boundary}$}
+ \ForAll{$\xi_{tool} \in \mathbf{\Xi}_{tool}$}
+  \State $\xi^i_{T} \gets \mathbf{TransformToolFrame}(\mathbf{x}^i_m)$
+  \State $\mathbb{M}^i_{tool} \gets \mathbf{MapQuery}(\mathbb{M})$
+  \If{$\mathbb{M}^i_{tool} \subset \mathbb{M}_{free}$}
+   \State $s_{tool} \gets 0$ \Comment Count ground-supported tool voxels 
+   \ForAll{$\mathbf{x}^i_{tool} \in \mathbb{M}^i_{tool}$}
+    \If{$\mathbf{GroundSupport}(\mathbf{x}^i_{tool},~1)$}
+     \State $s_{tool} \gets s_{tool} + 1$
+    \EndIf
+   \EndFor
+   \If{$s_{tool} \ge S$} \Comment Stable tool statics in pocket
+    \State $\mathbb{G}^i_T \gets \mathbf{BuildTestGraph}(\mathbb{G}, \mathbb{M}^i_{tool})$
+    \State $\Sigma_i \gets \mathbf{DijkstraPathsToFrontiers}(\mathbb{G}^i_T)$
+    \ForAll{$\sigma_i \in \Sigma_i$}
+     \If{$\sigma_i \cap \sigma^{unreachable}_R \neq \emptyset$}
+      \If{$\mathbf{ValidManipulation}(\mathbf{x}^i_{tool})$}
+       \State $\mathbf{return}$ $\xi^{ref}_{tool} = \xi^i_{T}$ \Comment Solution
+      \EndIf
+     \EndIf
+    \EndFor
+   \EndIf
+  \EndIf
+ \EndFor
+\EndFor
+%\State \Return $\xi^{ref}_{tool}$
 \normalsize
 \end{algorithmic}
 \end{algorithm}
 
-\vspace{-7.5ex}
-
-Algorithm \ref{alg:aperture_profile_analysis} summarizes this process, and Figure~\ref{fig:aperture_analysis_ch4} presents relevant illustrations.
-Additionally, Table~\ref{tab:excution_times} provides average execution times according to different \emph{aperture} shape classes.
-It is mentioned that $\mathbb{V}$ is upper-bound by $N_{v}$, returning as soon as a sufficient number of candidate configurations are found.
-
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{figure}[!h]
+%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[h!]
 \centering
-    \includegraphics[width=0.99\columnwidth]{images/chapter_4/A_contour_2_ch4.png}
-\caption{\emph{Top row}:
-\emph{$1$a)} $\mathbb{I}_{binary}$, \emph{$1$b)} $\mathbb{I}_{canny}$, \emph{$1$c)} Detected \emph{aperture} contour $C_a$, \emph{$1$d)} Valid configuration solution (non-intersecting contours), \emph{$1$e)} Corresponding \emph{aperture} cutout used.
-\emph{Bottom row} -- ``Amoeba'' and ``U''-shaped examples: $2$a) and $3$a) Valid configuration solutions with no intersection, $2$b) and $3$b) Corresponding \emph{aperture} cutouts used, $2$c) and $3$c) Example invalid configuration rejected during the Algorithm \ref{alg:aperture_profile_analysis} search.
-}\label{fig:aperture_analysis_ch4}
-\vspace{-0.5ex}
-\end{figure}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-It should be highlighted that ranking the contour point-to-point line candidates by their proximity to the Major and Minor axes of the contour shape is intended to prioritize searching for solutions assuming a \emph{mostly convex} shape for the \emph{aperture}, while remaining an exhaustive-search algorithm allows to uncover solutions for non-trivial shapes with higher degree of concavity. Figure~\ref{fig:aperture_analysis_ch4} illustrates the process and characteristically addressed \emph{aperture} morphologies.
-The valid poses in $\mathbb{V}$ are eventually transformed into $3-\textrm{D}$ ``pre-launch poses'' expressed in sensor frame of reference $\pazocal{F}_{\mathbb{S}}$ and forwarded to the subsequent step.
-
-\begin{table}[!h]
- \caption{Execution times of Contour Fitting per Shape Class}
- \vspace{-1.5ex}
-\label{tab:excution_times}
-\centering
-\begin{tabular}{|cc|}
-\hline
-%\toprule
-Contour Shape & Average Solution Time [s] \\
-\hline
-%\midrule
-Orthogonal (Fully Convex) & 0.88 \\ 
-Collapsed (Light Concave) & 0.97 \\ 
-Amoeba (Concave) & 1.10 \\
-U-shaped (Highly Concave) & 1.13 \\
-%\bottomrule
-\hline
-\end{tabular}
+    \includegraphics[width=0.99\columnwidth]{images/chapter_4/F3_ch4.png}
+\caption[Tool placement configuration analysis]{\emph{Left}: Characterizing local pocket structure by scanning under required ground contact points in the local region of extension vertices $\xi^{req}_E$, \emph{Right}: Testing set of placement configurations $\mathbf{\Xi}_{tool}$ around the previously extracted ``boundary'' -- Indicative illustrations: a) flat with $4$ supports (valid), b) penetrating into occupied environment (invalid), c) fewer support points (possibly unstable), d) no support points (unstable).}\label{fig:environment_reconfiguration_planning_ch3}
 \vspace{-2.5ex}
-\end{table}
-
-\vspace{-0.5ex}
-\subsection{Planning for MAV Launch} \label{subsec:planning_for_mav_launch}
-
-In this section we detail the process involved in the motion planning for $6-\textrm{DoF}$ manipulation of the MAV to ``slip'' it through the aperture, and followingly positioning it at an appropriate launch pose $\xi_{MAV}^{ref}$ that respects the takeoff constraints as described in the previous section.
-%It is noted here that we leverage the MOVEit framework for various motion planning queries in this section to generate collision free manipulator arm trajectories. More precisely, we query MOVEit to plan for various end--effector poses that we determine through previously elaborated parts of the pipeline. 
-To begin with, we define the ``initial'' pose for the end-effector frame $\pazocal{F}_{ee_{0}}$ that corresponds to the arm configuration at the beginning of the pipeline. We proceed to plan the entire sequence for MAV deployment in a piece-wise manner. For a ``pre-launch pose'' $\xi_{MAV}$ (centered within the \emph{aperture} plane) given by the preceding pipeline, we proceed as follows:
-
-\noindent Phase $I$) \indent We examine a goal setpoint $g = d_l \cdot \hat{n} + [x~y~z]^T$ applying an offset of $d_l$ of $\xi_{MAV}$ (centered along the normal $\hat{n}$ of the \emph{model plane}). This offset $d_l$ represents the length of a custom 3D printed ``launching apparatus'' that is conveniently grasped by the gripper at one end with a supporting structure at the other end which firmly holds the MAV in place, and at the same time allows it to takeoff without significant friction. The computed motion plan begins from the ``initial'' pose and ends at $g$, where the MAV should be sitting within the launching apparatus which is held by the gripper, and centered near the \emph{aperture} and rotated by the pose that can fit within its contour. 
-
-\noindent Phase $II$) \indent At this stage, we proceed to find a collision-free ingress trajectory that gently ``slips'' the MAV through the aperture till the MAV egresses. With $g$ as start state and $\xi_{MAV}$ as end effector goal state, we compute the corresponding motion plan.
-
-\noindent Phase $III$) \indent At this last step, the MAV should have egressed from the back side of the \emph{aperture} and held by the elongated apparatus. We proceed to plan to attain the launch pose configuration $\xi_{MAV}^{ref}$ as per the definition \ref{def:launch_pose} with the start state as $\xi_{MAV}$. It is highlighted that this last motion is mostly rotational in nature, since the MAV launch constraints $|\phi,\theta| \le \alpha_{launch}$ refer to its roll and pitch during takeoff.
-
-Following the success of all the three planning phases, we ultimately compute the required plan to grasp the MAVs which are carried by the MMS at a priori known holster-like mounting arrangements. It is important to note that although the mounting arrangement is known, collision-free manipulation planning is executed regardless to account for the existence of nearby obstacles.
-
-The entire sequence of trajectories computed by the motion plans is executed, starting by grasping the MAV, positioning it at the ``initial'' pose $g$, and moving it along Phases $I$--$III$, where the MAV is ready to takeoff based on an appropriately timed command.
-
-\vspace{-0.5ex}
-\subsection{Visual-Servoed MAV Exploration}
-
-This final section refers to the implemented policy for Visual-Servoed exploration with the MAV. The algorithmic components the facilitate this scheme are not the authors' work, however our contribution in this part centers around the utility of a computationally-endowed MMS carrier robot as a remote-commander of highly miniaturized robotic systems that can afford minimal functionalities. In this case, the MAV is capable of transmitting visual-only imagery, which is monocular and compressed.
-
-We propose a pipeline that leverages a trained model for monocular depth estimation \cite{godard2019digging}; the network is deployed on the MMS onboard powerful GPU and provides dense depth map estimates of the visual imagery relayed by the MAV. 
-We divide the estimated depth image into three column subsets, and follow-up with pixel-averaging that allows us to compute a $3\times 1$ action vector. A simple control allocation comprises of three actions: forward (f), clockwise yaw (r), counter-clockwise yaw (l), and aims to move and/or orient the MAV towards a region of greater depth.
-
-We employ this simple policy to visually servo the MAV towards unexplored regions past the ingress point, and additionally leverage the relayed imagery to conduct automated detection of objects of interest using the \cite{DARKNET_ROS} pipeline. 
+\end{figure}
+%%%%%%
 
 % 
 % 
@@ -356,23 +257,12 @@ We employ this simple policy to visually servo the MAV towards unexplored region
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%% Evaluation %%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Evaluation}\label{sec:evaluation_ch4}
-We assessed our pipeline in an experimental study with an in-house developed autonomous Mobile Manipulation System, augmented as a heterogeneous robotic system by acting as a micro-scout MAV carrier. It is mentioned that the presented mission relies exclusively on on-board perception (no motion-capture) and is executed autonomously.
+\section{Evaluation}\label{sec:evaluation_ch3}
+Additionally to simulation-based evaluations we assessed our pipeline in an experimental study with an in-house developed autonomous Mobile Manipulation System. The system comprises a differential-drive $4$-wheeled base and a $6$-DoF arm and parallel gripper, while also incorporating LiDAR and camera based perception systems (mounted in eye-in-hand configuration) allowing it to flexibly scan the environment additionally to its inherent manipulation capabilities. Based on established open-source works and products of own prior contributions, it is armed with multi-modal Simultaneous Localization and Mapping, volumetric reconstruction, exploration, Model Predictive Control, and manipulation motion planning pipelines \cite{RTABMAP_JFR,voxblox,ROS_PLANNING,TIMED_ELASTIC_BANDS_PLANNER,MOVEIT}. It is mentioned that the presented mission relies exclusively on on-board perception (no motion-capture) and is executed autonomously.
 
-The specific mock-up environment setup illustrated in Figure~\ref{fig:experiment_ch4} is littered with unstructured obstacle configurations, including boxes, wooden planks, concrete blocks, bricks, and other materials pertaining to a collapsed building interior. The mission process follows the outline presented in Subsection~\ref{subsec:overarching_architecture}; the arrangement is such that soon after the beginning of the experiment, no further exploration route can be found due to ground navigation constraints. This initiates a scanning process of the environment with our \emph{aperture} detection algorithm examining the local structure around the MMS. The most consistently detection is probabilistically ranked higher than erratic ones, and indeed corresponds to the environment slot annotated in the Figure. 
+The specific mock-up environment setup is locally constrained by box-obstacles, leaving only a narrow elevated bridge to cross over to a region which allows the robot to ``escape''. The bridge however has a gap, which makes it untraversable --as it stands--. Driven by its exploration objective, and relying on the proposed pipeline the robot manages to a) identify the required extension to escape, b) isolate the environment pocket that presents the mobility issue, c) pick up a \emph{known} ``tool'' (a plank identified by a mounted AprilTag), d) navigate to the problem region and inspect it, e) characterize the local structure, f) plan a valid and stable local reconfigurations using the plank structure, and finally g) autonomously execute the placement which restores traversability over the right side of the bridge.
 
-This is designed to lead into a caved-up corridor like space (with raised irregular walls left-and-right; the top part of the mockup is however left open to allow overhead visibility during the experiment). The MMS navigates in a collision-and-traversability-aware \cite{AP_ICRA_2021} manner, positioning itself against the aperture, and the Phases of Manipulation Planning for MAV launch are executed. It is noted that 2 MAVs are available, one carried on the left and the other on the right side of the MMS body. These are inserted into the \emph{aperture} and launched in sequence; as soon as the exploration mission of the first is terminated, the second one is deployed.
-
-\begin{figure*}[!ht]
-\centering
- \includegraphics[width=0.99\textwidth]{images/chapter_4/Fexp2_ch4.png}
-\caption{\emph{Top row}: $a)$ Partially-collapsed mockup environment with a caved-in corridor hidden behind a constricted ingress point, $b)-d)$ Scanning to detect \emph{apertures} yields numerous detections, but only one (the ingress point) ranks consistently. $e)$ Selected \emph{aperture} approached and analyzed. \emph{Middle and Lower row}: Sequential deployment of MAV micro-scouts by $i)$ picking them up from the MMS body, $ii)$ aligning them to the \emph{aperture}, $iii)$ inserting them, $iv)$ flat-aligning them for takeoff. Deep-learned monocular depth prediction based visually-servoed guidance of the MAVs leads one robot to the corridor right segment (discovering a fire extinguisher) and the other to the left (discovering a chair).}\label{fig:experiment_ch4}
-\vspace{-2.5ex}
-\end{figure*}
-
-As previously elaborated, each MAV micro-sout relays a x$264$-encoded video stream back to the MMS, which is leveraged by a deep-learned monocular camera depth prediction pipeline. Such an approach is excellently tailored to this case; potential communication latencies (leading to irregular image updates) and the image-stream quality is prone to lead to dubious monocular SLAM results if a first-principle approach were employed instead. Also, the MMS onboard computational resources naturally allow for the deployment of this network. The MAV is therefore guided by our simple visually-servoed exploration guidance scheme, proceeding down the mockup corridor avoiding the box pillars, exiting the door, and turning either left or right to continue down the building hallway. It is noted that although a directionality bias can be applied to make each MAV favor a right-or-left turn direction, this approach is not guaranteed to lead to different exploration routes for the 2 consecutively deployed aerial micro-scouts.
-
-In the case presented, each robot proceeds down different directions, and an object detection and classification pipeline \cite{DARKNET_ROS} can be used to terminate each sequence as we have placed a fire extinguisher and a chair on either corridor side. Although this exploration does not lead to comprehensive mapping past the constricted \emph{aperture}, the heterogeneous robotic system manages to acquire semantic information which should be viewed as vital in the context of autonomous robotic reconnaissance operations during catastrophic events.
+Similar traversability graph construction, gap detection, local structural characterization, and reconfiguration planning performance is observed in longer-range environments tested across Gazebo simulations, similarly to the scales visualized in Figure~\ref{fig:traversability_gap_detection_ch3}. The pipeline is real-time applicable (traversability graph --and-- gap detection at $\simeq 1 s$, local structural characterization --and-- reconfiguration planning at $\simeq 1s$), well-tailored to autonomous systems. The implementations of the aforementioned contributed components, alongside evaluation simulation setups, are planned be open-sourced to the community as with previous works \cite{GBPLANNER_IROS_2019,VSEP_ICRA_2018,RHEM_ICRA_2017}.
 
 % 
 % 
@@ -382,5 +272,5 @@ In the case presented, each robot proceeds down different directions, and an obj
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%% Conclusions %%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Conclusions}\label{sec:concl_ch4}
-In this work, an autonomous heterogeneous robotic system deployment pipeline was proposed, centered around a ``carrier'' MMS and a set of micro-sized MAVs. The overarching vision is to tackle cases of highly constricted ingress points into caved-in locations, via the autonomous mobile manipulation-based careful insertion and launch of MAVs through them, in order to act as micro-robot scouts. This paper contributes a) an approach for the detection of such apertures and a methodology for hiearchical analysis in order to ``fit'' robot bodies through them, b) an overarching architecture for a heterogeneous robotic solution capable of these tasks, and c) the novelty of a system-of-systems approach that leverages mobile manipulation for the deployment of other robots which are otherwise incapable of entering such extreme \emph{apertures} in a safe way. The proposed pipeline was evaluated in experimental study comprising relevant robotic systems and a partially-collapsed mockup environment.
+\section{Conclusions}\label{sec:concl_ch3}
+In this work, an autonomous environment reconfiguration pipeline, serving the purpose of extending reachable robotic exploration by restoring traversability in isolated mobility-constrained parts of the map, was proposed and demonstrated. The pipeline contributes a) an efficient ESDF based approach to estimate mid-range terrain traversability, b) a method for isolation of reconfiguration regions that can lead to beneficial mobility extensions, and c) an algorithm to perform local characterization and valid reconfiguration of a ``problem'' pocket. In the context of restoring traversability, the proposed pipeline was evaluated in experimental study comprising an autonomous Mobile Manipulation System and a mobility-constrained mockup environment.

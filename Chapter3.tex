@@ -1,275 +1,644 @@
 %Chapter 3
 
 \renewcommand{\thechapter}{3}
-
-\chapter{Environment Reconfiguration Planning for Autonomous
-Robotic Manipulation to Overcome Mobility Constraints}
+\chapter{Geometry--aware Deep Reinforcement Learning for Nonprehensile Manipulation of Large \& Ungraspable Objects using a Mobile Robot}
 
 Prateek Arora and Christos Papachristos
+
 \section*{Abstract}
 
-% 
-% 
-% 
-% 
-% 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%% Introduction %%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Introduction}
-Robotic autonomy remains a constantly rising trend in robotic applications. Indicatively, Mobile Manipulation Systems (MMS) are an effective choice in real-world exploration, inspection, and construction applications \cite{karavaev2018construction,stuckler2016nimbro,natarajan2014autonomous,paul2011autonomous}, aerial robots are deployed in search and rescue, industrial inspection, surveillance, and broader commercial activities \cite{balta2017integrated,tomic2012toward,bircher2015structural,bircher2016three,grocholsky2006cooperative,rao2016societal}, while further visionary prospects encompass planetary exploration and remote inspection \cite{mehling2007centaur,schenker2003planetary,stilman2009optimized} with robots that are capable of autonomously navigating and manipulating their environment.
-A key component required by such autonomous systems is exploration of an unknown environment, where a rich body of work dedicated to it exists \cite{dang2019graph,marchant2014bayesian,jones2013receding,berenson2012robot,stoyanov2010path}.
-However, such efforts focus on finding maximally-exploring collision-free paths inside a rigid, non-flexible environment, assuming that the route which guarantees continuous exploration is going to present itself as traversable, essentially disregarding the possibility of considering partially untraversable areas that can be modified to allow ``escaping'' into novel, originally unreachable regions. We argue that such a class of robots should be armed with intelligence that leverages their perception and manipulation capabilities to autonomously reconfigure their environment, and thus become capable of creatively resolve such locomotion-constraint problems.
+This paper addresses the problem of essential point-to-point manipulation of a large, heavy, un-graspable object with non-trivial geometry and imperfect surface structure, on field-like terrain characterized by ruggedness, compliance, non-negligible friction, and generally prohibiting trivial slip motion manipulation. We propose a Deep Reinforcement Learning-based framework that explicitly relies on embeddings of the object's geometric structure and configuration, to achieve non-prehensile manipulation that actively leverages this information. By this approach, this work aims to unlock geometry-cognizant forceful manipulation via accomplishing complex motion sequences of pushing, toppling, rolling, tumbling, as best fits the object's shape and current pose. We provide the proposed Network architecture, elaborating individual block roles and formulations, and justifying their utility through ablation studies. We elaborate the training pipeline details, such as hyperparameters and massively parallelizable simulation environment settings, and show successful generalization of the trained policy across geometrical classes. Finally, we experimentally deploy the policy onboard a Spot legged robot equipped with a manipulator arm, and demonstrate its effectiveness.
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{figure}[h!]
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{INTRODUCTION}\label{sec:intro}
+
+% Introduction Section Start
+Autonomous robotic deployment currently lies at the forefront of multiple real-world operations that include critical infrastructure inspection and monitoring \cite{ANYMAL_INSPECTION_1}, civilian emergency response and Intelligence, Surveillance, Target Acquisition, and Reconnaissance for defense \cite{kulkarni2022autonomous}, as well as most visions of the near-future that encompass exploration and laying the groundwork for mankind's reach to extend to unknown worlds and extreme environments \cite{QUARRYBOT_1}. Specifically within the latter context, NASA's Moon-to-Mars mission which aims to leverage large-scale and high-endurance nuclear-powered robots that increasingly rely on autonomy to overcome extreme communication latencies while carrying-out extraplanetary work that surpasses mere exploration, towards effectively accomplishing surface engineering and infrastructure deployment ahead of human colonization, will be a proving ground for the robotic state-of-the-art. 
+
+Within this context but also more broadly, this work addresses the problem of how to autonomously accomplish essential point-to-point manipulation of large, heavy, ungraspable, naturally-structured objects (i.e. with imperfect surface structure and non-trivial geometry) in-the-field, i.e. on rugged, sand-like, or other terrain that prohibits trivial slip motion. 
+We assume a mobile manipulation field robotic system that can perform 3D Pointcloud reconstruction, segmentation, and surface Normals estimation of an object based on exterior viewpoints --all established functionalities in openly available robotic pipelines--, and is capable of exerting 6-Degrees-of-Freedom forces onto a specific contact point on the object through control of its robot body pose and onboard-mounted manipulator arm.
+%We also assume that the object's mass and shape are such that the robot's force margin allows to at least be able to tilt/tip it. 
+
+% We ask a fundamental question for non-prehensile manipulation, where to push and how much to push?
+
+% Contribution:
+% A policy that relies on Geometrical structure, scale and physical state to predict force and contact point
+% Attention-based architecture 
+% Super lightweight; can be run onboard real time, even without GPU for some systems.
+% RL environment is also a contribution which can further this kind of research.
+
+Fundamentally, this paper addresses that problem by asking the question: given the ability to achieve chains of complex motions (e.g. pushing, toppling, rolling, tumbling) of a geometrically large, heavy, ungraspable object as shown in Figure~\ref{fig:INTRO}, which eventually move it towards the goal, what sequence of nonprehensile manipulation actions --that are described by (i) where on the object to push given its geometrical structure and current configuration, and (ii) in what direction and (iii) how much-- are required to effectively accomplish this objective? In response we contribute:
+
+\vspace{-0.5ex}
+\begin{itemize}
+\item A Deep Reinforcement Learning (DRL) Policy that leverages geometrical structure, scale, and object physics-state to predict force and contact point.
+\item An architecture that leverages Attention mechanisms selected for the nature of this task.
+\item A lightweight implementation in its execution; the proposed pipeline --once trained-- can be run by a typical field robot's onboard compute in real-time (even on CPU).
+\item A Reinforcement Learning (RL) environment and real-world manipulation training formulation (to be open-sourced) that can promote further research. 
+\end{itemize}
+
+This paper is organized as follows: Section~\ref{sec:relatedwork} presents the related work. Section~\ref{sec:problemformulation} describes the problem formally and provides the necessary background. Section~\ref{sec:proposedmethod} details the overall framework and the proposed method. Section~\ref{sec:experimentalstudy} presents the simulation-based training and real-world experimental deployment results. Section~\ref{sec:conclusion} concludes this work.
+
+\begin{figure}[t]
 \centering
-    \includegraphics[width=0.99\columnwidth]{images/chapter_3/F0_ch3.png}
-\caption{Autonomous environment reconfiguration-enhanced navigation for an autonomously exploring Mobile Manipulation System (MMS), overcoming constraints by analyzing and altering its surroundings.}\label{fig:intro_ch3}
-\vspace{-3.5ex}
-\end{figure}
-
-Motivated by the above, we focus in this work on the problem of overcoming a robot's mobility constraints through intelligent environment modification for the purpose of an exploration mission. First, we propose a mid-range traversability estimation pipeline which is graph-based, and underpins the processes of mobility-aware exploration in unstructured settings. At the same time, its architecture facilitates the discovery of isolated traversability gaps which --when resolved through environment alteration-- can lead to large exploration benefits. Determining the specific traversability problem region, we propose an environment reconfiguration pipeline relying on exhaustive profile evaluation to ascertain the placement of a ``loose'' object-tool of known structure in a valid and stable configuration. Once such a new environment state which resolves the specific problem is autonomously discovered (a traversability problem in this case), reconfiguration is executed. The presented environment reconfiguration-aware planning methods are tested in a real-world mock-up using an autonomous MMS.
-
-The remainder of this paper is organized as follows: Section~\ref{sec:literature_ch3} presents related work, followed by the problem statement in~\ref{sec:ProbStat_ch3}. The proposed approach is detailed in Section~\ref{sec:approach_ch3}, while evaluation evaluation is presented in Section~\ref{sec:evaluation_ch3}. Finally, conclusions are drawn in Section~\ref{sec:concl_ch3}. 
-
-% 
-% 
-% 
-% 
-% 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%% Related Work %%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Related Work}\label{sec:literature_ch3}
-Early works have focused on the displacement of movable objects to aid a humanoid robot's locomotion \cite{wilfong1991motion,okada2004environment,stilman2005navigation,stilman2008planning,stilman2007manipulation}. However, these efforts consider the environment entities as obstacles that preclude the robot to reach its goal rather than opportunities to modify the environment to its advantage. Recent literature proposes using objects as tools to facilitate a humanoid's locomotion with relaxed constrained motion planning \cite{levihn2014autonomous,levihn2015using,levihn2014using}.
-The aforementioned methods however attempt to explicitly plan for locomotion extension around a predetermined goal. Furthermore, there is emphasis on ``finding objects'' to modify the environment in specific, a priori encoded ways. For instance, the work in \cite{levihn2015using} aims to find an object large enough to cover an untraversable gap which eventually leads towards a predefined goal.
-In contrast, we focus on a more generic strategy that allows the robot to autonomously identify potential problem regions to a higher-level objective (e.g. exploration) that can only be resolved through environment alteration, and followingly inspect locally and plan valid and stable environment states that may be achieved through manipulation. Armed with this reconfiguration-aware scene understanding, the robot can enact the state that overcomes its envisaged problem (e.g. restore connectivity to inaccessible regions).
-Finally, legged locomotion-centered approaches per \cite{levihn2014autonomous} have limitations since they rely on discovery of extended paths through constraint-relaxation, as intermediate steppingstones are tailored to such a class of robots, contrary to wheeled systems which require continuous terrain traversability.  
-
-% 
-% 
-% 
-% 
-% 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%% Problem Statement %%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-\section{Problem Statement}\label{sec:ProbStat_ch3}
-The problem of intelligent environment reconfiguration to overcome mobility constraints within the context of this work, is considered along the lines of a mobile ground robotic exploration mission within an environment that poses traversability limitations. More specifically, such constraints correspond to the two broad classes of a) obstacles and structures that constitute significant collision volumes whose elevation cannot be traversed over, and b) floor gaps that lack the required support for a subset of the robot's ground contact points to stand over. Within the proposed approach, the first class-ones are considered as part of the rigid environment structure, while the latter class of structural gaps are thought to offer themselves as ``fill-in'' opportunities, where a traversable path could potentially be \emph{constructed} if appropriate tools are available \emph{and} the specific geometry of the site allows it.
-At the same time, the environment contains physically interactable entities that are loose, i.e. they can be manipulated and positioned in different configurations within the MMS' feasible workspace. Based on the premise of using such entities as \emph{tools} for construction, the overarching question of how to extend the robot's reach to overcome certain constraints presented by the terrain structure is recasted into a sequence of problems, namely those of \emph{traversability gap detection} with the objective of identifying isolated constraining ``pockets'' which --if they could be overcome-- would enable access to significant novel parts of the environment, and that of \emph{mobility-aware reconfiguration} which focuses on a) structurally analyzing a specific pocket structure,  b) planning for the optimal positioning of an available tool (a physically interactable loose entity) to ensure structural stability, and c) evaluating the validity of the novel environment configuration w.r.t. the robot's high-level exploration objective.
-Within a subset bounded volume $\pazocal{V}$ of the environment, let $\mathbb{M}$ be a $3\textrm{D}$ volumetric map \cite{octomap} of it, which is incrementally constructed through an onboard imaging--and--depth sensor $\mathbb{S}$. This is further distinguished into voxels $m$ that in either of the occupied, free, and unknown subsets $\mathbb{M}_{occupied}$, $\mathbb{M}_{free}$, $\mathbb{M}_{unknown}$. Moreover, let $\mathbb{F}$ be the Euclidian Signed Distance Field (ESDF) \cite{voxblox} representation of the same volume, the incrementally-derived $3\textrm{D}$ scalar field where each $3\textrm{D}$ point $f$ that corresponds to a free voxel $m \in \mathbb{M}_{free}$ holds the value of the Euclidian distance to the nearest occupied voxel $m \in \mathbb{M}_{free}$. We put forward the concepts of an ``admissible robot configuration'', of ``ground support'', and we also define the environment ``traversability condition'' as follows:
-
-\vspace{-0.5ex}
-\begin{definition}[Admissible Robot Configuration]\label{def:admissible_robot_configuration}
-Given a robot frame of reference $\pazocal{F}_R$ we determine a value $r_C$ which stands for a ground clearance distance beneath the robot corresponding to its virtual ``footprint'' (e.g. the plane determined by the 4 wheel ground contact points). From the ESDF field we define the admissible subset $\mathbb{A} \subset \mathbb{F}$ from the values where $[f_x,~f_y,~arg~min_{f_z} (\mathbb{F} \ge r_C)]^T$, i.e. points where first a) the nearest occupied volume provides a clearance of at least the amount of vertical clearance required by the robot, and that secondly b) their $z$-coordinate is lowest against any other such $3\textrm{D}$ point, meaning that from the ones observed it will lie the closest to a ground plane --if one exists--. 
-\end{definition}
-
-\vspace{-0.5ex}
-\begin{definition}[Ground Support]\label{def:ground_support}
-Given a query $3\textrm{D}$ point $\mathbf{x}_q \in \mathcal{V}$, and a ray projected vertically downwards from it for a maximum depth $d_{max}$ reaching up to an endpoint $\mathbf{x}_{d_{max}}$, we define the notion of Ground-Support at depth $d$ as the case where a) $\{m_{\mathbf{x}_q} \rightarrow m_{\mathbf{x}_d}\} \in \mathbb{M}_{free}$, and b) $m_{\mathbf{x}_d} \in \mathbb{M}_{occupied}$, for c) $d \in (0,d_{max}]$. This implies that the query point $\mathbf{x}_q$ has vertical clearance up to a depth $d$, and is furthermore underpinned by occupied environment structure.
-\end{definition}
-
-\vspace{-0.5ex}
-\begin{definition}[Traversability Conditions]\label{def:traversability_condition}
-For a mobile robot with a number of $K$ ground contact points $w:1 \ldots K$ (e.g. $K=4$ wheels), and whose pose w.r.t. to an inertial frame of reference $\pazocal{F}_I$ is represented as $\xi = [x, y, z, \psi]^T$ and belongs to the Admissible set $\mathbb{A}$, we define that $\xi$ is also ground-supported if $\mathbf{GroundSupport}(\mathbf{x}_w,~d_{max}) ~~ \forall w:1 \rightarrow K$. I.e. it has to be admissible and every one of its ground contact points has to be underpinned by occupied structure.
-Subsequently, we define that a \emph{small} transition $\xi_{origin} \rightarrow \xi_{goal}$ is traversable as long as both the origin and goal endpoints are ground-supported, and they differ no more than $r_T$ in elevation. The realism of such traversability considerations depends on the level of discretization for each transition; this is discussed in the following Section. 
-\end{definition}
-
-%\vspace{1.0ex}
-Then the problems to be addressed are given as follows:
-
-\vspace{-0.5ex}
-\begin{problem}[Traversability Gap Detection]\label{prob:traversability_gap_detection}
-Given the full set of traversable edges $\mathbb{E}$ over the currently known subset of the environment, certain parts of it can be reached through some sequence of transitions / path $\sigma_R=\{e_{\xi_{i \rightarrow j}} \in \mathbb{E}\}$, whereas other regions (which may be large and traversable themselves) are part of different disjoint sets and unreachable. The goal is to identify which parts of the current environment structural map $\mathbb{M}$ could act as traversability extensions and manage to restore connectivity to those regions. These subsets should lend themselves to structural reconfiguration.
-\end{problem}
-
-\vspace{-0.5ex}
-\begin{problem}[Environment Reconfiguration Planning]\label{prob:mobility_aware_reconfiguration}
-Given a candidate environment pocket considered for such extension, we care to identify how leveraging a known tool (a loose entity) by positioning it within this pocket may result in a feasible solution to an envisaged problem. For the particular context of this work, we consider the problem of composing a novel pathway for the robot. We identify the subproblems of a) characterizing its volumetric structure w.r.t. the problem requirements to identify what is ``missing'' from it, b) evaluate the possible reconfigurations of the tool that are physically reasonable (the tool should fit --and-- be stable once positioned), c) verify that they lead to a problem solution (achieve traversability extension), and finally d) identify a kinematically achievable one and perform it.
-\end{problem}
-
-%\vspace{1.0ex}
-We finally mention that a pertinent problem is that of \emph{Exploration}, defined as the maximization of the cumulative expected volumetric observation of unknown environment subsets $\mathbb{M}_{unknown}$ using the $\mathbb{S}$ depth sensor model while following a candidate path, a concept addressed in relevant works \cite{ROS_PLANNING,GBPLANNER_IROS_2019,RHEM_ICRA_2017,bircher2016receding}. In this paper, it is simply leveraged to select maximally-exploring paths from a set of feasible ones and effectively provide an overarching navigation policy, while our work's focal point remains the capability to autonomously identify how to reconfigure the environment to ``escape'' from mobility (and in this context exploration) minima.
-
-% 
-% 
-% 
-% 
-% 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%% Proposed Approach %%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-\section{Proposed Approach}\label{sec:approach_ch3}
-This section outlines our contributions towards environment reconfiguration-aware robotic autonomy.
-
-\vspace{-0.5ex}
-\subsection{Overarching Architecture}
-
-Mobile robotic navigation is generally performed without need for any kind of reconfiguration-oriented manipulation, with the planning scene largely considered as rigid. While this is the norm, for a broad spectrum of settings in order to gain entry into certain regions physical interaction is required. This is the takeoff point for our pipeline: We consider that the robot already performs autonomous exploration based on an pre-established receding horizon next-best-view approach, and we initiate at the point where no feasible exploration routes offer any further exploration gain \cite{bircher2016receding}, i.e. the robot is ``stuck''. Figure\ref{fig:overarching_architecture_ch3} presents a flowchart of this paper's algorithmic components which are subsequently elaborated, illustrating the overarching logic of how these fundamental capabilities contributed through our work can be applied to autonomously overcome mobility constraints through composition of novel traversable paths.
-
-%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{figure}[h!]
-\centering
-    \includegraphics[width=0.99\columnwidth]{images/chapter_3/Farch_ch3.png}
-\caption{Overarching architecture, indicating how the process of Environment Reconfiguration Planning is autonomously triggered once the robot exploration mission is ``stuck'', as well as the sequence of algorithmic steps.}\label{fig:overarching_architecture_ch3}
-\vspace{-4.0ex}
-\end{figure}
-%%%%%%
-
-\vspace{-0.5ex}
-\subsection{Traversability Graph}
-
-The first noteworthy aspect of our work's contributions is a pipeline that leverages the ESDF-based representation of the environment to derive a mid-range terrain traversability estimate that is updated in real-time and is computationally efficient to conduct multiple queries. More specifically, using $2\textrm{D}$ ($\{x,~y\}$) voxel-hashing but maintaining the smallest $z$-component of the admissible ESDF subset $\mathbb{A}$, we construct a hashmap which retains the \emph{lowest admissible elevation} and provides fast access by $2\textrm{D}$ coordinate.
-Since the $\mathbb{S}$ sensor casts depth rays to update the ESDF, an entry may underestimate the distance to the ground due to occlusion, as visualized in Figure\ref{fig:traversability_graph_ch3}; it is hence highlighted that these entries are only \emph{candidate} locations for robot placement at this point.
-Based on that, we subsequently construct a $2(+1)\textrm{D}$ grid based graph $\mathbb{G}$ whose $\mathbb{V}$ vertices correspond to the admissible entries and their elevations, i.e. the points standing at least by a $r_C$ clearance radius away from the nearest occupied environment structure, as per \emph{Definition}~\ref{def:admissible_robot_configuration}, and its $\mathbb{E}$ edges to valid transitions (translations / rotations) for the entire robot, i.e. ground-supported transition segments for all its contact points.
-With the goal of reducing the search space for traversability computation we proceed as follows:
-
-\noindent $i)$ \indent We make a first pass over the grid entries and update in a star-connected fashion with edges where two neighboring vertices differ in elevation no more than $r_T$, the threshold elevation step size of \emph{Definition}~\ref{def:traversability_condition}. At this point, graph $\mathbb{G}$ contains transition edges which would be possible if the system did not have the ground support requirement of \emph{Definition}~\ref{def:ground_support}. It is clarified here that these edges are candidates to represent elementary traversable transitions; the level of discretization of the grid-based graph $\mathbb{G}$ is lower-bounded by the ESDF mapping discretization and should be sufficiently fine to represent the contact surface footprint of each $w:1 \ldots K$ ground contact point. Therefore based on the grid resolution, we define an elevation-step $r_T$ threshold that corresponds to a feasible transition; in a conservative-case implementation we consider $r_T=\textrm{elem\_size}(\mathbb{V})=m$, i.e. a single elevation step no larger than the voxel size --also used for the grid discretization-- is allowed.
-
-\noindent $ii)$ \indent Given this, in a second pass we isolate the connected component of $\mathbb{G}$ that contains the robot root configuration. This narrows down the actual traversability computation search space only to the subset that is potentially reachable given the considerations covered so far.
-
-\noindent $iii)$ \indent In the third and final step, for each surviving edge $e_{\xi_{i \rightarrow j}} \in \mathbb{E}$, we conduct ground-support checking for each contact point $\mathbf{x}_w$ $w:1 \ldots K$ transformed by each of the $\{\xi_i,~\xi_j\}$ configuration endpoints. It is mentioned that since multiple duplicate such checks are required, the result is cached within the $2\textrm{D}$ hashmap structure which is appropriately augmented to facilitate this. For in-place rotation edges, we evaluate over an orientation-change step size determined by the grid resolution and the robot wheelbase radius. The process is illustrated in Figure~\ref{fig:traversability_graph_ch3}.
-
-We highlight that the contributed approach does not attempt to construct an elevation mesh-map of the terrain; rather, it leverages the mapping backed ESDF to derive a $2(+1)\textrm{D}$ graph of admissible configuration vertices $\mathbb{V}$ where the robot is supported by the ground, and the traversable transition edges $\mathbb{E}$ between them. $\mathbb{G}$ is naturally undirected.
-
-%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{figure}[h!]
-\centering
-    \includegraphics[width=0.99\columnwidth]{images/chapter_3/F1_ch3.png}
-\caption{\emph{Top row} -- \emph{Left}: ESDF free voxels color-mapped w.r.t. euclidian distance to closest occupied voxel cannot directly be considered as ``points above ground'' due to the projective model used for incremental mapping. \emph{Right}: Required ground contact point checks for each considered graph transition edge. \emph{Bottom row} -- $i)$: Conversion of admissible ``closest to ground'' voxel locations to \emph{candidate} $2\textrm{D}$ graph edges, $ii)$: Actual traversability focuses on root-including connected graph component, $iii)$: Computation of $2(+1)\textrm{D}$ graph of traversable translation(+rotation) edges based on ground-support checking for all contact points.}\label{fig:traversability_graph_ch3}
+    \includegraphics[width=0.99\columnwidth]{images/chapter_3/F_INTRO_ch3.png}
+\vspace{-2.5ex}
+\caption[Geometry-aware nonprehensile manipulation]{Geometry-aware nonprehensile manipulation: DRL \& Experiment.} \label{fig:INTRO}
 \vspace{-2.5ex}
 \end{figure}
-%%%%%%
 
-\vspace{-0.5ex}
-\subsection{Traversability Gap Detection}
 
-Here we discuss our contributed approach on an efficient method for detecting exploration-unlocking traversability gaps, i.e. regions that better lend themselves to bridge disconnected components of $\mathbb{G}$. The $2\textrm{D}$ planar projection of $\mathbb{G}$ is considered, and more specifically it is converted into an equivalent image representation $\mathbb{I}$ where a floating-point intensity represents the admissible $\mathbf{x}$'s $z$-coordinate value, i.e. where the robot frame of reference $\pazocal{F}_R$ has appropriate vertical clearance and all its contact points stand on solid ground.
-Taking a binary version $\mathbb{I}_{binary}$ of the intensity image $\mathbb{I}$, we perform morphological operations to first compute the closing (dilation followed by erosion) binary image $\mathbb{I}_{closing}$, and subsequently the black hat (difference of the closing image with the original binary image) one $\mathbb{I}_{bhat}$. The core idea behind these image morphological transformations is to leverage the retained $2\textrm{D}$-grid representation of the operating space, and project a conservative \emph{closing} of small image gaps and then derive a binary mask $\mathbb{I}_{bhat}$ that contains the difference w.r.t. the original Traversability Graph projection.
-We follow by applying Fast Marching-based \emph{inpainting} \cite{OPENCV_INPAINTING_TELEA} of the actual floating-point image $\mathbb{I}$, which relies on the principle of normalized weighted sum filling of the values of ``missing'' pixels based on their neighboring ``known'' ones, starting from the (known-valued) boundary and progressing towards the closest unknown ones. The regions where this operation is applied on $\mathbb{I}$ is determined by the $\mathbb{I}_{bhat}$ mask, i.e. the unknown infilled pixels are the ones which close small image gaps of the the original Traversability Graph projection.
-It is important to note that the eventual infilled regions are weighted-averaged over a certain radius region, which should be sufficiently small to avoid the influence of non-neighboring environment structures. For a mostly uniform region with minor gaps, the value over these gaps will be the same as its surrounding level, while for a gap between two significantly different elevations the corresponding infilled value will follow a steep increase / decline.
-These infilled values can be used to override the real admissible $\mathbb{A}$ set and construct an Extended Traversability Graph $\mathbb{G}_E$. The process is similar to the one described in the the preceding Section, with the core differences being that in step $i)$ the infilled elevation values are not derived from the real ESDF subset $\mathbb{A}$, and in step $iii)$ ground-support query locations which correspond to infilled coordinates are assumed to pass the test, but the corresponding edges are marked as extension edges $\mathbb{E}_E$.
-The aforementioned operations are illustrated in Figure~\ref{fig:traversability_gap_detection_ch3}, which considers a simulated scenario study that allows to evaluate our approach in mid-range ($\simeq 10m$) traversability graph construction and gap detection. 
 
-%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{figure}[h!]
-\centering
-    \includegraphics[width=0.99\columnwidth]{images/chapter_3/F2_ch3.png}
-\caption{a) Gazebo setup with an elevated bridge containing a gap on the right side, b) Original traversability graph (broken around the gap), c) Image $\mathbb{I}$ conversion of traversable verices' elevations, d) Black-hat $\mathbb{I}_{bhat}$ morphological transformation, used to mask small gaps, e) Inpainted $\mathbb{I}$ at the $\mathbb{I}_{bhat}$ mask locations, f) Isolated infilled elevation values (based on neighbor weighted normalized sum) required to bridge small gaps.}\label{fig:traversability_gap_detection_ch3}
-\vspace{-2.0ex}
-\end{figure}
-%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{RELATED WORK}\label{sec:relatedwork}
 
-For each frontier of the reachable subset of the extended $\mathbb{G}_E$ (the connected component which contains the robot root configuration) we rely on Dijkstra's algorithm \cite{cormen2009introduction} to find all the shortest traversable paths $\Sigma_R$ leading from the robot root vertex to all reachable frontiers. Along each path, we compute the expected exploration gain as briefly summarized in the previous section and elaborated in relevant own works \cite{ROS_PLANNING,GBPLANNER_IROS_2019,RHEM_ICRA_2017} deriving the maximally-exploring one $\sigma^{best}_R$. Given that $\pazocal{V}$ is already explored to a level of completion, $\sigma^{best}_R$ will be one that requires crossing over to an originally untraversable region, ``escaping'' towards additional exploration gain.
-Having this extension-requiring $\sigma^{best}_R$ path, we break it down into $\sigma^{reachable}_R$, $\sigma^{extension}_R$, and $\sigma^{unreachable}_R$ where the first is the part leading \emph{up to} the first originally untraversable edge ($\notin \mathbb{E}$), the second is the part which contains the first set of extension edges ($\in \mathbb{E}_E$) until the next traversable one, and the last is the remaining path segment; this process isolates the first encountered extension edges $\mathbb{E}^{req}_E$ required to unlock access to the unreachable region.
+DRL has been dominating the field of manipulation, allowing from the complex manipulation of smaller intricate objects with dexterous robotic hands \cite{MANIP_DEXTEROUS_1}, to the synergistic multi-arm grasping and collaborative transport of larger objects \cite{MANIP_DEXTEROUS_2}. Such approaches fall short however when an object's geometry makes it intrinsically un-graspable, and even if a highly compliant soft gripper \cite{MANIP_SOFT} was specifically designed to attach onto its surface, whenever the object's size and weight simply surpasses the robot's lift / carry capacity.
+Moreover, DRL has facilitated the of diverse manipulation behaviors which require spatio-temporal awareness w.r.t. to the configuration of (potentially multiple) objects \cite{MANIP_TABLETOP_1}, however the targeted scenarios and objects in these frameworks pertain to flat and smooth workspaces (e.g. table-tops, industrial floors) and man-made objects that are also similarly smooth and structured (e.g. boxes, fastening components) and in most cases small and lightweight.  
+All these differ drastically from the proposed challenge, i.e. to effectively move a large, heavy, and un-graspable naturally-shaped object (with a non-smooth geometry) in-the-wild, meaning on natural environment terrain that can be rugged, dirty, and/or grainy (sand-like). Being unable to grasp, lift, and carry imposes pushing, but such terrain naturally inhibits slip-based motion. 
+It is lastly noted that very recently mobile robotic DRL approaches have been shown to achieve large object pushing \cite{MANIP_POINTCLOUD_1} towards a goal, but remaining \emph{geometry-blind} and and therefore limited to geometries of usual man-made convex objects (i.e. cuboid and cylinder-shaped) and more importantly, intentionally limiting the forceful manipulation actions to \emph{avoid complex motions} (such as toppling).
 
-\vspace{-0.5ex}
-\subsection{Environment Reconfiguration Planning}
+Our proposed approach in contrast innovates in two ways:
+(i) We \emph{allow complex motions} (such as toppling, rolling, tumbling) \emph{to be leveraged} to more efficiently move the large, heavy, and ungraspable object towards the goal. 
+(ii) We employ the fundamental intuition that for a given object pose, \emph{the object's geometry plays a major role} in the selection of a specific contact point onto which a pushing force should be applied, and therefore explicitly capture this as an embedding of our DRL pipeline. As a result, our pipeline is also trained and tested for a more expansive envelope of object geometries, towards generalization.
+We show both in simulation training, and with mobile manipulation robotic experiments, the effectiveness of such nonprehensile DRL manipulation-derived action sequences that comprise tilting, side-slipping, tumbling, to move non-trivial (i.e. not just box-shaped) objects towards a goal.
 
-This section presents our contributed approach in planning to solve an envisaged problem --here the restoration of traversability through physical alteration of the site--. The previously derived extension edges $\mathbb{E}^{req}_E$ determining the ``problem region'' are leveraged; we perform ground-support checking for all contact points $\mathbf{x}_w$ while for the unsupported ones (where $\mathbf{GroundSupport}(\mathbf{x}_w,~d_{max})$ fails to find an occupied voxel at $d_{max}$ depth) we extend the maximum vertical-search depth to $d_{scan} > d_{max}$ to scan the underlying structure of the gap.
-During this operation we build the following unique-voxel sets: i) \emph{Boundary} voxels $\mathbb{M}_{boundary} \subset M_{free}$ are exactly below any unsupported contact point $\mathbf{x}_w$, ii) \emph{Missing} voxels $\mathbb{M}_{missing} \subset \mathbb{M}_{free}$ lie below the boundary-layer ones, and iii) \emph{Structure} voxels $\mathbb{M}_{structure} \subset \mathbb{M}_{occupied}$ correspond to the occupied structure subset.
-At this point where the isolated local pocket has been structurally characterized w.r.t. the envisaged problem, an assumption is made that we have a single tool available to reconfigure the site, and that we have prior knowledge of it which allows its representation it in geometric primitive form. More specifically, in the following analysis and studies we use a plank which we can represent as voxels $\mathbb{M}_{tool}$ aligned on a set of medial axis-aligned lines. We subsequently exhaustively search for transformations of the tool's frame of reference $\pazocal{F}_{T}$ w.r.t. the $M_{boundary}$ voxel locations, and a range of discrete orientations. This enables the robot to test the potential for differently configured placements of the tool in a region biased around the traversability-extension boundary layer, i.e. the identified part of the environment that presents the ``problem''. 
-To qualify valid test configurations, we employ a simplified model of statics. An $i^{th}$ test configuration $\xi^i_{T}$ for the tool is valid if: a) $\mathbb{M}^i_{tool} \subset M_{free}$, i.e. all voxels corresponding to the transformed tool frame lie within free environment volume, and b) there are at least $S$ ground-supported voxels in $\mathbb{M}^i_{tool}$ at a depth level of $1$ (directly below them), where $S \ge 2$ a value determining a threshold of contact points aiming to achieve static stability in the test configuration (a single contact point is easily to tip around). 
-From the surviving valid test configurations, we sequentially construct Test Traversability Graphs $\mathbb{G}^i_T$ by updating the original $\mathbb{G}$ in the isolated region of the reconfiguration pocket, until a solution leading to a candidate $\sigma_i$ path which crosses over the the $\sigma^{unreachable}_R$ region is encountered. The corresponding tool transformation $\xi^i_{T}$ is subsequently forwarded to the mobile manipulation kinematic planning policy for execution, and the process is repeated until the first feasible environment reconfiguration is achieved. 
-Algorithm~\ref{alg:reconfiguration_planner} summarizes this process; it is highlighted that a) the $\mathbf{GroundSupport}$ function in the first section is also used to update the unique-voxel sets of $\mathbb{M}_{boundary}$, $\mathbb{M}_{missing}$, $\mathbb{M}_{structure}$ as it performs map queries, b) the $\mathbf{MapQuery}$ function queries $\mathbb{M}$ for the status of the corresponding voxel locations, c) the $\mathbf{BuildTestGraph}$ simply copies the original $\mathbb{G}$ and accounting for the test $\mathbb{M}^i_{tool}$ updates traversability only around the pocket region, and d) $\mathbf{DijkstraToFrontiers}$ returns the set of regular shortest-paths towards all the $\mathbb{G}^i_T$ frontiers.
-Finally, Figure~\ref{fig:environment_reconfiguration_planning_ch3} presents intuitive illustration of the discussed processes of local pocket characterization and valid \& stable tool reconfiguration planning.
 
-\begin{algorithm}[H]
-\caption{Environment Reconfiguration Planning}
-\label{alg:reconfiguration_planner}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{PROBLEM FORMULATION}\label{sec:problemformulation}
+
+% Describe precisely what is the task, what varies, and what does the agent control?
+% This section establishes the problem formally.
+We consider the task of a manipulating large, ungraspable rigid object from an arbitrary initial configuration towards reaching a goal --which corresponds to the origin of the environment--, and without leaving a bounded workspace, via nonprehensile pushing. The policy predicts an action that is executed by the agent within a variable number of physics steps in two consecutive phases:
+
+\noindent a) \textit{Push phase}: The policy's decoded Force is applied to the predicted Push-Point on the object's surface for a total time of $T_{\text{push}}$. The applied push terminates allowing to proceed to the subsequent Settle phase, when one of the following conditions is met: (i) the Push-Point's displacement exceeds $r_{\text{reach}}$, essentially modeling the loss of contact due to a robot's physical reach, (ii) the object reaches within a threshold distance of the goal or goes out of bounds, (iii) the maximum time budget $T^{\text{max}}_{\text{push}}$ is exhausted.
+
+\noindent b) \textit{Settle phase}: During this phase the object freely moves for a total time of $T_{\text{settle}}$ due to its inertia, and is allowed to settle naturally in the absence of any actively applied Force. It terminates when the object's linear and angular velocities fall below threshold values, or when the maximum settle time budget $T^{\text{max}}_{\text{settle}}$ is exhausted.
+
+\noindent The sequence of a \textit{Push phase} and a \textit{Settle phase} together comprise one \textit{Macro-Step} $T_{\text{macro}}$, which lasts for a varying total duration of $T_{\text{macro}}=T_\text{push} + T_\text{settle}$, determined by the object configuration, policy's action, contact dynamics, and timeout conditions.
+It is noted that as the simulation API is evaluated in a number of discrete physics timesteps $t$, we denote as $t_{T_{\text{macro}}}$ the varying number of total physics timesteps that each \textit{Macro-Step} lasts. 
+It is also highlighted that the agent is not modeled as an articulated arm, instead, we apply external forces to the rigid body through the simulator's force API allowing the problem to remain robot agnostic.
+
+% Mention that the object is drawn from a random distribution of primitive shape, mass, and surface friction.
+
+Formally, we model the problem as a Semi-Markov Decision Process (SMDP) with the tuple $(\mathcal{S},\mathcal{A},P,R,\gamma)$, where:
+
+\begin{itemize}
+\item $\mathcal{S}$ is the state space comprising Pointcloud, Normals, and Object Task State (as defined in Subsection \ref{subsec:observation_space}).
+\item $\mathcal{A}$ is the \textit{hybrid} action space belonging to $\{0,\dots,N-1\}\times\mathbb{R}^{3}$ comprising a categorically-sampled discrete Push-Point Index, and a Gaussian-sampled 3D vector for the Force.
+\item $P(\mathbf{s}'\mid\mathbf{s},\mathbf{a},T)$ represents the transition resulting from action $\mathbf{a}$ over the stochastic duration of $t_{T_{\text{macro}}}$ timesteps.
+\item $R(\mathbf{s},\mathbf{a},T)$ is the cumulative reward over $t_{T_{\text{macro}}}$ timesteps.
+\item $\gamma\in (0,1)$ is the discount factor per physics timestep. For one action lasting one \textit{Macro-Step} (or total number of $t_{T_{\text{macro}}}$ timesteps), the effective discount becomes $\gamma^{t_{T_{\text{macro}}}}$.
+\end{itemize}
+
+It is highlighted that the SMDP formulation of the problem has a variable discounting feature which by design, heavily discounts transitions that consume higher number of physics steps, essentially penalizing long and unproductive actions.
+
+
+\vspace{-1.0ex}
+\subsection{Observation Space}\label{subsec:observation_space}
+The observation vector input to the policy is structured as a 1D vector:
+\vspace{-1.0ex}
 \small
-\hspace*{\algorithmicindent} \textbf{Inputs}: \\
-\hspace*{\algorithmicindent} Volumetric map: $\mathbb{M}:\{\mathbb{M}_{occupied},\mathbb{M}_{free},\mathbb{M}_{unknown}\}$ \\
-\hspace*{\algorithmicindent} Graphs (original \& extended): $\mathbb{G},~\mathbb{G}_E, ~\mathbb{E}^{req}_E$ \\
-\hspace*{\algorithmicindent} 1$^{st}$ extension vertices set: $\xi^{req}_E\gets$ $\mathbf{GetVertices}( \mathbb{E}^{req}_E )$ \\
-\hspace*{\algorithmicindent} Tool structure and test configurations: $\mathbb{M}_{tool},~\mathbf{\Xi}_{tool}$ \\
-\hspace*{\algorithmicindent} \textbf{Output}: Valid \& feasible tool configuration: $\xi^{ref}_{tool}$ \\
+\begin{equation}
+    \mathbf{o}\;=\; \operatorname{concat}{(o_{P},\; o_{\hat{n}_{P}},\;\mathbf{e})}\in\mathbb{R}^{2NC+E},
+    % \mathbf{o}\;=\;\bigl[o_{P},\; o_{n_{P}},\;\mathbf{e} \bigr]\in\mathbb{R}^{2NC+E}
+    \label{eq:obsvec}
+\end{equation}
+\vspace{-0.5ex}
+\normalsize
+where $o_{P}\in\mathbb{R}^{N\times C}$ represents $N$ sampled Points of the object's mesh-representation exterior surface and $o_{\hat{n}_{P}}\in\mathbb{R}^{N\times C}$ are the corresponding Normal vectors --with $C$ denoting the spatial dimension--, and $e\in E$ represents Object Task States (as followingly defined). Both $o_{P}$ \& $o_{\hat{n}_{P}}$ are rotated by the object's orientation in the world frame.
+
+An Object Task State comprises: (i) the previous action decoded, (ii) the body link $SE(3)$ pose --3D position and 4D quaternion vector--, (iii) the body Center-of-Mass (CoM) $SE(3)$ pose, (iv) its 3D linear and 3D angular velocity vectors --which can be non-zero after a \textit{Macro-Step} if during training the \textit{Settle phase}, the allowable maximum time budget is exceeded--, (v) its distance to the goal, (vi) its direction to the goal unit 2D vector, along with its (vii) mass, friction, and scale-factor (as defined in Subsection \ref{subsec:pcl_frame_convention}) values.
+% goal unit 3D vector changed to 2D vector
+
+Vector $\mathbf{o}$ is flattened for concatenation in (\ref{eq:obsvec}), and in the proposed work we choose $N=128$, $C=3$, $E=30$ which results in $\dim(\mathbf{o})=798$.
+
+% Through concatenation the $\mathbf{o}$ vector dimension becomes as per (\ref{eq:obsvec}), and in the proposed work we choose $N=128$, $C=3$, $E=30$ which results in $\dim(\mathbf{o})=798$.
+
+\vspace{-1.0ex}
+\subsection{Pointcloud and Normals Frame Convention}\label{subsec:pcl_frame_convention}
+
+The object Pointcloud and Normals as originally extracted from the object mesh representation, are expressed in the object-centered frame --defined as the geometric 3D centroid--. The Pointcloud is unit-sphere normalized, and each Normal vector is by definition normalized, which serves to stabilize the Network during training \cite{qi2017pointnet}. The scale-factor is also implicitly estimated from the Pointcloud unit-sphere normalization process.
+$o_{p}$ and $o_{\hat{n}_{P}}$ correspond to the rotated Pointcloud and Normals, encoding the object's orientation in the environment, while the position and the object scale-factor are provided separately in $\mathbf{e}$, which allows the Network to decouple the geometric structural feature relationships from its scale. % as well as rely on orientation for estimating residual force.
+
+
+\vspace{-1.0ex}
+\subsection{Observation and Action Noise Model}\label{subsec:noise_model}
+To achieve sim-to-real transfer of the trained policy, we apply structured noise to the observations that can be categorized into two classes:
+
+\noindent a) Noise sampled from independent distributions: These include noise classes that are either sampled per-Episode or per-\textit{Macro-Step}. The former are bias quantities that are estimated once at the beginning of each Episode and utilized throughout it, which includes object mass, friction, scale, and $SE(3)$ pose offset between body link frame and CoM frame. The latter are jitter noises that are sampled every \textit{Macro-Step}, and affect the object $SE(3)$ pose, 3D position of points in the Pointcloud, 3D direction of Normal vectors, and 3D linear and angular velocities.
+
+\noindent b) Correlated observation noise: These observations are dependent and are propagated to every term that derives from it. Sampling such quantities separately from independent distributions allows the Neural Network to learn to average the noise \cite{andrychowicz2020learning}. For example, error in pose estimate is inherited by the goal-relative observations which are derived from the pose. To emulate the incurred repercussion of perception uncertainty affecting the actually applied nonprehensile manipulation action, and the resulting downstream propagation of that, Point noise is sampled in the body link frame in SI units, then normalized by object scale before applying to the unit sphere representation to maintain physical consistency.
+It is noted here that the modeled perception error propagates into contact placement, i.e. since the policy relies on the perceived noisy geometry to pick a Push-Point, the Force is applied to a different surface location, which is representative of a real-world deployment.
+
+To capture realistic actuation errors, noise is added independently to both the Force magnitude and direction. After the noise model, the commanded Force is constrained to $F_{\text{max}}$ so it never exceeds the maximum physical constraint of a target mobile robotic manipulation system for real-world policy deployment. Table \ref{tab:noise_model} details the noise types and values.
+
+% Noise is added on a curriculum basis.
+
+\begin{table}[t]
+\centering
+\setlength{\abovecaptionskip}{0.5pt}
+\setlength{\belowcaptionskip}{0.5pt}
+\caption[Observation and action noise model]{Observation and Action Noise Model applied to quantities and corresponding Type along with Standard Deviation}
+\label{tab:noise_model}
+% \small
+% \begin{tabular}{@{}llll@{}}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l c l p{2.5cm}@{}}
+\toprule
+Term & $\sigma$ & Rate & Noise type \\
+\midrule
+Position             & \SI{0.01}{\meter}        & Macro-Step        & Gaussian in $\mathbb{R}^3$\\%, isotropic in $\mathbb{R}^3$ \\
+Rotation (per axis)  & \SI{2.0}{\degree}        & Macro-Step        & Gaussian on $SO(3)$ \\
+Link offset          & \SI{0.02}{\meter}        & Episode     & Gaussian in $\mathbb{R}^3$ \\
+PCL normal (normal)     & \SI{0.01}{\meter}        & Macro-Step       & Gaussian\\%, $1$ DOF along $\mathbf{n}$ \\
+PCL lateral (per-axis)  & \SI{0.02}{\meter}        & Macro-Step       & Gaussian\\%, $2$ DOF in tangent plane; magnitude Rayleigh \\
+Normal tilt             & \SI{1.5}{\degree}        & Macro-Step       & Cone tilt on $S^2$\\%; half normal polar angle, uniform azimuth \\
+Linear velocity          & \SI{0.05}{\meter\per\second}   & Macro-Step  &  Gaussian\\%, isotropic \\
+Angular velocity         & \SI{0.10}{\radian\per\second}  & Macro-Step  &  Gaussian\\%, isotropic \\
+Log mass                 & $0.30$                   & Episode     &  Log-normal\\%, median preserving \\
+Log friction             & $0.45$                   & Episode     &  Log-normal\\%, median preserving \\
+Log scale                & $0.02$                   & Episode     &  Log-normal\\%, median preserving \\
+Force direction          & \SI{2.0}{\degree}        & Macro-Step        & Cone tilt on $S^2$\\%; half-\ normal polar angle, uniform azimuth \\
+Log force gain           & $0.10$                   & Episode     & Log-normal Bias \\
+Force additive           & \SI{1.0}{\newton}        & Macro-Step        & Gaussian\\
+\bottomrule
+\end{tabular}
+\vspace{-4.5ex}
+\end{table}
+
+\vspace{-1.0ex}
+\subsection{Action Space}\label{subsec:action_space}
+The Policy predicts a four-parameter \textit{hybrid} action:
+
+\vspace{-1.0ex}
+\small
+\begin{equation}
+ \mathbf{a}= [\,i,\;a_{\mathrm{m}},\;a_{1},\;a_{2}]\in\{0,\dots,N-1\}\times\mathbb{R}^{3},    
+ \label{eq:actvec}
+\end{equation}
+\normalsize
+\vspace{-2.5ex}
+
+\noindent where the Push-Point Index $i$ is the categorically-sampled discrete pointer of Pointcloud point onto which the Force acts, and the three remaining terms are Gaussian-sampled and represent the magnitude and the direction components of the Force; these are decoded by the environment as described in Section \ref{subsec:action_parametrization}.
+
+
+\vspace{-1.0ex}
+\subsection{Optimization Objective}\label{subsec:optimization_objective}
+% intro to PPO algo with citation.
+We rely on Proximal Policy Optimization (PPO) as the model-free, on-policy algorithm to train the \textit{hybrid} Policy. Specifically, we leverage RSL-RL PPO \cite{rudin2022learning,schwarke2025rsl} wherein the minibatch loss objective is defined as:
+
+% The PPO \textcolor{red}{undefined} is trained with the clipped surrogate objective evaluated on the joint log probability. The minimized minibatch loss is 
+\vspace{-2.5ex}
+\small
+\begin{equation}
+\begin{split}
+    \mathcal{L}_{PPO} = \mathbb{E}_{t}\Bigl[\max\bigl[-A_{t}\rho_{t},\ -A_{t}\operatorname{clip}(\rho_{t}, 1{-}\epsilon,1{+}\epsilon)\bigr]\Bigr] \\
+    + c_v\,\mathcal{L}_V
+    - c_{\mathcal{H}}\,\mathbb{E}_{t}\bigl[\mathcal{H}[\pi_\theta]\bigr]
+\end{split}
+\label{eq:rsl_rl_ppo_loss}
+\end{equation}
+\normalsize
+\vspace{-2.0ex}
+
+\noindent with the first expectation term being the clipped surrogate loss, $\rho_{t}$ being the probability ratio, $\mathcal{L}_V$ being the clipped mean squared error between the target value and the estimated value, and $\mathbb{E}_{t}\bigl[\mathcal{H}[\pi_\theta]\bigr]$ the entropy term.
+We add a small L2 loss to the unbounded Gaussian action such that:
+
+\vspace{-2.5ex}
+\small
+\begin{equation}
+\begin{split}
+    \mathcal{L} = \mathcal{L}_{PPO} + \lambda\lVert\ \boldsymbol{\mu}_{\theta}(\mathbf{o}_{t})\rVert_2^2
+\end{split}
+\label{eq:ppo_loss}
+\end{equation}
+\normalsize
+\vspace{-2.5ex}
+
+% where $\rho_{t}$ is the log probability ratio, and $\mathcal{L}_V$ is the clipped squared value error:
+% \begin{equation}
+% V^{\mathrm{clip}}(\mathbf{o}_{t})=V_{\mathrm{old}}(\mathbf{o}_{t})+\operatorname{clip}(V_{\xi}(\mathbf{o}_{t})-V_{\mathrm{old}}(\mathbf{o}_{t}),-\epsilon,\epsilon)
+% \end{equation}
+\noindent with our added L2 loss acting as a restoration term, allowing the mean to come closer to the origin, which otherwise cannot be recovered since the reward gradient vanishes once the Gaussian mean drifts far from the origin \cite{mysore2021regularizing}.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{PROPOSED METHOD}\label{sec:proposedmethod}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure*}[!ht]
+ \centering
+  \includegraphics[width=0.9\textwidth]{images/chapter_3/F_ARCH_ch3.png} %,height=4.25cm
+ \vspace{-1.5ex}
+ \caption[Proposed network architecture]{Network architecture, with annotation of individual block roles (trainable MLPs / tensor operations).} \label{fig:F_ARCH}
+ \vspace{-4.0ex}
+\end{figure*}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%\vspace{-1.0ex}
+\subsection{Overarching Architecture}\label{subsec:overarching_architecture}
+
+The proposed RL framework leverages a Hybrid Actor-Critic architecture \cite{fan2019hybrid}  that conditions on object-centric observations to enable physically feasible nonprehensile manipulation actions. A shared point-wise feature encoder processes the object's geometrical features, i.e. Pointcloud and Normals, to learn geometric representations, while the remaining object Task States are concatenated with the pooled geometric features, which are together consumed by separate MultiLayer Perceptron (MLP) branches that ultimately yield a Push-Point and Force representation consisting of a vector magnitude and direction. The resulting action representation is subsequently transformed into a contact force using the decoding process that bounds the admissible force defined by the local geometry and frictional constraints. The decoded contact force is externally applied to the object in the simulation environment, and the observations and rewards are used to train a policy leveraging PPO. The proposed formulation thus results in a unified policy that infers from the geometric structure, scale, and physical state of the object to predict physically feasible, realistic force and contact point, which is generalized across classes of primitive geometries and at the same time remaining agent/robot agnostic. Figure \ref{fig:F_ARCH} presents the components of the proposed approach, which are elaborated in the following Subsections.
+% infer from geometric structure and physical state
+% contact point selection
+% physically feasible and realistic force
+% agent/robot agnostic
+% unified policy
+% generalized across classes of primitive geometries
+
+
+
+\vspace{-1.0ex}
+\subsection{Action Parametrization}\label{subsec:action_parametrization}
+
+The \textit{hybrid} action in (\ref{eq:actvec}) corresponds to the contact Push-Point Index and Force representation. The contact point's position is retrieved by accessing the discrete index in the object's Pointcloud expressed in the body link frame.
+
+Let $\mathbf{\hat{n}}$ be the contact point's Normal, and $(\mathbf{t}_{1},\mathbf{t}_{2})$ be the orthogonal basis describing the tangent plane. For physical consistency, the constructed frame is oriented along the inertially aligned world $\mathbf{\hat{z}}$ such that $\mathbf{t}_{1}$ points laterally and $\mathbf{t}_{2}$ represents the tilt. Instances where the composition degenerates, i.e. where $\mathbf{\hat{n}}\cdot\mathbf{t}_2=1$, the basis becomes goal-aligned. Such semantic consistency is necessary, as the same force on one point can be interpreted as tilt while on some other point can be interpreted as lateral. Subsequently, the $[a_m,a_1,a_2]$ Force representation is decoded as:
+
+\vspace{-2.5ex}
+\small
+\begin{align}
+    \mathbf{u} &= \frac{[a_1,a_2]^T}{\sqrt{1+a_1^2+a_2^2}} ~\equiv~ [u_1,u_2]^T
+    \label{eq:disk}\\
+    \mathbf{d} &= \frac{-\mathbf{\hat{n}}+\tan\theta_{\max}(u_1\mathbf{t}_{1}+u_2\mathbf{t}_{2})}{\lVert -\mathbf{\hat{n}}+\tan\theta_{\max}(u_1\mathbf{t}_{1}+u_2\mathbf{t}_{2}) \rVert_2}
+    \label{eq:cone_dir}\\
+    F &= F_{min} + (F_{max}-F_{min})\operatorname{sigmoid}(a_{\mathrm{m}})
+    \label{eq:cone_mag}
+\end{align}
+\normalsize
+\vspace{-2.5ex}
+
+\noindent where $\mathbf{u}$ represents a point in a unit disc that defines the tilt along the Normal, $\mathbf{d}$ is the resulting unit vector corresponding to the Force direction, and $F$ is its magnitude. The space of the set of forces that can be sampled after decoding can be imagined as a cone aligned around the Normal of the selected Point with a half-angle constrained to $\theta_{\max}$, as illustrated in Figure~\ref{fig:F_PIPELINE}.
+This parametrization allows the Gaussian space to map to the cone without any ambiguity or discontinuity and thus the log-probabilities computed in PPO over the Gaussian policy do not require a change-of-variable correction \cite{haarnoja2018soft}. We select a conservative value for $\theta_{\max}$ to accommodate variations in object surface friction and allow different robotic agent end-effector designs to maintain contact feasibility. A $F_{\min}$ lower-bound on force accelerates training by ensuring physics steps aren't wasted with no force being applied.
+
+
+\vspace{-1.0ex}
+\subsection{Network Architecture}\label{subsec:network_architecture}
+
+This section presents the Network architecture and the decision rationale behind its formulation. \\
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure*}[!ht]
+ \centering
+  \includegraphics[width=0.90\textwidth]{images/chapter_3/F_PIPELINE_ch3.png} %,height=4.25cm
+ \vspace{-1.5ex}
+ \caption[Massively parallel training and action inference]{Massive-parallelization training: Pointcloud \& Normals-based inference of action Push-Point \& Force. Instances with indicative object geometries.} \label{fig:F_PIPELINE}
+ \vspace{-4.0ex}
+\end{figure*}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\vspace{-2.5ex}
+\subsubsection{PointNet Encoder}
+We begin by encoding each point in the rotated Pointcloud and the Normals in (\ref{eq:obsvec}) into a $d$-dimensional embedding vector $\boldsymbol{\varphi}$ by an MLP $f_{\theta}:\mathbb{R}^6\to\mathbb{R}^d$ such that:
+
+\vspace{-2.0ex}
+\small
+\begin{equation}
+    \boldsymbol{\phi}_n = f_{\theta}(\boldsymbol{x}_n), \qquad
+    \boldsymbol{\varphi} = [\boldsymbol{\phi}_1,\dots,\boldsymbol{\phi}_N]^T\in\mathbb{R}^{N\times d}
+    \label{eq:pointnet}
+\end{equation}
+\normalsize
+\vspace{-2.5ex}
+
+This results in shared weights of the MLP operating at each point $\boldsymbol{x}_i$, producing a corresponding embedding vector $\boldsymbol{\phi}_i$, which enables two important characteristics: 
+
+\noindent a) The Network exhibits \textit{permutation equivariance}, i.e. the same embeddings are generated with respect to each point regardless of the input point ordering.
+
+\noindent b) The Network remains independent of the number of points in the Pointcloud $(N)$, which can be tuned as per the computational budget of the task and the system.
+
+The MLP comprises three blocks with the form 
+$\text{LayerNorm} \Bigl(\text{SILU}\bigl( \text{Linear}\left(\cdot \right) \bigr) \Bigr)$ \cite{Goodfellow-2016-ch6}. Normalization for every block happens after the activation, ensuring the output embeddings are normalized feature-wise, allowing for better stability during training, especially for computing the similarity score in (\ref{eq:scores}). 
+%  Maybe mention that SILU is preferred here as the choice of activation for better stability, as its curvature near zero provides non-zero gradients when large fraction of input values lie near origin which is typical for unit normalized pointcloud.
+
+Subsequently, a global feature descriptor is computed from the embedding vector $\boldsymbol{\varphi}$ across all points with mean-and-max pooling:
+
+\vspace{-2.0ex}
+\small
+\begin{equation}
+    \boldsymbol{G} = \Bigl[\,\frac{1}{N}\textstyle\sum_{n=1}^{N}\boldsymbol{\phi}_n\; \Big|\; \max_{n=1,\dots,N}\boldsymbol{\phi}_n \Bigr]\in\mathbb{R}^{2d}
+    \label{eq:pool}
+\end{equation}
+\normalsize
+\vspace{-2.5ex}
+
+Both the mean and max pooling operations remain permutation invariant with respect to the input ordering. The mean term captures average, smooth, low-variance geometry features, while the max term acts as a detector, identifying any point with high correlation to a corresponding feature, allowing it to capture distinct local features like a flat face or a curved rim \cite{kaul2021fatnet}. 
+
+\subsubsection{Fused Embedding Vector}
+The decision about the choice of the Push-Point and the Force vector depends not only on the geometry but is also task-conditioned. Consider a small nudging push along the normal of a point near the rim of a cylinder; an upright-oriented cylinder with the rim point near the bottom will experience negligible motion, while the same object sitting sideways and flat on its rolling edge when subjected to the same action will easily roll due to the curved geometry. The task-specific information is present in the object state vector, and thus, a fused embedding vector, concatenating the global pooled features and the Object Task State, is formed:
+
+\vspace{-1.5ex}
+\small
+\begin{equation}
+    \mathbf{H} = \operatorname{concat}(\mathbf{G}\;\|\;\mathbf{e})\in \mathbb{R}^{2d+E}
+    \label{eq:fused_embedding}
+\end{equation}
+\normalsize
+\vspace{-3.5ex}
+
+A Query MLP $(\mathbf{q}=g_{\phi}(\mathbf{H})\in \mathbb{R}^d)$ with the same output dimensions as the embedding vector is conditioned on the resulting fused embedding $\mathbf{H}$, producing a vector for querying the Pointer Attention Block. The purpose of this Network can be interpreted as learning a representation describing the type of a surface point that the current object state requires. The problem now reduces to asking: Provided the learned geometric features and the task context together, which point is the most suitable candidate?
+
+
+
+\subsubsection{Pointer Attention}
+
+For a pair of a given query vector and an embedding vector, we compute a scaled cosine similarity measuring strong alignment/feature overlap:
+
+\vspace{-1.5ex}
+\small
+\begin{equation}
+    s_n = \sqrt{d}\frac{\langle \boldsymbol{\phi}_n,\mathbf{q} \rangle}{ \lVert\boldsymbol{\phi}_n\rVert_2 \lVert\mathbf{q}\rVert_2}
+    \qquad
+    n=1,\dots,N
+    \label{eq:scores}
+\end{equation}
+\normalsize
+\vspace{-2.5ex}
+
+The similarity is clamped to $[-\kappa,\kappa]$ for numerical stability. A categorical sampling over the softmax of the similarity score $s_n$ provides the Push Point:
+
+\vspace{-1.5ex}
+\small
+\begin{equation}
+    \alpha_n = \frac{\exp(s_n)}{\sum_{k=1}^{N}\exp(s_n)},
+    \qquad
+    i\sim\mathrm{Cat}(\boldsymbol{\alpha})
+    \label{eq:cat}
+\end{equation}
+\normalsize
+\vspace{-2.5ex}
+
+The unit responsible for producing a push point by categorical sampling is the Point Selection Head. Note that (\ref{eq:scores}) is different from the typical scaled dot-product attention, as the former normalizes both vectors prior to the dot product. Without normalization, a point’s score can be inflated by enlarging its embedding norm instead of aligning its direction with the query, causing one point to dominate the distribution through a change in magnitude that has no semantic meaning. The Pointer Attention Block mechanism thus operates on the same input distribution, rather than generating $N$ output terms, due to which two consequences follow:
+
+\noindent a) The number of learnable parameters of the Network remains the same even if the input size changes since the network never emits a separate output vector but instead scores the inputs itself.
+
+\noindent b) The learned semantics are generalized to different classes of geometric primitives and transfer across them, as the score index $n$ in (\ref{eq:scores}) corresponds to the embeddings of the Point rather than $n^{th}$ output.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% autoregressive formulation
+The Force decision is produced by the Force Head MLP (consisting of two hidden layers of width $32$ and ELU activation \cite{Goodfellow-2016-ch6}), and which is conditioned on the embedding belonging to the predicted Push-Point Index $i$:
+
+\vspace{-1.5ex}
+\small
+\begin{equation}
+    \mathbf{c} = \boldsymbol{\phi}_i = \varphi[i]
+    \label{eq:hard_gather}
+\end{equation}
+\vspace{-3.5ex}
+\normalsize
+
+\noindent and consequently the joint policy is autoregressively formulated as:
+
+\vspace{-1.5ex}
+\small
+\begin{equation}
+    \pi_\theta(\mathbf{a}\mid\mathbf{o}) \;= \;
+    \underbrace{\pi_{\theta}^{\text{pointer}}(i\mid\mathbf{o})}_{\text{where to push}}\;\boldsymbol{\cdot}\;
+    \underbrace{\pi_{\theta}^{\text{force}}(\mathbf{a}_c\mid\mathbf{o},i)}_{\text{how to push, given the point}}
+    \label{eq:formulation}
+\end{equation}
 \normalsize
 \vspace{-1.5ex}
-\begin{algorithmic}[1]
+
+\noindent where $\pi_{\theta}^{\text{pointer}}(i\mid\mathbf{o}) = \operatorname{Cat}(i,\mathbf{\alpha(\mathbf{o})})$ and $\pi_{\theta}^{\text{force}}(\mathbf{a}_c\mid\mathbf{o},i)=\mathcal{N}\bigl(\mathbf{a}_{\mathrm{c}}\mid\boldsymbol{\mu}(\mathbf{o},i),\operatorname{diag}\boldsymbol{\sigma}^2\bigr)$.
+
+It is highlighted that the autoregressive formulation for the manipulation task is the central idea proposed by this paper, in the sense that one holistic observation set has $N$ distinct Force distributions, each conditioned on a separate Push-Point.
+It also noted here that one downside of the indexing gathering in (\ref{eq:hard_gather}) is that it represents a non-differentiable operation, and hence the gradient from the continuous Force Head MLP propagates to the PointNet MLP via the chosen index but never reaches the Pointer Attention Block. So the discrete Point Selection Head receives the gradient through its own categorical log-probability from the PPO surrogate loss $\nabla_{\!\Theta}\,\log\alpha_i\cdot A_t$. The entropy loss in (\ref{eq:ppo_loss}) provides additional gradients, which prevent the collapse of the categorical distribution.
+
+
+% !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+% conditional dependence (make this a new sub-sub-section for Force Head?)
+The continuous Gaussian distribution is estimated by the Force Head MLP by being conditioned on the fused embedding vector $\mathbf{H}$ of (\ref{eq:fused_embedding}), along with the embeddings of the selected Push-Points $\mathbf{c}$ of (\ref{eq:hard_gather}):
+
+\vspace{-1.5ex}
 \small
-%\State $\mathbb{M}:\{\mathbb{M}_{occupied},\mathbb{M}_{free},\mathbb{M}_{unknown}\}$ \Comment Volumetric map
-%\State $\mathbb{G},~\mathbb{G}_E, ~\mathbb{E}^{req}_E$ \Comment Graphs (original \& extended) 
-%\State $\xi^{req}_E\gets$ $\mathbf{GetVertices}( \mathbb{E}^{req}_E )$ \Comment 1$^{st}$ Extension vertices set
-\State \textcolor{ForestGreen}{\textbackslash* Part 1: Pocket Local Structure Characterization *\textbackslash}
-\State $\mathbb{M}_{boundary},\mathbb{M}_{missing},\mathbb{M}_{structure}$ \Comment Pocket structure sets
-\ForAll{$\xi^{i} \in \xi^{req}_E$}
- \ForAll{$w \in [1 \ldots K]$} \Comment Contact points (e.g. wheels)
-   \State $\mathbf{x}^i_w \gets \mathbf{TransformContactFrame}(\xi^{i})$
-   \State $\mathbb{M}_{boundary} \gets \mathbf{GroundSupport}(\mathbf{x}^i_w,~d_{scan}$)
-  \EndFor
-\EndFor
-\State \textcolor{ForestGreen}{\textbackslash* Part 2: Environment Reconfiguration Planning *\textbackslash}
-%\State $\mathbb{M}_{tool},~\mathbf{\Xi}_{tool}$ \Comment Tool structure and test configurations
-%\State $\xi^{ref}_{tool} \gets \O$ \Comment Null-initialize solution
-\ForAll{$\mathbf{x}^i_m \in \mathbb{M}_{boundary}$}
- \ForAll{$\xi_{tool} \in \mathbf{\Xi}_{tool}$}
-  \State $\xi^i_{T} \gets \mathbf{TransformToolFrame}(\mathbf{x}^i_m)$
-  \State $\mathbb{M}^i_{tool} \gets \mathbf{MapQuery}(\mathbb{M})$
-  \If{$\mathbb{M}^i_{tool} \subset \mathbb{M}_{free}$}
-   \State $s_{tool} \gets 0$ \Comment Count ground-supported tool voxels 
-   \ForAll{$\mathbf{x}^i_{tool} \in \mathbb{M}^i_{tool}$}
-    \If{$\mathbf{GroundSupport}(\mathbf{x}^i_{tool},~1)$}
-     \State $s_{tool} \gets s_{tool} + 1$
-    \EndIf
-   \EndFor
-   \If{$s_{tool} \ge S$} \Comment Stable tool statics in pocket
-    \State $\mathbb{G}^i_T \gets \mathbf{BuildTestGraph}(\mathbb{G}, \mathbb{M}^i_{tool})$
-    \State $\Sigma_i \gets \mathbf{DijkstraPathsToFrontiers}(\mathbb{G}^i_T)$
-    \ForAll{$\sigma_i \in \Sigma_i$}
-     \If{$\sigma_i \cap \sigma^{unreachable}_R \neq \O$}
-      \If{$\mathbf{ValidManipulation}(\mathbf{x}^i_{tool})$}
-       \State $\mathbf{return}$ $\xi^{ref}_{tool} = \xi^i_{T}$ \Comment Solution
-      \EndIf
-     \EndIf
-    \EndFor
-   \EndIf
-  \EndIf
- \EndFor
-\EndFor
-%\State \Return $\xi^{ref}_{tool}$
+\begin{equation}
+    \boldsymbol{\mu}(\mathbf{o},i) = h_{\omega}\bigl([\boldsymbol{\phi}_i\;|\;\mathbf{H}]\bigr)\in\mathbb{R}^3,
+    \qquad
+    \boldsymbol{\sigma} = \exp(\boldsymbol{\rho})
+    \label{eq:force_head}
+\end{equation}
 \normalsize
-\end{algorithmic}
-\end{algorithm}
+\vspace{-3.5ex}
 
-%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{figure}[h!]
+\noindent where $\boldsymbol{\rho}\in\mathbb{R}^3$ is a state-independent learned parameter.
+
+To compute the actual push Force, the Force Head MLP requires a combination of the fused embedding vector (i.e. $\mathbf{H}$) and the PointNet MLP embeddings corresponding to the predicted Push-Point (i.e. $\boldsymbol{\phi}_i$). While $\mathbf{H}$ alone is sufficient for Critic and Query Networks to produce their respective outputs, the Force Head MLP requires more context that cannot be sufficiently inferred from it, such as the direction and distance of the Push-Point from the goal, pivot vector, the kind of motion (slide, topple, yaw or roll) necessary, all of which affect the predicted Force decision.
+
+At inference, the policy evaluates deterministically, i.e. $i = arg\max_n s_n$ for the Push-Point and $a_c = \boldsymbol{\mu}$ for the Force.
+% value function, #maybe put above with query?
+
+% Likelihood and entropy of the joint policy.
+
+\vspace{-1.5ex}
+\begin{table}[h!]
 \centering
-    \includegraphics[width=0.99\columnwidth]{images/chapter_3/F3_ch3.png}
-\caption{\emph{Left}: Characterizing local pocket structure by scanning under required ground contact points in the local region of extension vertices $\xi^{req}_E$, \emph{Right}: Testing set of placement configurations $\mathbf{\Xi}_{tool}$ around the previously extracted ``boundary'' -- Indicative illustrations: a) flat with $4$ supports (valid), b) penetrating into occupied environment (invalid), c) fewer support points (possibly unstable), d) no support points (unstable).}\label{fig:environment_reconfiguration_planning_ch3}
+\setlength{\abovecaptionskip}{0.5pt}
+\setlength{\belowcaptionskip}{0.5pt}
+\caption{Policy and Environment Hyperparameters}
+\label{tab:hparams}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Parameter & Value \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Policy}}\\
+Steps per environment per iteration & $48$ \\
+Training iterations & $600$ \\
+Epochs per iteration / minibatches & $5$ / $4$ \\
+Clipping parameter $\epsilon$ & $0.2$ \\
+Value loss coefficient $c_v$ & $1.0$ \\
+Entropy loss coefficient $c_{\mathcal{H}}$ & $0.004$ \\
+L2 loss coefficient $\lambda$ & $0.1$ \\
+Discount $\gamma$ (per physics step) & $0.9997$ \\
+GAE discount factor & $0.95$ \\
+Initial learning rate (adaptive, target KL div. $0.01$) & $3e^{-4}$ \\
+% Gradient-norm clip & $1.0$ \\
+Initial std noise & $0.7$ \\
+% Observation normalization & running empirical \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Environment}}\\
+Physics timestep duration $T_t$ & $\frac{1}{30}\,\mathrm{s}$ \\
+Episode budget $t_{T_{\text{episode}}}$ & $2100\,\mathrm{steps}$~($70\,\mathrm{s}$)  \\%($2100$ physics steps)
+Push max steps $t_{T^{\max}_{\mathrm{push}}}$ & $100\,\mathrm{steps}$~($3.\overline{3}\,\mathrm{s}$)  \\
+Settle max steps $t_{T^{\max}_{\mathrm{settle}}}$ & $500\,\mathrm{steps}$~($16.\overline{6}\,\mathrm{s}$) \\
+Settling thresholds (linear, angular) & $0.1\,\mathrm{m/s}$, $0.1\,\mathrm{rad/s}$ \\
+Contact-loss distance $r_{\mathrm{reach}}$ & $0.4\,\mathrm{m}$ \\
+Cone half-angle $\theta_{\max}$ & $25^\circ$ \\
+Force interval $[F_{\min},F_{\max}]$ & $[10,75]\,\mathrm{N}$ \\
+Goal threshold $d_{\mathrm{succ}}$ & $0.2\,\mathrm{m}$ \\
+Out-of-bounds radius & $8.0\,\mathrm{m}$ \\
+% Initial-position annulus & $[0.2,6.0]\,\mathrm{m}$, $p(r)\propto r^{3}$ \\
+Mass  & $[8,18]\,\mathrm{kg}$  \\
+Static and Dynamic Friction &  $[0.85,1.0]$ \\
+Reachability / Normal threshold & $0.04\,\mathrm{m}$ / $n_z>-0.3$ \\
+Number of surface points $N$ & $128$ \\
+\bottomrule
+\end{tabular}
 \vspace{-2.5ex}
-\end{figure}
-%%%%%%
+\end{table}
 
-% 
-% 
-% 
-% 
-% 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%% Evaluation %%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Evaluation}\label{sec:evaluation_ch3}
-Additionally to simulation-based evaluations we assessed our pipeline in an experimental study with an in-house developed autonomous Mobile Manipulation System. The system comprises a differential-drive $4$-wheeled base and a $6$-DoF arm and parallel gripper, while also incorporating LiDAR and camera based perception systems (mounted in eye-in-hand configuration) allowing it to flexibly scan the environment additionally to its inherent manipulation capabilities. Based on established open-source works and products of own prior contributions, it is armed with multi-modal Simultaneous Localization and Mapping, volumetric reconstruction, exploration, Model Predictive Control, and manipulation motion planning pipelines \cite{RTABMAP_JFR,voxblox,ROS_PLANNING,TIMED_ELASTIC_BANDS_PLANNER,MOVEIT}. It is mentioned that the presented mission relies exclusively on on-board perception (no motion-capture) and is executed autonomously.
 
-The specific mock-up environment setup is locally constrained by box-obstacles, leaving only a narrow elevated bridge to cross over to a region which allows the robot to ``escape''. The bridge however has a gap, which makes it untraversable --as it stands--. Driven by its exploration objective, and relying on the proposed pipeline the robot manages to a) identify the required extension to escape, b) isolate the environment pocket that presents the mobility issue, c) pick up a \emph{known} ``tool'' (a plank identified by a mounted AprilTag), d) navigate to the problem region and inspect it, e) characterize the local structure, f) plan a valid and stable local reconfigurations using the plank structure, and finally g) autonomously execute the placement which restores traversability over the right side of the bridge.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure*}[!ht]
+ \centering
+  \includegraphics[width=0.99\textwidth]{images/chapter_3/F_TRAINING_ch3.png} %,height=4.25cm
+ \vspace{-1.5ex}
+ \caption[DRL training results per object shape class]{DRL training aggregate results per object shape class type: Manipulation trajectories and mean reward component contributions per \textit{Macro-Step}.} \label{fig:F_TRAIN}
+ \vspace{-4.0ex}
+\end{figure*}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-Similar traversability graph construction, gap detection, local structural characterization, and reconfiguration planning performance is observed in longer-range environments tested across Gazebo simulations, similarly to the scales visualized in Figure~\ref{fig:traversability_gap_detection_ch3}. The pipeline is real-time applicable (traversability graph --and-- gap detection at $\simeq 1 s$, local structural characterization --and-- reconfiguration planning at $\simeq 1s$), well-tailored to autonomous systems. The implementations of the aforementioned contributed components, alongside evaluation simulation setups, are planned be open-sourced to the community as with previous works \cite{GBPLANNER_IROS_2019,VSEP_ICRA_2018,RHEM_ICRA_2017}.
 
-% 
-% 
-% 
-% 
-% 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%% Conclusions %%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Conclusions}\label{sec:concl_ch3}
-In this work, an autonomous environment reconfiguration pipeline, serving the purpose of extending reachable robotic exploration by restoring traversability in isolated mobility-constrained parts of the map, was proposed and demonstrated. The pipeline contributes a) an efficient ESDF based approach to estimate mid-range terrain traversability, b) a method for isolation of reconfiguration regions that can lead to beneficial mobility extensions, and c) an algorithm to perform local characterization and valid reconfiguration of a ``problem'' pocket. In the context of restoring traversability, the proposed pipeline was evaluated in experimental study comprising an autonomous Mobile Manipulation System and a mobility-constrained mockup environment.
+\vspace{-1.0ex}
+\subsection{Simulation Environment and Training Details}\label{subsec:training_procedure}
+
+We leverage NVIDIA Isaac Sim as the physics simulator, allowing us to utilize Massive Parallelization as illustrated in Figure~\ref{fig:F_TRAIN} for an accelerated experience collection process. We create an RL environment that enables the whole SMDP nonprehensile manipulation pipeline. The simulation initiates with each environment spawning a particular object, and the same class of object remains associated with it for the entire run. The goal remains the origin of each environment, while the spawn $2\mathrm{D}$ position of the object is sampled from a circle of radius $\in[0.4, 6.0]$, with the probability of a larger radius being greater, such that more positions are sampled far away from the goal. Spawn $SO(3)$ orientation is also uniformly sampled. At the end of each Episode, the previous action is zeroed, observation noise parameters are resampled, and state flags (goal reached, previous pose, etc.) are cleared. During each \textit{Macro-Step}, reachability constraints are evaluated before the \textit{Push phase} begins, which rejects forces that are applied to points that fall below a certain world height threshold and have normals that are too steep. 
+% $\text{world}\_ z<0.4 \;\&\;n\cdot f_{dir}<-0.3$ 
+
+The Episode is successful when the object reaches within $0.2$ radius around goal and is terminated when it goes out-of-bounds ($>8m$). An Episode's maximum budget is in physics timesteps $t_{T_{\text{episode}}}$ --not in \textit{Macro-Steps}--, i.e. when the total simulation timestep exceeds this, it is considered truncated and the return is bootstrapped with the critic's estimate $V(s)$.
+% is considered in the Value Function \textcolor{red}{undefined} computation.
+
+For better generalizability and sim-to-real transfer of the Policy, we also add domain randomization, which includes a wide enough mass range for objects such that a mobile manipulation robot-generated force can still realistically manipulate them, as well as static and dynamic friction ratios.
+It is highlighted here that the main consideration and contribution of this work is to address in-the-wild field deployment scenarios wherein both the terrain composition (e.g. rugged and dirty, sandscapes, etc.) but also a large-and-heavy object's non-smooth geometry (e.g. naturally-structured boulder, damaged/dented man-made item, etc.) disallow simple slip-motion. Accordingly, we select high ranges for friction coefficients.
+Additionally, for more robust policies the noise parameters as detailed in Subsection \ref{subsec:noise_model} are added to both observations and actions. The noise is applied in standard Curriculum Learning fashion \cite{narvekar2020curriculum}, which is ramped as the training progresses.
+
+% The standard RSL-RL PPO algor ithm is modified to incorporate log-likelihood and entropy from the Hybrid Actor-Critic model as well as the temporal discounting arising from the SMDP formulation. Table \ref{tab:hparams} provides the PPO and environment hyperparameters along with their values.
+
+The standard RSL-RL PPO algorithm assumes a single Gaussian Policy, which differs from our \textit{hybrid} Policy, and therefore we modify the terms: $log_{\pi_{\theta}}$, $\mathcal{H}$, and the advantage $\hat{A}_t$. With the modified $log_{\pi_{\theta}}$ described in (\ref{eq:formulation}), our $\mathcal{H}$ is:
+
+\vspace{-1.5ex}
+\small
+\begin{equation}
+\mathcal{H}[\pi_\theta(\cdot|\mathbf{o})] =
+-\sum_{j=1}^{N}\alpha_{j}\log \alpha_{j}
++ \sum_{k=1}^{3}\tfrac{1}{2}\log\!\big(2\pi e\,\sigma_{\theta,k}^2\big)
+\label{eq:mod_entropy}
+\end{equation}
+\normalsize
+\vspace{-1.5ex}
+
+\noindent where, $\alpha_j$ is the Point probability. 
+The Advantage becomes:
+
+\vspace{-1.5ex}
+\small
+\begin{align}
+\delta_t &= r_{T_{\text{macro}}} + \gamma^{t_{T_{\text{macro}}}}(1-d_t)\,V_\phi(\mathbf{o}_{t+1}) - V_\phi(\mathbf{o}_t),\\
+\hat{A}_t &= \delta_t + \gamma^{t_{T_{\text{macro}}}}\lambda\,(1-d_t)\,\hat{A}_{t+1},
+\qquad 
+\end{align}
+\normalsize
+\vspace{-2.5ex}
+% \hat{R}_t = \hat{A}_t + V_\phi(\mathbf{o}_t).
+
+\noindent where $r_{T_{\text{macro}}}$ is the scalar reward for a \textit{Macro-Step}, $t_{T_{\text{macro}}}$ is the complete \textit{Macro-Step} (i.e. \textit{Push} and \textit{Settle}) duration in physics timesteps, $\gamma$ is the discount factor, and $\gamma^{t_{T_{\text{macro}}}}$ is the effective discount factor, $V_\phi(\mathbf{o})$ is the Critic's estimate of the expected discounted return.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+The resulting transitions from the environment are stored in a rollout buffer until the buffer limit is reached. The Critic estimates are then used along with the recorded durations to compute SMDP-modified returns and advantages. The Policy parameters are subsequently optimized using the PPO objective (\ref{eq:ppo_loss}) over a minibatch retrieved from the rollout buffer's observations and actions.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Table \ref{tab:reward} details the reward terms and the weighting coefficients.
+
+
+\vspace{-1.5ex}
+\begin{table}[h!]
+\centering
+\setlength{\abovecaptionskip}{0.5pt}
+\setlength{\belowcaptionskip}{0.5pt}
+\caption[Reward components and weight coefficients]{Reward Components \& Weight Coefficients or Rewards}
+\label{tab:reward}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Term & Description & Value \\
+\midrule
+\multirow{2}{*}{Progress} & $\bigl(\gamma_\phi(-d_{\mathrm{a}})-(-d_{\mathrm{b}})\bigr)$ potential-based & 10.0 \\ 
+                          & per \textit{Macro-Step}, $\gamma_\phi=0.99$ & ~ \\ 
+\multirow{2}{*}{Success} & On entering the goal tolerance, & 10.0 \\ 
+                          & once per Episode & ~ \\ 
+\multirow{2}{*}{Out of bounds} & On violating the out-of-bounds boundary, & -50.0 \\ 
+                          & once per Episode & ~ \\ 
+Force effort      & $\lVert F\rVert^{2}$ & -$1e^{-5}$ \\
+\multirow{2}{*}{Terminal Velocity} & $v_{\mathrm{a}}< v_{\text{settle}}$, & -1.0 \\ 
+                         & measure on success only & ~ \\ 
+\bottomrule
+\end{tabular}
+\vspace{-2.5ex}
+\end{table}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{EXPERIMENTAL STUDY}\label{sec:experimentalstudy}
+
+%\vspace{-1.0ex}
+\subsection{Simulation Training Results}\label{subsec:simulation_results}
+We train a Policy using the values of Table~\ref{tab:hparams} and Table~\ref{tab:noise_model} in Curriculum fashion. With the best performing checkpoint, we run the inference on $500$ parallel environments, each containing a randomly sampled object. Figure \ref{fig:F_TRAIN} provides per-object plots corresponding to the a) trajectory visualization from a top-down view: the object randomly spawn away from the origin, which plays the role of the goal for the nonprehensile pushing manipulation pipeline, and b) the mean rewards contribution: showing the average reward components per each \textit{Macro-Step} of the manipulation sequence. All trajectories converge to the origin, indicating the policy's generalization to different object and varying initial configurations. A few overshoots are observed, requiring more \textit{Macro-Steps} until completion. It is noted that each \textit{Macro-Step}'s duration also depends on the object shape, as a curvier object more easily rolls and thus takes longer to settle. As a result, fewer \textit{Macro-Steps} are often required for the Policy to succeed with these.
+%The majority of rewards comes from the first $\sim10$ pushes with displacement reward being the primary driving force which is expected as the objects are spawned far away from the goal. Overall the policy successfully generalizes to different objects and manipulates them towards goal regardless of initial configurations.
+
+% Simulation graphs/analysis figure
+% Possibly training graph
+% Real world results.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure*}[!ht]
+ \centering
+  \includegraphics[width=0.90\textwidth]{images/chapter_3/F_EXPERIMENT_ch3.png} %,height=4.25cm
+ \vspace{-1.5ex}
+ \caption[Experimental demonstration on a Spot mobile manipulator]{Experimental demonstration of geometry-aware DRL nonprehensile manipulation with a Spot + Spot Arm mobile robot system.} \label{fig:F_EXPERIMENT}
+ \vspace{-4.0ex}
+\end{figure*}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\vspace{-1.0ex}
+\subsection{Ablation Studies}\label{subsec:ablation_study}
+To support this work's design choices, we ablate two parts of the Policy: a) the Pointer Attention Block, and b) the combined mean-and-max pooling. The results are shown in Table~\ref{tab:ablation}, with each study changing only one of these factors with respect to the previously elaborated Reference Policy (A$_1$), while keeping the training setup, hyperparameters, and seed the same across all the runs, allowing any difference in performance to be attributed to the ablated part. 
+%For the reference policy, the observation contains the object surface Pointcloud and its state vector as per (\ref{eq:obsvec}). A shared per-point PointNet MLP maps each point to an embedding with dimension $64$. Subsequently, mean-and-max pooling are applied to get pooled features. The Query MLP produces the query vector based on the Fused embedding and feeds the Pointer Attention Block. The contact point is predicted by the Point Selection Head after the Pointer Attention Block provides the similarity scores, and the force is predicted by the Force Head MLP conditioned on the chosen point embedding as well as the Fused embedding.
+
+\vspace{-1.5ex}
+\begin{table}[h!]
+\centering
+\setlength{\abovecaptionskip}{0.5pt}
+\setlength{\belowcaptionskip}{0.5pt}
+\caption{Ablation Studies -- Success Rates per Object Class}
+\label{tab:ablation}
+\begin{tabular}{lcccccc}
+\toprule
+~ & \scriptsize{Cube} & \scriptsize{Cylinder} & \scriptsize{12-hedron} & \scriptsize{Drum} & \scriptsize{Figure-8} & \scriptsize{Parallepiped} \\
+\midrule
+\scriptsize{Policy} & \multicolumn{6}{c}{\textbf{Reference Policy}} \\
+\midrule
+A$_1$ & 1.0 & 0.99 & 1.0 & 0.99 & 1.0 & 0.97 \\
+\midrule
+\scriptsize{Policy} & \multicolumn{6}{c}{\textbf{Ablation of Pointer Attention}} \\
+\midrule
+B$_1$ & 0.85 & 0.53 & 0.89 & 0.34 & 0.74 & 0.82 \\
+\midrule
+\scriptsize{Policy} & \multicolumn{6}{c}{\textbf{Ablation of Mean Pooling and of Max Pooling}} \\
+\midrule
+C$_1$ & 0.77 & 0.96 & 0.84 & 0.91 & 0.99 & 0.86 \\
+D$_1$ & 0.96 & 0.88 & 0.98 & 0.86 & 0.96 & 0.92 \\
+\bottomrule
+\end{tabular}
+\vspace{-2.5ex}
+\end{table}
+
+\subsubsection{Ablation Study on Pointer Attention}
+The Pointer Attention Block is a central part of the architecture. To verify if this is indeed performing attention by comparing each point against a query instead of simply learning to output over the observations, we remove it alongside the Query MLP. In its place (in B$_1$), we add an MLP (hidden layers $[128,128]$) that takes in the flat embeddings and outputs all $N$ logits, and a softmax over the logits that produces a contact point index. 
+The policy with Pointer Attention Block is able to generalize across the object classes with an average success rate of $99\%$ and has a higher success rate for every class compared to the policy trained with just the MLP replacing the Pointer Attention. The latter achieves a reasonable success rate for cubes, dodecahedra, and parallelepipeds, but suffers severely with cylinders and drums, indicating that the MLP-based policy simply learns to output memorized indices in relation to the observations and fails to generalize across the geometries.
+
+\subsubsection{Ablation Study on Mean-and-Max Pooling}
+The Pooled feature as described in (\ref{eq:pool}) uses both mean-and-max pooling to get a global pooled feature vector, which is more expressive in representing the object geometry but needs twice the number of learned parameters as opposed to either just mean-or-max pooling. To verify the effectiveness of the combined pooling, we train two separate policies: one with only mean pooling (C$_1$) and another with only max pooling (D$_1$).
+In contrast to the B$_1$ ablated Policy, C$_1$ performs well for cylinders, drums and figure-8, while for cubes, dodecahedra, and parallelepipeds its performance is significantly lower. On the other hand, D$_1$ performs relatively worse than C$_1$ on curved geometries like cylinders and drums; their individual corresponding results seemingly complement each other. With the combined mean-and-max pooling of A$_1$, the results outperform the individual pooling methods, indicating its achievement in expressing a holistic representation of the geometry that has a better expressive quotient.
+
+\vspace{-1.0ex}
+\subsection{Experimental Demonstration}\label{subsec:experimental_demonstration}
+We finally deploy the proposed Reference Policy onboard a real-world mobile manipulation system shown in Figure~\ref{fig:F_EXPERIMENT}: a Boston Dynamics Spot legged robot equipped with the Spot Arm. We employ a hand-built parallelepiped spanning \normalsize{1.4}\tiny{ }\normalsize{x}\tiny{ }\normalsize{0.8}\tiny{ }\normalsize{x}\tiny{ }\normalsize{0.7} m and measuring $>$9 kg, and a synthetic turf carpet to accomplish increased compliance and higher friction coefficient of the underlying terrain. 
+The robotic system pose is provided by a motion capture system, and the object's Pointcloud and Normals at the beginning of each \textit{Macro-Step} are also available --based on its a priori known geometry and motion capture-provided pose, derived via embedded retro-reflective markers in its structure--. For field deployment, these can be accomplished via object 3D coverage planning, 3D reconstruction, segmentation, and surface normals estimation --all established functionalities in openly available robotic pipelines--.
+We demonstrate the pipeline across 3 sets of different initial relative positions w.r.t. the goal (bottom-left, left, and bottom) with each set repeated for 3 different initially rotated poses of the object. For each one, we show orange-colored snapshots of each settled object pose after each executed \textit{Macro-Step}, as well as its current (and final) pose after reaching the goal with a cyan-colored mesh. 
+A closeup view of the object Pointcloud, and the Reference Policy's action Push-Point and Force at the beginning of a \textit{Macro-Step} (i.e. visualized onto the last orange-colored snapshot of the object pose) is presented in the first subfigure. Finally, inset images show indicative instances from the real-world execution of each sequence.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{CONCLUSIONS}\label{sec:conclusion}
+This work presented a DRL pipeline for nonprehensile manipulation that relies on the explicit embedding of an object's geometry, in order to exploit this information. Via the proposed Network architecture and parametrization, the training hyperparameters and simulation pipeline, and the robotic demonstration, we showcase its effectiveness.

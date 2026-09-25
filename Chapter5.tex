@@ -2,11 +2,12 @@
 
 \renewcommand{\thechapter}{5}
 
-\chapter{Deep-Learned Autonomous Landing Site Discovery for a Tiltrotor Micro Aerial Vehicle}
+\chapter{Mobile Manipulation–based Deployment of Micro Aerial Robot Scouts through Constricted Aperture-like Ingress Points}
 
-Prateek Arora, Stephen J. Carlson, Tolga Karakurt, Christos Papachristos
+Prateek Arora and Christos Papachristos
 \section*{Abstract}
-This paper addresses the need for autonomous Micro Aerial Vehicle (MAV) landing in unstructured environments. For aerial robotics to become truly ubiquitous, the requirement for operation over generic environments where a priori knowledge of landing site locations is unavailable has to be met. We propose the utilization of a Deep Learning-based classification framework deployed on aerial view image captured by the aerial robot, to perform the functionalities of object detection and classification below the aircraft, in order to autonomously characterize potential sites that are safe for landing. The proposed solution employs a small-sized companion computer equipped with a Neural Processing Unit, capable of handling both the high-level autonomy tasks, as well as executing the Neural Network pipeline onboard a MAV--class aircraft. We demonstrate the system’s effectiveness by deploying it onboard the MiniHawk-VTOL, a custom-developed hybrid flight envelope aerial robot with solar energy harvesting capabilities, designed to accommodate the aforementioned needs with the ultimate goal of enabling autonomous migratory missions (via anytime/anyplace land-to-recharge over unknown, unstructured environments).
+This paper presents a novel strategy for the autonomous deployment of Micro Aerial Vehicle scouts through constricted aperture-like ingress points, by narrowly fitting and launching them with a high-precision Mobile Manipulation robot. A significant problem during exploration and reconnaissance into highly unstructured environments, such as indoor collapsed ones, is the encountering of impassable areas due to their constricted and rigid nature. We propose that a heterogeneous robotic system-of-systems armed with manipulation capabilities while also ferrying a fleet of micro-sized aerial agents, can deploy the latter through constricted apertures that marginally fit them in size, thus allowing them to act as scouts and resume the reconnaissance mission. This work's contribution is twofold: first, it proposes active-vision based aperture detection to locate candidate ingress points and a hierarchical search-based aperture profile analysis to position a MAV's body through them, and secondly it presents and experimentally demonstrates the novelty of a system-of-systems approach which leverages mobile manipulation to deploy other robots which are otherwise incapable of entering through extremely narrow openings.
+
 % 
 % 
 % 
@@ -15,23 +16,21 @@ This paper addresses the need for autonomous Micro Aerial Vehicle (MAV) landing 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%% Introduction %%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Introduction}\label{sec:intro_ch5}
- Autonomy in aerial robotics remains a rising trend and an increasingly pursued area of research over the past decade. With vast real world utility, unmanned aerial systems are being deployed in retail \& e-commerce, search and rescue \cite{michael2012collaborative,CERBERUS_JFR_2021,tomic2012toward,AP_IROS_2021}, industrial inspection \cite{burri2012aerial,BABOOMS_ICRA_15,P_future_2,P_future_4,khattak2019visual,papachristos2016augmented}, and exploration of both terrestrial challenging environments \cite{KEYFRAME_1,KEYFRAME_2,khattak2019robust,dang2019field,P_future_1,P_future_5,P_future_11} and of other planets as well \cite{johnson2020mars,lorenz2018dragonfly}. In becoming increasingly ubiquitous, a core requirement is to perform autonomous missions beyond visual line of sight and unattended.
- 
- ``Migratory'' Unmanned Aerial Vehicles (UAVs) \cite{CP_AEROCONF_2022} can be defined as a class of such systems capable of performing long--distance missions without any human assistance, via landing-to-recharge their battery leveraging in situ energy harvesting capabilities. This can be facilitated by GPS-based solutions for self-localization and landing at predetermined georeferenced locations, which allow for safe landing and recharging. However, for a truly autonomous UAV characterizing and georeferencing every possible landmark along any arbitrary path would be impossible. Additionally, any possible GPS malfunction or degradation, or even adversarial attacks, should not compromise its capacity to at least avoid no-fly zones above critical structures. To this purpose, an intelligent solution for identifying significant terrain landmarks (for landing or avoidance) relying exclusively on onboard real-time aerial imagery is considered within this work.
- 
-More specifically, we focus on the critical capacity to perform safe autonomous landing in order to terminate an aerial system mission in the event they are flying above an unmapped location, with possible GPS outage. This work proposes the leveraging of aerial view-based detection and classification of ground landmarks that can act as safe landing sites, towards the purpose of performing landing on-demand without prior knowledge of the underlying terrain structure. 
+\section{Introduction}
+Advancing the real-world potential of autonomous robotic systems by leveraging heterogeneity \cite{CERBERUS_JFR_2021} is an increasingly pursued area of research. As standalone system classes, Mobile Manipulation Systems (MMS) have been extensively deployed in exploration, construction, and inspection \cite{karavaev2018construction,stuckler2016nimbro,natarajan2014autonomous,paul2011autonomous}, while Micro Aerial Vehicles (MAVs) have been utilized for search and rescue, surveillance, industrial inspection, and broader commercial activities \cite{balta2017integrated,tomic2012toward,bircher2015structural,bircher2016three,grocholsky2006cooperative,rao2016societal}. Exploration of unknown and unstructured environments remains a core mission objective with numerous algorithms developed \cite{GBPLANNER_IROS_2019,marchant2014bayesian,jones2013receding,berenson2012robot,stoyanov2010path}. However their focus remains on finding exploratory paths which follow collision-free routes achievable by a single agent --the exploring one-- therefore disregarding edge cases where an agent may only fit through an opening safely with the help of a second robot. To this end, we argue that a heterogeneous system-of-systems robotic platform can gain entry into otherwise inaccessible areas, by autonomously detecting such marginal ingress opportunities (gaps or \emph{apertures}) in an unstructured / partially-collapsed environment, and deploy a different class of miniature robot through them by leveraging high-precision mobile manipulation.
 
-\begin{figure}[t]
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[!ht]
 \centering
- \includegraphics[width=0.99\columnwidth]{images/chapter_5/intro_ch5.png} %,height=4.25cm
-\caption{The MiniHawk-VTOL Tiltrotor aircraft equipped with onboard perception and computing to conduct Deep-Learned aerial view-based detection and classification of landing sites. An indicative field-experiment video sequence is provided as supplementary material.} \label{fig:intro_ch5}
-\vspace{-2.5ex}
+\includegraphics[width=0.99\columnwidth]{images/chapter_5/F0_ch5.png} %,height=5.0cm
+\caption[Heterogeneous robotic exploration of a partially collapsed setting]{Autonomous heterogeneous robotic system exploration into a partially-collapsed setting, by detecting \emph{aperture}-like ingress points, inserting two micro-sized MAV scouts, and conducting visually-servoed exploration through remote guidance by the MMS. Corresponding video available at: \href{https://www.youtube.com/watch?v=Avt0Gnv3CAI}{https://www.youtube.com/watch?v=Avt0Gnv3CAI}}\label{fig:intro_ch4}
+\vspace{-3.5ex}
 \end{figure}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-We propose an autonomous landing site discovery pipeline leveraging a Deep Learning-based framework to characterize and identify parts of ground terrain for safe landing spots in an overhead aerial image captured by a Micro Aerial Vehicle (MAV). After detection of potential landing zone candidates, the most promising one for safe landing is selected to terminate the mission. We demonstrate the pipeline by deploying it on an in--house designed Tiltrotor MAV, capable of both Fixed-wing and Vertical Take-Off and Landing (VTOL) in real world settings. Finally, we provide statistical evaluation for the effect of scale and the detection performance at different flying altitudes for the integrated system. Figure \ref{fig:intro_ch5} depicts the aforementioned platform, the MiniHawk VTOL, carrying the Khadas VIM3 high-level computer that is used in this framework.
+Motivated by the above, in this work we focus on the problem of autonomously deploying MAVs through a constrained arbitrarily-shaped aperture via precise mobile manipulation for the purpose of continued exploration. First, we propose an active vision based approach to detect and characterize any marginal apertures which may lend themselves as ingress opportunities. We propose an exhaustive search-based aperture profile analysis pipeline, to ascertain poses that can lead to a collision-free insertion of the MAV. Subsequently, we plan for robot arm trajectories to position and ``slip'' it through the aperture, and eventually launch it. Finally, we demonstrate using the MAV as a micro-scout, with the MMS processing the wirelessly relayed visual imagery to derive monocular depth-map estimates and remotely guide the MAV to perform visually-servoed exploration. The presented work is experimentally verified on real world mock-up environment illustrated in Figure~\ref{fig:intro_ch4} using an autonomous heterogeneous robotic system comprising a MMS ferrying two mounted micro-scout MAVs.
 
-The remainder of the paper is organized as follows: Section \ref{sec:literature_ch5} presents related work while Section \ref{sec:problemsetup_ch5} details the problem setup. Section \ref{sec:approach_ch5} describes system principles and theory, followed by Section \ref{sec:systemdesign_ch5} which presents system design and implementation aspects. Section \ref{sec:evaluation_ch5} demonstrates and discusses field test results. Conclusions are drawn in Section \ref{sec:concl_ch5}.
+The rest of this paper is organized as follows: Section~\ref{sec:literature_ch4} presents related work, followed by the problem statement in~\ref{sec:ProbStat_ch4}. The proposed approach is detailed in Section~\ref{sec:approach_ch4}, while evaluation is presented in Section~\ref{sec:evaluation_ch4}. Finally, conclusions are drawn in Section~\ref{sec:concl_ch5}.
 
 % 
 % 
@@ -41,8 +40,88 @@ The remainder of the paper is organized as follows: Section \ref{sec:literature_
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%% Related Work %%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Related Work}\label{sec:literature_ch5}
-Autonomous MAV landing in unknown outdoor as well as indoor environments \cite{lee2018vision,lee2016vision,kim2014outdoor,jung2015close,araar2017vision,polvara2018vision} has been widely studied by the robotics community. These works employ advanced control accompanied by estimation and guidance strategy to track and perform precise landing on moving target, by relying on vision based detection of fiducial markers. Authors of \cite{jung2015trajectory} propose control algorithm for the landing of UAV by utilizing low-cost sensors for precise detection of moving target. The work presented in  \cite{falanga2017vision,kim2016landing} performs autonomous landing for quadrotor system by relying on onboard sensing and computation. Vlantis et al. \cite{vlantis2015quadrotor} tackles the problem of landing a quadrotor on inclined moving platforms by relying on forward--facing camera to detect and track the platform. Furthermore, semi-direct monocular visual odometry (SVO) and simultaneous localization and mapping (SLAM) based approaches such as \cite{forster2015continuous,yang2018monocular}, propose resource--efficient system for real-time mapping of the ground terrain and subsequently detecting landing spots for MAVs by leveraging a 2D height grid map created from the reconstructed terrain. Although, these algorithms are computationally efficient, their deployment on small sized, arm--based resource--constraint companion computer onboard the MAV becomes intractable. Despite the progress, the aforementioned efforts have their own limitations: a) Most existing methods rely on marked based detection of the target landing spots while a few other works utilize additional sensors attached to landing area for detection; b) landing is accomplished within a bounded environment. In this work, we focus on finding suitable landing sites for a Tiltrotor MAV pursuing long-distance mission spanning over vast ground terrains following arbitrary paths at high altitudes that render vision-based mapping techniques ineffective. Our proposed approach relies on the prior knowledge of existence of ground terrain areas such as various sports fields and other level top surfaces that are ubiquitous and present suitable conditions for safe landing. We first detect such suitable candidate landing spots in aerial imagery by leveraging a Deep Learning classification network. Then, the pipeline carries out autonomous navigation to the best landing site and switches to appropriate mode to employ controller to position itself at the geometric center of the landing site. This is followed by initiating a landing command allowing the MAV to descend and finally land at the determined landing spot.
+\section{Related Work}\label{sec:literature_ch4}
+MAV safe navigation in complex indoor environments through obstacle avoidance and collision-free planning \cite{gosiewski2011vision,al2016monocular,bai2015research,esrafilian2016autonomous} has been widely studied by the robotics community.  
+Aggressive control accompanied by advanced estimation and trajectory planning strategies have been demonstrated to manage flying through gaps \cite{lyu2015vision,Loianno2016,Falanga2017,lia2018autonomous}, by relying on monocular visual/inertial information.
+In most works, the gaps have a priori known convex-shaped structures, while certain more recent works have come to address flight through structure-less gaps \cite{sanket2018gapflyt}.
+All the aforementioned efforts however consider openings with relatively large clearances ($5~[cm]$ in \cite{sanket2018gapflyt}), to allow for perception uncertainty, and more importantly for reasonable tolerances in control error tracking during real-world MAV flight. 
+%Furthermore, these methods are contingent upon the availability of distinctive features either on the surface or in the surroundings of the gap for its detection. For instance, \cite{lyu2015vision} relies background color and \cite{sanket2018gapflyt} assumes background features used for navigation.
+In this work, we focus on deploying miniaturized MAVs into the tightest possible apertures, by changing the common paradigm and considering fitting them through, while their propellers are not spinning such that there is no risk to their structural integrity. This additionally renders the use of propeller guards / protective cages / etc. irrelevant, thus keeping the required MAV-scout body profile at a minimum.
+Our proposed strategy first detects \emph{aperture} proposals for the micro-scout's deployment, followed by exhaustive search algorithm of a candidate's profile to fit the MAV. This caters to a generic, broad category of gap-like openings without requiring prior knowledge of a specific profile shape and/or size. The pipeline is able to obtain collision-free poses that can marginally ``slip'' the MAV body profile through the gap at tight clearances. 
+To achieve the required high-precision motion, we leverage a MMS which ferries the MAV and is capable to perform autonomous motion planning to a) retrieve it from its body, b) exactly position it to fit through the \emph{aperture} profile, c) level it to facilitate safe launching, and d) remotely guide it past the aperture to achieve continued exploration.
+% 
+% 
+% 
+% 
+% 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%% Problem Statement %%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Problem Statement}\label{sec:ProbStat_ch4}
+The problem of exploration of particularly constricted environments --such as partially collapsed sections of buildings after catastrophic events-- is considered within this work along the lines of autonomous deployment of heterogeneous robotic systems. More specifically, we aim to address such constraints that cannot be overcome by the standalone use of any one robotic class, but instead require the intelligent combination of the unique capabilities offered by each platform. Considering robotic operations within highly unstructured settings, littered with debris and presenting heavy structural damage, we distinguish two broad classes of navigation constraints, namely a) obstacles and structures that constitute significant collision volumes, and b) structural \emph{apertures}, i.e. hole-like sections in the environment architecture. Within the proposed approach, the first class-ones are considered as part of a groundmap to be navigated while avoiding obstacles and respecting traversability conditions, while the latter class of structural \emph{apertures} lend themselves as opportunities to gain entrance into caved-down locations that are otherwise inaccessible.
+
+Given the existence of such ingress/egress points which can be situated at various points within an unstructured indoor environment, the natural robotic class of preference to gain access through them is the Micro Aerial Vehicle. At the same time however, this work does not consider openings that are by-design accessible (e.g. doors, windows, hatches), but highly constricted and arbitrarily shaped \emph{apertures} that may be the product of structural failures (wall holes, gaps in piled-up debris, etc.). As such, their narrow and irregular shape may preclude even the most aggressively maneuverable MAV from flying through them.
+
+A novel robotic deployment approach to address this scenario is the vision presented in this work, which considers the careful ``shoving'' of the aerial robot body into the constrained \emph{aperture} until it has come all the way through the other end, and then follow up with the takeoff and deployment. This determines the following required robotic modalities: a) a high-end robotic platform capable of long-term autonomous exploration and mapping, b) a versatile manipulation system to perform $6-\textrm{DoF}$ positioning and insertion of a small rigid body into an \emph{aperture}, and c) one-or-more MAV class robots miniaturized to the level of being able to fit through the narrowest possible opening size.
+
+\subsection{Definitions}
+The overarching mission objective is the exhaustive exploration of an unknown, unstructured location. We assume the existence of an onboard imaging--and--depth sensor $\mathbb{S}$, and denote its frame of reference as $\pazocal{F}_\mathbb{S}$.
+Within a subset bounded volume $\pazocal{V}$ of the environment, let $\pazocal{M}$ be a $3\textrm{D}$ volumetric map of it, which is incrementally constructed \cite{octomap} by using the sensor $\mathbb{S}$. This is further distinguished into voxels $m$ that in either of the occupied, free, and unknown subsets $\pazocal{M}_{occupied}$, $\pazocal{M}_{free}$, $\pazocal{M}_{unknown}$. Moreover, let $\pazocal{D}_\mathbb{S}$ define the $3\textrm{D}$-depth dense pointcloud representation over a view of a subset of the environment as observed from a certain $\pazocal{F}_\mathbb{S}$.
+
+We put forward the overarching definitions employed and the specific problems addressed within this work: 
+
+\vspace{-0.5ex}
+\begin{definition}[Aperture]\label{def:aperture}
+Given the $\pazocal{D}_\mathbb{S}$ dense representation, an \emph{aperture} corresponds to a region of a planar subset of the map which is depressed by at least a $3\textrm{D}$-depth threshold value $d_C$, such that a contour $C_{a}$ can be detected. Additionally, given the $\pazocal{M}$ volumetric representations, the aperture region within $C_{a}$ and up to a depth threshold offset $d_a$ from the planar face corresponds to $\subset \pazocal{M}_{free}$, i.e. it is a ``see-through'' hole-like pocket.   
+\end{definition}
+
+\begin{definition}[Launch Pose] \label{def:launch_pose}
+Given a structural \emph{aperture}, a launch pose corresponds to an Euler-angle parametrized reference pose $\xi^{ref}_{MAV}=[x,~y,~z,~\phi,~\theta,~\psi]^T$ for the MAV such that the translation part lies past the aperture plane, and the orientation is bounded by $|\phi,\theta| \le \alpha_{launch}$, where $\alpha_{launch}$ a roll-and-pitch constraint for the aerial robot to be able to take off safely. It is noted that if this value is too steep, an underactuated MAV will risk collision with the environment during aggressive takeoff thrusting. 
+\end{definition}
+
+\vspace{1.0ex}
+Then the problems addressed are given as follows:
+
+\vspace{-0.5ex}
+
+\begin{problem}[Volumetric Exploration]\label{prob:volumetric_exploration}
+It is defined as the Receding Horizon-based execution of motion plans which maximize the cumulative expected observation of unknown environment subsets $\mathbb{M}_{unknown}$ using the $\mathbb{S}$ depth sensor model. The concept is addressed in relevant works \cite{ROS_PLANNING,GBPLANNER_IROS_2019,RHEM_ICRA_2017,bircher2016receding}. In this paper, a relevant policy is executed, but assumed to (almost) immediately reach the maximum-possible exploration gain, due to some intentionally imposed environment constraints.
+This problem is mentioned for completeness.
+\end{problem}
+
+\vspace{-0.5ex}
+
+\begin{problem}[Visually-Servoed Exploration]\label{prob:visual_servoed_exploration}
+Defined as a reduced-order exploration problem, considering map-free \cite{hashimoto1993visual,LEARNING_EXPLORATION_ICRA_2020} robotic operation. It pertains to a reduced-modality sensor $\mathbb{S}_V$ (imaging-only) visiting uncharted locations of an unknown environment guided by a visual-servoing policy, and acquiring visual imagery. According to this paradigm, the goal is to inspect certain regions of the map, without providing consistent and comprehensive mapping, by making use of a limited-resources miniaturized robot.
+\end{problem}
+
+\vspace{-0.5ex}
+
+\begin{problem}[Constricted Aperture MAV Deployment]\label{prob:constricted_aperture_mav_deployment}
+Defined as the problem of ``fitting'' the body of a miniaturized MAV through an \emph{aperture} which has been selected for its potential to be an ingress point into an otherwise occluded part of the environment. More specifically, we focus on proposing the apparatus and algorithm to find a viable \emph{launch pose} --as per the above definition-- that can be achieved via $6-\textrm{DoF}$ manipulation of the MAV held by a mobile robotic arm.
+\end{problem}
+
+\subsection{Heterogeneous Robotic System Setup}
+
+The proposed heterogeneous robotic system is closely tied to the aforementioned problem formulation. It is therefore presented as part of the overarching problem setup. 
+
+At the core lies a Mobile Manipulation System \cite{AP_ISVC_2020} comprising a differential-drive $4$-wheeled base and a $6-\textrm{DoF}$ arm and parallel gripper, while also incorporating LiDAR and camera based perception systems (mounted in eye-in-hand configuration) allowing it to flexibly scan the environment additionally to its inherent manipulation capabilities. Based on established open-source works and products of own prior contributions, it is armed with multi-modal Simultaneous Localization and Mapping, volumetric reconstruction, exploration, Model Predictive Control, and manipulation motion planning pipelines \cite{RTABMAP_JFR,voxblox,ROS_PLANNING,TIMED_ELASTIC_BANDS_PLANNER,MOVEIT}. It is mentioned that it relies exclusively on on-board perception (no external motion-capture support), executed all missions fully autonomously.
+
+The MMS additionally acts as a carrier \cite{AP_AEROCONF_2021} for a number of miniaturized RYZE Tello MAVs, which are mounted on launching apparatuses positioned into holster-like attachments on the main robot body. The launching apparatuses can be retrieved by the MMS by use of the arm and gripper.
+
+The MAVs represent a class of computational resource-limited robots, which are however sized to $0.1~[m]$-scale form factor making them ideal to fit through narrow openings. They support WiFi ($2.4~\textrm{Ghz}$) communication, offering electronically stabilized video streaming, and are equipped with onboard optical stabilization making them capable of executing remote velocity command-based navigation. In our proposed approach, they are envisioned as remotely piloted (by the MMS) micro-scouts, feeding back an encoded video stream to the main robot carrier which leverages its superior computational resources to calculate the \emph{Visual-Servoed Exploration} policy --as per the above definition-- that guides the MAV actions. The overall system architecture is visualized in Figure~\ref{fig:SYSTEM_ch4}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.99\linewidth]{images/chapter_5/fig_SYSTEM_ch5.png}
+\caption[Heterogeneous robotic system setup]{The heterogeneous robotic system considered within our approach: A ``carrier'' MMS with significant computational resources, and a set of mounted micro-sized MAV scouts, deployed for remote visually-servoed exploration past constricted openings.}
+\label{fig:SYSTEM_ch4}
+\vspace{-2.0ex}
+\end{figure}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 % 
 % 
 % 
@@ -51,168 +130,249 @@ Autonomous MAV landing in unknown outdoor as well as indoor environments \cite{l
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%% Proposed Approach %%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Problem Setup}\label{sec:problemsetup_ch5}
-The problem of landing site discovery in the event of an emergency within the context of this work is considered along the lines of a flying Tiltrotor MAV pursuing an autonomous migratory mission. More specifically, we aim to identify appropriate terrain regions that are safe for landing without creating a comprehensive map of the observable ground terrain and instead leverage a Deep Learning based image classifier to characterize suitable areas in the overheard visual imagery. Considering an autonomous migratory mission that spans over vast arbitrary unmapped and unstructured ground terrain, we distinguish two broad categories of landscape a) uneven elevation regions containing structures that constitute significant collision volume, and b) rigid flat regions with mostly leveled profile such as baseball field, soccer field and structures with flat top surfaces. Within the proposed approach, we aim to characterize and identify the latter class of regions due to their ubiquitous nature and mostly flat surfaces that facilitate safe landing and allow for appropriate takeoff once the batteries are fully charged.
 
-The problems to be addressed are given as follows:
+\section{Proposed Approach}\label{sec:approach_ch4}
+This section outlines our contributions towards mobile manipulation-based micro-robotic scout deployment through constricted structural apertures.
 
-\noindent \textit{\textbf{Problem}} 1 (Vision based landing site detection) It is defined as the problem of bounding-box regression and multi--class terrain landmark classification in overhead aerial images captured via a downward facing camera to find candidate landing sites. The following sub--problem then aims to identify a suitable landing site out of the candidate landing sites.
+%\vspace{-0.5ex}
+\subsection{Overarching Architecture} \label{subsec:overarching_architecture}
 
-\noindent \textit{\textbf{Problem}} 2 (Autonomous Tiltrotor Landing) Given a potential landing site and its corresponding georeferenced location $\xi^{ref}$, the goal is to navigate to the location $\xi^{ref}$ in Fixed-wing configuration and subsequently switch to VTOL configuration to initiate the landing and descent sequences. 
+Robotic exploration missions are generally performed by operating in surroundings that are considered rigid, or present opportunities to reconfigure the environment accessibility through mobile manipulation of certain non-static entities \cite{AP_ICRA_2021,quigley2009high}. Our approach focuses on rigid environments (e.g. with large debris that cannot be cleared), which however present extremely \emph{limited} access through very narrow openings. This is the takeoff point for our pipeline: we consider that the robot already performs autonomous exploration based on an pre-established receding horizon next-best-view approach, and we initiate at the point where no feasible exploration routes offer any further exploration gain \cite{NBVP_ICRA_16}, i.e. the robot is ``stuck''. Figure\ref{fig:overarching_architecture_ch4} presents a flowchart of this paper's algorithmic components which are subsequently elaborated, illustrating the overarching logic of how these fundamental capabilities contributed through our work can be applied to autonomously gain entry into extremely constricted settings, by coordinating a heterogeneous robotic deployment which involves MMS and miniaturized MAV robots.
 
-\subsection{Our Contribution} \label{subsec:CONTRIBUTION_ch5}
-The main contribution of our work is summarized as follows:
-\begin{itemize}
-    \item We present an integrated pipeline and experimentally verify the applicability of a Deep Learning framework for UAS-based terrain imagery classification.
-    \item We demonstrate how terrain landmarks that lend themselves for safe (emergency) landing are successfully classified in this integrated system design, which can also perform landing on best candidate based on this unlocked level of capacity.
-    \item We provide statistical evaluation for the effect of scale on the accuracy of the detections in MAV UAS imagery acquired across different flying altitudes measured in meters Above Ground Level (AGL).
-\end{itemize}
-
-% 
-% 
-% 
-% 
-% 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%% Proposed Approach %%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Proposed Approach}\label{sec:approach_ch5}
-This section details our contributions towards autonomous landing site discovery for an in--house designed Tiltrotor MAV. 
-
-\subsection{Overarching Architecture} \label{subsec:OVERARCHING_ARCHITECTURE_ch5}
-For an autonomously navigating aerial vehicle platform with limited power resources, alighting on appropriate terrestrial site is necessary for recharging via solar energy harvesting allowing the vehicle to resume its mission. This is the takeoff point for our pipeline: we consider that the aerial vehicle is operating in Fixed-wing mode, and we initiate our pipeline as its depleting power resources approach a certain threshold essentially emulating an unexpected event that would require immediate landing. Figure \ref{fig:overarch_ch5} presents a flowchart of this paper's algorithmic components which are subsequently elaborated, illustrating the overarching logic of how these fundamental capabilities contributed through our work can be applied to autonomously detect suitable sites and subsequently land on them.
-
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{figure}[h!]
 \centering
- \includegraphics[width=0.50\columnwidth]{images/chapter_5/Flowchart_ch5.png} %,height=4.25cm
-\caption{Flowchart of overarching architecture } \label{fig:overarch_ch5}
-\vspace{-2.5ex}
+ \includegraphics[width=0.99\columnwidth]{images/chapter_5/Farch_ch5.png}
+\caption[Aperture ingress point search architecture]{Overarching architecture, indicating how the process of \emph{aperture}-like ingress point search is autonomously triggered once the robot exploration mission is ``stuck'', as well as the sequence of algorithmic steps.}\label{fig:overarching_architecture_ch4}
+\vspace{-3.5ex}
 \end{figure}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\vspace{-0.5ex}
+\subsection{Aperture of Interest Detection} \label{subsec:aperture_of_interest_detection}
+The first module contributed in our work pertains to an efficient method to detect \emph{apertures}, i.e. structural regions that are see-through and hollow, and at least marginally wide enough to fit the MAV in order to act as ingress points to further the robotic exploration mission.
+
+We employ a $N$-frame sliding window of the dense pointcloud data $\pazocal{D}^N_\mathbb{S} = \{\pazocal{D}^{\pazocal{F}_1}_\mathbb{S}, \cdots, \pazocal{D}^{\pazocal{F}_N}_\mathbb{S}\}$, where all incoming data are transformed per a common frame $\pazocal{F}_\mathbb{I}$ to acquire a dense and consistent $3-\textrm{D}$ representation of the local environment manifold. $\pazocal{F}_\mathbb{I}$ is a frame instantaneously coincident by position and azimuth with $\pazocal{F}_\mathbb{S}$, and inertially-aligned. 
+We subsequently perform plane model segmentation, fitting a major \emph{model plane} in the general form $\alpha x + \beta y + \gamma z = \delta$ using RANSAC, including the additional constraint of $\arccos(\hat{n}\cdot \hat{z}) <= \theta_{p}$, where $\hat{n} = [\alpha~ \beta~ \gamma]^{T}$, $\hat{z} = [0~ 0~ 1]^{T}$ w.r.t $\pazocal{F}_\mathbb{I}$ and $\theta_{p}=45^{\circ}$.
+The latter ensures that the plane doesn't correspond to the ground plane.
+
+The dense pointcloud part that corresponds to the major \emph{model plane} $\pazocal{D}^P_\mathbb{S}$ is extracted and transformed  to the ``fronto-parallel'' view of the sensor, i.e. it is rotated by $\mathbf{R}_{fp} \equiv q_{(-\hat{n})\rightarrow\hat{z}}$ such that $\hat{n}\cdot \hat{z} = -1$ (to represent the plane as perpendicular to the depth $z$-axis of $\pazocal{F}_\mathbb{S}$).
+We employ pinhole camera model-based projection to acquire an equivalent image representation $\mathbb{I}$ with floating-point pixel intensity characterizing the depth value.
+It is highlighted important that the fronto--parallel view transformation is crucial to get a $2-\textrm{D}$ projection unaffected by skew; working with an image domain representation significantly reduces the search space.
+Taking a binary version $\mathbb{I}_{binary}$ of $\mathbb{I}$, we first perform dilation morphological operation to get $\mathbb{I}_{opening}$ followed by Canny to get $\mathbb{I}_{canny}$ and subsequently perform contour detection to derive a set of candidate aperture contours $\mathbf{A}_\pazocal{S}$.
+
+At the same time we compute the $2-\textrm{D}$ projection $MAV^{2D}$ of the ``fronto-parallel'' view of the MAV mesh, and project it onto the $\mathbb{I}$ image plane using the pinhole scale factor for the \emph{model plane} depth. From the previously detected contours $\mathbf{A}_\pazocal{S}$ we only keep the ones which correspond to a) hollow regions, i.e. their $\mathbb{I}$ floating point depth differs from the \emph{model plane} depth by a value larger than the $d_C$ threshold value, b) marginally wide regions, i.e. their image area is at least larger than the MAV contour $C_{m}$ area. 
+
+%The previously detected contours $\mathbf{A}_\pazocal{S}$ correspond to two broad categories: a) noisy sensor data that form false detections, and b) hollow contours (have infinite depth value in floating point image $\mathbb{I}$ and have area larger than that of $MAV_{proj2D}^{s}$ contour. The former class of contour are filtered out by the aforementioned morphological operations and the fact that they constitute contours with significant depth $D\ll \inf$ and thereby dropped from consideration, while the later class serve as candidates that could potentially, after further profile analysis, be used to deploy the MAV.
+
+\vspace{-0.5ex}
+\subsection{Candidate Aperture Filtering} \label{subsec:candidate_aperture_filtering}
+
+The preceding pipeline can continuously detect candidate apertures while the eye-in-hand sensor $\mathbb{S}$ mounted on the manipulator arm performs environment scanning motions. It is expected that during this operation which is conducted at intermediate-to-longer range from the environment structures, discretization errors, sensor noise, and the simplified metric of accepting ``large enough'' contour areas (in terms of image moment as mentioned above) will lead to detection of inappropriate \emph{aperture} candidates.
+
+To allow a hierarchical focus of attention of the MMS, we operate by updating a probabilistic belief for each \emph{aperture} centroid detection location. We consider the aforementioned volumetric environment representation $\pazocal{M}$, and for each voxel $m_i$ we update a log-likelihood metric $L_a$ that corresponds to its probability $p_a$ to be a good \emph{aperture} candidate based on the sensor detections $z_{1:t}$ as:
+
+\vspace{-1.5ex}
+\small
+\begin{eqnarray}
+~ & L_a(m_i | z_{1:t}) = & L_a(m_i | z_{1:t-1}) + L_a(m_i | z_{t}) \\
+\textrm{with:} & L_a(m_i) ~~~~~= & log[\frac{p_a(m_i)}{1-p_a(m_i)}] \nonumber
+\end{eqnarray}
+\normalsize
+
+\noindent , where this can be considered as equivalent to a hits-or-misses update model. It is noted that a ``hit'' corresponds to an \emph{aperture} detection, while ``miss'' measurements are integrated for the remaining $m_i$ within the sensor's unobstructed field of view (by performing raycasting).
+The overall operation successfully rejects unstable detections, while the buildup of the confidence metric $p_a(m_i)$ allows to prioritize detections with increased consistency.
+
+\vspace{-0.5ex}
+\subsection{Planning for Mobile Robot Navigation \& Manipulator Arm Positioning} \label{subsec:planning_for_mobile_robot_and_manipulator_arm_positioning}
+% cone projected from setpoint, sample points for mobile base position, and arm orientation such that the aperture is entirely visible perform ik.
+
+After acquiring the most consistent candidate \emph{aperture} map-point location $m_A$, we compose the corresponding approach pose $\pazocal{P}_a=[t_a~q_a]^T$, where $t_a \in R^{3}$ and $q_a$ a unit quaternion parametrization $\in SO(3)$ of the \emph{model plane} normal vector.
+In order to achieve collision-free navigation of the MMS near the \emph{aperture} and reach if via the manipulator arm end-effector, we leverage a sampling based approach supported by our prior work in connectivity-based groundmap estimation and traversability-aware wheeled robot navigation \cite{AP_ICRA_2021}.
+
+Originating from the desired setpoint $\pazocal{P}_{a}$ we project a cone of constant radius $\rho=2~[m]$ onto the extracted groundmap plane, and randomly sample candidate poses for the mobile base within their intersection, which also qualifies as valid by a collision check query to the volumetric map $\pazocal{M}$. 
+Then, for each surviving candidate base location $b_{i}$:
+
+\begin{itemize}
+\item Given the manipulator's current end-effector pose ${}_{curr}\pazocal{P}_{ee} = [{}_{curr}t_{ee}~{}_{curr}q_{ee}]^{T}$, we compute an end-effector goal pose ${}_{b_{i}}\pazocal{P}_{ee} = [{}_{b_{i}}t_{ee}~{}_{b_{i}}q_{ee}]^{T}$ translated by sampled mobile base location $b_{i}$ and oriented to maintain sight of characterized aperture, where ${}_{b_{i}}t_{ee} = {}_{curr}t_{ee} + b_{i}$,  ${}_{b_{i}}q_{ee} = {}_{curr}q_{ee}\cdot q_{a}\cdot {}_{curr}q_{ee}^{-1}$
+\item Leverage the groundmap-connectivity graph of \cite{AP_ICRA_2021}, we compute a reachable MMS motion plan that does not collide with the environment, or run into traversability constraints.
+\item Employ Inverse Kinematics-based collision-aware motion planning \cite{MOVEIT} to examine whether a feasible motion plan for the desired arm end-effector pose ${}_{b_{i}}\pazocal{P}_{ee}$ exists.
+\end{itemize}
+
+Once a feasible solution is found the pipeline is terminated, the MMS base is commanded to navigate towards the goal such that the mounted arm workspace reaches the \emph{aperture}, while the latter is also maintained within the eye-in-hand sensor $\mathbb{S}$ field-of-view.
+
+\vspace{-0.5ex}
+\subsection{Aperture Profile Analysis} \label{subsec:aperture_profile_analysis}
+
+This section presents our contributed approach to determine MAV launch poses by analysing the \emph{aperture} profile. From a closer vantage point (after having approached the \emph{aperture} of interest with the MMS), we employ again the previously described pipeline in Section~\ref{subsec:aperture_of_interest_detection} to get an \emph{aperture} contour $C_{a}$ in the binary image $\mathbb{I}_{binary}$ and the scaled projection of the MAV contour $C_{m}$. We proceed to perform a hierarchical exhaustive search over the corresponding $2-\textrm{d}$ configuration space in order to find a solution where $C_{m}$ lies in the interior of $C_{a}$ (their boundaries remain non-intersecting):
+
+\noindent $i)$ \indent We first create a set $\mathbb{G}$ of all possible point-pairs $x_i,x_j \in C_{a}$, $x_i\neq x_j$ with the additional constraints that $l_{x_i,x_j} \in C_{a}$ \& $\Vert l_{x_i,x_j} \Vert \geq M_{C_{m}}$ i.e. the line segment $l_{x_i,x_j}$ formed by joining $x_i$ and $x_j$ lies in the interior of the aperture contour $C_{a}$ and euclidean norm of $l_{x_i,x_j}$ is greater than the length of the Major axis of the MAV contour represented by $M_{C_{m}}$. Following this, we rank the elements of the set $\mathbb{G}$ by employing the following heuristic:  $m_{l_{x_i,x_j}} = \min (m1,m2)$ where $m1 = w1 \cdot \Vert l_{x_i,x_j} - M_{C_{a}}\Vert + w2 \cdot \Vert \phi \angle(l_{x_i,x_j},M_{C_{a}})  \Vert$ $\&$ $m2 = w1 \cdot \Vert l_{x_i,x_j} - m_{C_{a}}\Vert + w2 \cdot \Vert \phi \angle(l_{x_i,x_j},m_{C_{a}})  \Vert$, i.e the weighted sum of the  difference between length and orientation of $l_{x_i,x_j}$ w.r.t. the Major and Minor axes of the aperture contour, denoted as $M_{C_{a}}$ $\&$ $m_{C_{a}}$ respectively.
+The set $\mathbb{G}$ at this point, contains sorted point-pairs such that the line segment $l_{x_i,x_j}$ a) is closer in length and orientation w.r.t $M_{C_{a}}$ $\&$ $m_{C_{a}}$, b) lies in the interior of $C_{a}$, and c) has Euclidean norm greater than $M_{C_{m}}$.
+
+\noindent $ii)$ \indent Provided the ranked set $\mathbb{G}$ and an empty set $\mathbb{V}=\phi$, $\forall~l_{x_i,x_j};~x_i,x_j\in \mathbb{G}$, we transform the MAV contour $C_{m}$ such that its center of mass is placed at the midpoint of $l_{x_i,x_j}$, and its Major axis $M_{C_{m}}$ is oriented along the line $l_{x_i,x_j}$, to get $C_{m}^{t}$.
+%It is clarified here that prior to any transformation of the MAV contour, it is positioned with its center of mass at the origin and  oriented such that its major axis is aligned to x-axis of image coordinate frame which corresponds to the nominal pose of MAV in the gripper frame of reference $\pazocal{F}_{G}$.
+We proceed to check for intersection of the \emph{aperture} and the transformed MAV contours $C_{a}$ and $C_{m}^{t}$. If the contours are non-intersecting the corresponding configuration $\{p,\theta\}$, where $p$ the mid point and $\theta$ the slope of $l_{x_i,x_j}$ are appended to the set of valid configurations $\mathbb{V}$. Otherwise the pair $\left\{x_i,x_j\right\}$ is appended to the set of initially-failed options $\mathbb{F}$. If $\mathbb{V} \equiv \emptyset$ (no valid options found) we execute to the next step.
+
+\noindent $iii)$ \indent As long as $\mathbb{V} \equiv \emptyset$, we iterate over the elements of the initially-failed set $\mathbb{F}$, performing a sliding-search along the line segments $l_{x_ix_j}$. More specifically, with the Major axis of $C_{m}$ oriented along the line $l_{x_ix_j}$ and the center of mass initially positioned at the midpoint, we keep shifting the $C_{m}$ along the line $l_{x_ix_j}$ by one pixel-unit, moving closer towards one of the end points of $l$, and until the edge of the $C_{m}$ coincides with that end point. This happens interchangeably; one step-shift on the left is followed by a one-step shift on the right, and vice versa.
+During each iteration we check for contour $C_{a}$, $C_{m}^{t}$ intersection, and if a valid configuration $[p',\theta]$ is found, where $p'$ the left-or-right-shifted center of mass, it is appended into the valid set $\mathbb{V}$.
+
+% Algorithm \ref{alg:aperture_profile_analysis} summarizes this process, and Figure~\ref{fig:aperture_analysis_ch4} presents relevant illustrations.
+% Additionally, Table~\ref{tab:excution_times} provides average execution times according to different \emph{aperture} shape classes.
+% It is mentioned that $\mathbb{V}$ is upper-bound by $N_{v}$, returning as soon as a sufficient number of candidate configurations are found.
+
+\begin{algorithm}[H]
+\caption{Aperture profile analysis}
+\label{alg:aperture_profile_analysis}
+\small
+\hspace*{\algorithmicindent} \textbf{Inputs}:\\
+\hspace*{\algorithmicindent} Depth sensor pointcloud sliding-window $\pazocal{D}^N_\mathbb{S}$ \\
+\hspace*{\algorithmicindent} $C_{m} \gets \mathbf{GetContour}(MAV_{proj2D}^{s})$ \\
+\hspace*{\algorithmicindent} \textbf{Output}: Valid \& collision-free launch poses: $\xi_{MAV}$ \\
+\normalsize
+\vspace{-1.5ex}
+\begin{algorithmic}[1]
+\small
+\State \textcolor{ForestGreen}{\textbackslash* Part 1: Aperture Characterization *\textbackslash}
+\State $\pazocal{D}^N_\mathbb{S} \gets \mathbf{TransformToFrame}(\pazocal{F}_\mathbb{I})$
+\State $[\alpha~\beta~\gamma~\delta] \gets \mathbf{RANSAC}(\pazocal{D}^N_\mathbb{S},\theta_{p})$ \Comment model plane parameters
+\State $\pazocal{D}^P_\mathbb{S} \gets \mathbf{ExtractInliers}(\pazocal{D}^N_\mathbb{S}, [\alpha~\beta~\gamma~\delta])$
+\State $\pazocal{D}^P_{fp} \gets \mathbf{FrontoParallelTransform}(\pazocal{D}^P_\mathbb{S})$
+\State $\mathbb{I} \gets \mathbf{ProjectToImagePlane}(\pazocal{D}^P_{fp})$
+\State $\mathbb{I}_{binary} \gets \mathbf{Threshold}(\mathbb{I})$
+\State $C_{a} \gets \mathbf{GetIngressApertureContour}(\mathbb{I})$
+\State \textcolor{ForestGreen}{\textbackslash* Part 2: Aperture profile analysis *\textbackslash}
+\State $\mathbb{G} \gets \left \{ \phi \right \}$ \Comment{set of candidate pair points}
+\State $M_{C_{a}},m_{C_{a}} \gets \mathbf{GetMajorMinorAxis}(C_{a})$
+\State $M_{C_{m}},m_{C_{m}} \gets \mathbf{GetMajorMinorAxis}(C_{m})$
+\ForAll{$l_{x_i, x_j};~ x_i, x_j \in C_{a}, x_i\neq x_j$ }
+  \If {$l_{x_i, x_j} \in C_{a} ~\&~ \Vert l_{x_i, x_j} \Vert \geq M_{C_{m}}$}
+    \State $\mathbb{G}\gets \mathbb{G}+ \left\{ x_i,x_j \right\}$
+  \EndIf
+\EndFor
+\ForAll{$l_{x_i, x_j};~ x_i, x_j \in \mathbb{G}$ }
+  \State $m1 \gets w1 \cdot \Vert l_{x_i,x_j} - M_{C_{a}}\Vert + w2 \cdot \Vert \phi \angle(l_{x_i,x_j},M_{C_{a}})  \Vert$
+  \State $m2 \gets w1 \cdot \Vert l_{x_i,x_j} - m_{C_{a}}\Vert + w2 \cdot \Vert \phi \angle(l_{x_i,x_j},m_{C_{a}})  \Vert$
+  \State $m_{l_{x_ix_j}} \gets \min(m1,m2)$
+  \State $\mathbb{G} \gets \mathbf{Sort}(\mathbb{G},m_{l_{x_ix_j}})$
+\EndFor
+\State $\mathbb{V}\gets \left\{ \phi \right\}$
+\State $\mathbb{F}\gets \left\{ \phi \right\}$
+\ForAll{$l_{x_i, x_j};~ x_i, x_j \in \mathbb{G}$ }
+  \State $t = \frac{(x_i+x_j)}{2}$
+  \State ${\theta} = \textrm{slope}(l_{x_ix_j})$
+  \State $\pazocal{T} = [\mathbf{R_{\theta}} ~t ]$
+  \State $ C_{m}^{T} = \mathbf{Transform}(C_{m},\pazocal{T})$
+  \If{$C_{a}\cap C_{m}^{T}$}
+    \State $\mathbb{V} \gets \mathbb{V}+\left\{ t,\theta \right\}$
+  \Else
+    \State $\mathbb{F} \gets \mathbb{F}+\left\{ x_i,x_j \right\}$
+  \EndIf
+\EndFor
+\If{$\mathbb{V}=\left\{ \phi \right\}$ or len$(\mathbb{V}) < N_{valid}$}
+  \ForAll{$l_{x_i,x_j};~x_ix_j\in \mathbb{F}$}
+    \State  $\mathbb{V} \gets \mathbb{V} + \mathbf{SlidingCheck}(l_{x_ix_j})$
+  \EndFor
+\EndIf
+\State $\mathbf{return} \mathbb{V}$
+\normalsize
+\end{algorithmic}
+\end{algorithm}
+
+\vspace{-7.5ex}
+
+Algorithm \ref{alg:aperture_profile_analysis} summarizes this process, and Figure~\ref{fig:aperture_analysis_ch4} presents relevant illustrations.
+Additionally, Table~\ref{tab:excution_times} provides average execution times according to different \emph{aperture} shape classes.
+It is mentioned that $\mathbb{V}$ is upper-bound by $N_{v}$, returning as soon as a sufficient number of candidate configurations are found.
 
 
-\subsection{Vision Based Landing Site Detection} \label{subsec:VISION_ch5}
-This section presents our implemented pipeline that leverages Deep Learning based object classification network for visual characterization of suitable landing locations in overhead aerial imagery.
-
-% Our pipeline utilizes a network trained on DOTA dataset \cite{Xia_2018_CVPR} that overcomes the real world challenges without the need to be retrained.
-
-We begin by rectifying the fisheye image $\mathbb{I}_f$ by undistoring it with a--priori known intrinsic matrix and distortion parameters to get $\mathbb{I}_U$. It is mentioned here that the camera is well calibrated \cite{oth2013kalibr,maye2013kalibr,furgale2012continuous} in an offline manner to determine the pinhole camera intrinsic parameters ([$f_u, f_v, p_u, p_v$]) and coefficients of equidistant distortion model ([$k_1,k_2,r_1,r_2$]) that facilitates the undistortion process. We proceed to crop the undistored image $\mathbb{I}_U$ into image sections of dimension $1024\times 1024$, each resulting in four cropped images ($\mathbb{I}_{net_1}, .., \mathbb{I}_{net_4}$) with overlapping regions such that the image dimensions matches the input dimensions of the employed network. An alternate approach to make the image size compatible with the network's input dimension is to resize the image accordingly which however causes a loss in spatial resolution and distorts the visual appearance of the objects in image resulting in failure of detection of even the most obvious object classes. Cropping the original image in smaller overlapping images, on the other hand, ensures that the spatial resolution remains unaffected and high probability of detections due to redundant overlapping pixels. 
-We follow by forward inference of a trained model of object detection network on the cropped images ($\mathbb{I}_{net_1}, .., \mathbb{I}_{net_4}$) to obtain a bounding box and detected object class label. It is noted here that the Deep Learning framework leveraged in this work is capable of classifying a) parts of ground terrain such as baseball--diamond, soccer field, tennis court, basketball court, etc and b) other ground objects such as plane, vehicle, swimming pool, etc. In our approach, we cater to the former category of objects since they are relevant to our use case.
-% regress bounding box and classify the landing sites.
-
-The above mentioned process continuously executes on incoming image frames resulting in detection of candidate landing sites. At the same time, georeferenced location $\xi^{ref}_{i}$ corresponding to each candidate landing site is identified as well. To qualify as a suitable landing site, we leverage the confidence score associated with each detections provided by the network. During the detection phase we keep a track of all candidate detection and other attributes such as georeferenced location and confidence score. An $i^{th}$ detection with $\xi^{ref}_{i}$ location with the superior detection score is selected as the final landing site. As soon as the final landing site is identified from the candidate detections, its corresponding georeferenced location $\xi^{ref}$ is forwarded to autonomous landing pipeline which is described in the following section. 
-
-\begin{figure}[b!]
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[!h]
 \centering
- \includegraphics[width=0.99\columnwidth]{images/chapter_5/EXP_SMALL_ch5.png} %,height=4.25cm
-\caption{Top row: Georefernced trajectory of a sample flight path executed in N. Nevada region for aerial view classification of landing site discovery. The bottom rows each represent different flight altitudes, namely $100 m$, $150 m$ and $180 m$ while the columns depict the instances of storage tank detection from different views at each altitudes while performing aggressive loiter circle.} \label{fig:vision_ch5}
-\vspace{-2.5ex}
+    \includegraphics[width=0.99\columnwidth]{images/chapter_5/A_contour_2_ch5.png}
+\caption[Aperture profile analysis for indicative morphologies]{\emph{Top row}:
+\emph{$1$a)} $\mathbb{I}_{binary}$, \emph{$1$b)} $\mathbb{I}_{canny}$, \emph{$1$c)} Detected \emph{aperture} contour $C_a$, \emph{$1$d)} Valid configuration solution (non-intersecting contours), \emph{$1$e)} Corresponding \emph{aperture} cutout used.
+\emph{Bottom row} -- ``Amoeba'' and ``U''-shaped examples: $2$a) and $3$a) Valid configuration solutions with no intersection, $2$b) and $3$b) Corresponding \emph{aperture} cutouts used, $2$c) and $3$c) Example invalid configuration rejected during the Algorithm \ref{alg:aperture_profile_analysis} search.
+}\label{fig:aperture_analysis_ch4}
+\vspace{-0.5ex}
 \end{figure}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-Figure \ref{fig:vision_ch5} depicts an indicative example of the aerial view captured onboard our MAV platform for a sample mission executed in the N. Nevada region. It is highlighted here that our pipeline is able to successfully detect difficult-to-discern structures such as the storage tank with the sunlight overexposing it, essentially hiding its distinguishing edges and features, and the detection remains consistent while the MAV performs aggressive loiter maneuver which demonstrates the effectiveness of our pipeline.
+It should be highlighted that ranking the contour point-to-point line candidates by their proximity to the Major and Minor axes of the contour shape is intended to prioritize searching for solutions assuming a \emph{mostly convex} shape for the \emph{aperture}, while remaining an exhaustive-search algorithm allows to uncover solutions for non-trivial shapes with higher degree of concavity. Figure~\ref{fig:aperture_analysis_ch4} illustrates the process and characteristically addressed \emph{aperture} morphologies.
+The valid poses in $\mathbb{V}$ are eventually transformed into $3-\textrm{D}$ ``pre-launch poses'' expressed in sensor frame of reference $\pazocal{F}_{\mathbb{S}}$ and forwarded to the subsequent step.
 
-\subsection{Autonomous Tiltrotor landing} \label{subsec:AUTO_LANDING_ch5}
-For the purposes of this paper we assume that a MAV tasked with an autonomous mission is navigating in Fixed-wing mode through a set of georefenced waypoints. As soon as the power drops below a threshold $\mathcal{T}_w$, the MAV initiates the pipeline described in the previous subsection \ref{subsec:VISION_ch5} to survey the area using a downward facing camera in order to determine mostly planar and safe landing regions. Along the sinuous exploratory path (represented by yellow path in top row of Figure \ref{fig:vision_ch5} and top row of Figure \ref{fig:exp_ch5}) the algorithmic components described previously characterize several potential landing sites and finally identifies a relevant landing spot with mostly level terrain such as a soccer field. Subsequently, the vehicle navigates to the corresponding georeferenced location $\xi_{ref}$ of the identified landing region and transitions from the Fixed-wing mode to VTOL mode.
-
-Given a body frame of reference $\left( \mathcal{F}_{R}\right)$ rigidly attached to the center of mass of the aircraft in forward--right--down (FRD) configuration, i.e. the x axis aligned along the fuselage pointing towards the nose, the y axis aligned with right wing and the z axis aligned orthogonal to both x and y axis pointing downwards, a PID velocity controller is initiated that operates in plane defined by x and y axis. The controller aims to aligns the geometric center of the detected bounding box $\{x_{bb},y_{bb}\}$ with the image center $\{x_{img},y_{img}\}$, both transformed into body frame of reference $\left( \mathcal{F}_{R}\right)$, essentially positioning the vehicle at the center of the landing site at an offset in z axis by its altitude. Immediately after the image center and the bounding box centers are aligned, an autonomous landing sequence is initiated that allows the MAV to descend gradually until it safely lands on the ground.
-% 
-% 
-% 
-% 
-% 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%% System Design %%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{System Design}\label{sec:systemdesign_ch5}
-This section details the design of Tiltrotor MAV used in our experiments and the implementation aspect of the proposed approach. 
-
-\subsection{Tiltrotor Micro Aerial Vehicle} \label{subsec:TILTROTOR_MAV_ch5}
-In this work we use the MiniHawk-VTOL \cite{carlson2021minihawk,carlson2021migratory} platform, which is a rapidly--prototyped aerial vehicle platform of the operationally versatile \cite{P_IFAC_14,CAP_ICRA_2022} Tri-Tiltrotor class \cite{P_ICAR_11,P_ICIT_12,P_MED_12,P_ICRA_13,P_JINT_16}, capable of vertical landing and take off, and Fixed--wing flight for efficient long distance navigation. The platform weighs $1 kg$ having $800 mm$ wingspan that accommodates solar panels with the ability to cruise at typical speed of $20 m/s$. A pair of tiltable BLDC motors actuated by two separate servo motors in the front combined with a fixed rear BLDC  provides the utility for VTOL. 
-It is mentioned that the platform we deploy in this work and the proposed algorithmic approach focuses on autonomous vision based landing site discovery rather than the solar harvesting aspect which are discussed in our prior work \cite{carlson2021migratory}. 
-
-In addition to the actuating components, the main body of the vehicle houses several electronic and power related components that are rigidly mounted inside the hollow body including a mRo PixracerPro flight controller and Khadas VIM3 companion computer.
-The Khadas VIM3 is a powerful small--sized companion computer capable of handling high--level autonomy tasks as well as the ability to run neural network onboard. Packed with a CPU consisting of 4 Cortex-A73 cores paired with 2 Cortex-A53 cores combined with inbuilt neural processing unit capable of running Deep Neural Networks makes it perfect for our application. Furthermore, it includes a downward facing fisheye lens camera with USB interface and a passive IR-CUT filter that filters out invisible infrared to provide color corrected image in outdoor settings. Figure \ref{fig:system_design_ch5} illustrates the system design; it depicts the image of the bottom view of the vehicle with the downward facing fisheye camera rigidly mounted on the tail that allows us to capture aerial view of terrain during the forward-flight operation.
-
-\begin{figure}[!t]
-    \centering
-    \includegraphics[width=0.99\columnwidth]{images/chapter_5/system_design_ch5.png}
-    \caption{Bottom view of the MiniHawk VTOL platform. Top right image shows the wide angle 180$^{\circ}$ field of view camera mounted at the tail end of the fuselage for capturing aerial view imagery. Bottom left image illustrates the top view of the fuselage with the electronic and power components housed in the body of vehicle including Khadas VIM3 companion computer.}
-    \label{fig:system_design_ch5}
-\end{figure}
-
-\subsection{Implementation details} \label{subsec:IMPLEMENTATION_DETAILS_ch5}
-This section describes the implementation specific details of the pipeline that were followed during the experiments.
-
-The MiniHawk VTOL is considered as if operating within the context of an emergency situation, where it has to autonomously decide a safe landing site based in a short time window. Thus, the visual landing site detection pipeline initiates as soon as the vehicle ascends into the air and transitions into forward flight operation, and some surveying is performed prior to detecting a landing site and terminating the mission. We leverage the ArduPilot stack running on the flight controller to both a) perform the initial aerial surveying part of the mission as a waypoint flight trajectory executed in \textit{auto--mode}, as well as b) use the inbuilt velocity controller API to control the horizontal positioning of the vehicle as described in Section \ref{subsec:AUTO_LANDING_ch5}. This feature is available when the vehicle is switched to \textit{guided--mode} and allows the companion computer to guide the MAV to land through the velocity command interface.
-
-\begin{table*}[!t]
-\caption{Performance of the Deep Learning classification network compared for three image scales captured across different AGL flying altitudes at two sites in the N. Nevada region.}
-\label{table:stat_eval_ch5}
+\begin{table}[!h]
+ \caption[Contour fitting execution times per shape class]{Execution times of Contour Fitting per Shape Class}
+ \vspace{-1.5ex}
+\label{tab:excution_times}
 \centering
-\begin{tabular}{lcccccc}
+\begin{tabular}{|cc|}
 \hline
-Flight sequence &
-  \multicolumn{1}{c}{\begin{tabular}[c]{@{}l@{}}True\\ Positive \\ (TP)\end{tabular}} &
-  % \multicolumn{1}{l}{True Positive (TP)} &
-  \multicolumn{1}{c}{\begin{tabular}[c]{@{}l@{}}False\\ Positive \\ (FP)\end{tabular}} &
-  \multicolumn{1}{c}{\begin{tabular}[c]{@{}l@{}}False\\ Negative \\ (FN)\end{tabular}} &
-  \multicolumn{1}{c}{\begin{tabular}[c]{@{}l@{}}Detection\\ Performance \end{tabular}} &
-  \multicolumn{1}{l}{Precision} &
-  \multicolumn{1}{l}{Recall} \\ \hline
-Golden Eagle Park - 100m alt  & 613 & 159 & 852  & 37.74\% & 0.794 & 0.418 \\
-Golden Eagle Park - 150m alt  & 783 & 67  & 1282 & 36.72\% & 0.921 & 0.379 \\
-Golden Eagle Park - 180m alt  & 857 & 77  & 1098 & 42.17\% & 0.917 & 0.438 \\
-Silver Knolls Park - 100m alt & 37  & 4   & 34   & 49.33\% & 0.902 & 0.521 \\
-Silver Knolls Park - 150m alt & 32  & 3   & 69   & 30.76\% & 0.914 & 0.316 \\
-Silver Knolls Park - 180m alt & 51  & 8   & 103  & 31.48\% & 0.864 & 0.331 \\ \hline
+%\toprule
+Contour Shape & Average Solution Time [s] \\
+\hline
+%\midrule
+Orthogonal (Fully Convex) & 0.88 \\ 
+Collapsed (Light Concave) & 0.97 \\ 
+Amoeba (Concave) & 1.10 \\
+U-shaped (Highly Concave) & 1.13 \\
+%\bottomrule
+\hline
 \end{tabular}
-\end{table*}
+\vspace{-2.5ex}
+\end{table}
+
+\vspace{-0.5ex}
+\subsection{Planning for MAV Launch} \label{subsec:planning_for_mav_launch}
+
+In this section we detail the process involved in the motion planning for $6-\textrm{DoF}$ manipulation of the MAV to ``slip'' it through the aperture, and followingly positioning it at an appropriate launch pose $\xi_{MAV}^{ref}$ that respects the takeoff constraints as described in the previous section.
+%It is noted here that we leverage the MOVEit framework for various motion planning queries in this section to generate collision free manipulator arm trajectories. More precisely, we query MOVEit to plan for various end--effector poses that we determine through previously elaborated parts of the pipeline. 
+To begin with, we define the ``initial'' pose for the end-effector frame $\pazocal{F}_{ee_{0}}$ that corresponds to the arm configuration at the beginning of the pipeline. We proceed to plan the entire sequence for MAV deployment in a piece-wise manner. For a ``pre-launch pose'' $\xi_{MAV}$ (centered within the \emph{aperture} plane) given by the preceding pipeline, we proceed as follows:
+
+\noindent Phase $I$) \indent We examine a goal setpoint $g = d_l \cdot \hat{n} + [x~y~z]^T$ applying an offset of $d_l$ of $\xi_{MAV}$ (centered along the normal $\hat{n}$ of the \emph{model plane}). This offset $d_l$ represents the length of a custom 3D printed ``launching apparatus'' that is conveniently grasped by the gripper at one end with a supporting structure at the other end which firmly holds the MAV in place, and at the same time allows it to takeoff without significant friction. The computed motion plan begins from the ``initial'' pose and ends at $g$, where the MAV should be sitting within the launching apparatus which is held by the gripper, and centered near the \emph{aperture} and rotated by the pose that can fit within its contour. 
+
+\noindent Phase $II$) \indent At this stage, we proceed to find a collision-free ingress trajectory that gently ``slips'' the MAV through the aperture till the MAV egresses. With $g$ as start state and $\xi_{MAV}$ as end effector goal state, we compute the corresponding motion plan.
+
+\noindent Phase $III$) \indent At this last step, the MAV should have egressed from the back side of the \emph{aperture} and held by the elongated apparatus. We proceed to plan to attain the launch pose configuration $\xi_{MAV}^{ref}$ as per the definition \ref{def:launch_pose} with the start state as $\xi_{MAV}$. It is highlighted that this last motion is mostly rotational in nature, since the MAV launch constraints $|\phi,\theta| \le \alpha_{launch}$ refer to its roll and pitch during takeoff.
+
+Following the success of all the three planning phases, we ultimately compute the required plan to grasp the MAVs which are carried by the MMS at a priori known holster-like mounting arrangements. It is important to note that although the mounting arrangement is known, collision-free manipulation planning is executed regardless to account for the existence of nearby obstacles.
+
+The entire sequence of trajectories computed by the motion plans is executed, starting by grasping the MAV, positioning it at the ``initial'' pose $g$, and moving it along Phases $I$--$III$, where the MAV is ready to takeoff based on an appropriately timed command.
+
+\vspace{-0.5ex}
+\subsection{Visual-Servoed MAV Exploration}
+
+This final section refers to the implemented policy for Visual-Servoed exploration with the MAV. The algorithmic components the facilitate this scheme are not the authors' work, however our contribution in this part centers around the utility of a computationally-endowed MMS carrier robot as a remote-commander of highly miniaturized robotic systems that can afford minimal functionalities. In this case, the MAV is capable of transmitting visual-only imagery, which is monocular and compressed.
+
+We propose a pipeline that leverages a trained model for monocular depth estimation \cite{godard2019digging}; the network is deployed on the MMS onboard powerful GPU and provides dense depth map estimates of the visual imagery relayed by the MAV. 
+We divide the estimated depth image into three column subsets, and follow-up with pixel-averaging that allows us to compute a $3\times 1$ action vector. A simple control allocation comprises of three actions: forward (f), clockwise yaw (r), counter-clockwise yaw (l), and aims to move and/or orient the MAV towards a region of greater depth.
+
+We employ this simple policy to visually servo the MAV towards unexplored regions past the ingress point, and additionally leverage the relayed imagery to conduct automated detection of objects of interest using the \cite{DARKNET_ROS} pipeline. 
+
+% 
+% 
+% 
+% 
+% 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%% Evaluation %%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Evaluation}\label{sec:evaluation_ch4}
+We assessed our pipeline in an experimental study with an in-house developed autonomous Mobile Manipulation System, augmented as a heterogeneous robotic system by acting as a micro-scout MAV carrier. It is mentioned that the presented mission relies exclusively on on-board perception (no motion-capture) and is executed autonomously.
+
+The specific mock-up environment setup illustrated in Figure~\ref{fig:experiment_ch4} is littered with unstructured obstacle configurations, including boxes, wooden planks, concrete blocks, bricks, and other materials pertaining to a collapsed building interior. The mission process follows the outline presented in Subsection~\ref{subsec:overarching_architecture}; the arrangement is such that soon after the beginning of the experiment, no further exploration route can be found due to ground navigation constraints. This initiates a scanning process of the environment with our \emph{aperture} detection algorithm examining the local structure around the MMS. The most consistently detection is probabilistically ranked higher than erratic ones, and indeed corresponds to the environment slot annotated in the Figure. 
+
+This is designed to lead into a caved-up corridor like space (with raised irregular walls left-and-right; the top part of the mockup is however left open to allow overhead visibility during the experiment). The MMS navigates in a collision-and-traversability-aware \cite{AP_ICRA_2021} manner, positioning itself against the aperture, and the Phases of Manipulation Planning for MAV launch are executed. It is noted that 2 MAVs are available, one carried on the left and the other on the right side of the MMS body. These are inserted into the \emph{aperture} and launched in sequence; as soon as the exploration mission of the first is terminated, the second one is deployed.
 
 \begin{figure*}[!ht]
 \centering
- \includegraphics[width=0.99\textwidth]{images/chapter_5/EXP_ch5.png} %,height=4.25cm
-\caption{Top row: Mission phases illustrated as georeferenced flight paths at three distinct AGL altitudes, namely $100 m$, $150 m$ and $180 m$, overlaid on a perspective view of a N. Nevada region. Orange-colored: Mission start with VTOL ascent, mission end with VTOL landing. Yellow-colored: Fixed-wing flight with simultaneous aerial classification of landing sites. Green-colored: Fixed-wing final approach of best candidate for landing. The three bottom rows correspond to the Fixed--wing AGL flight altitude in ascending order of $100 m$, $150 m$ and $180 m$, while the columns represents key detection instances; a) an instance of multiple football fields, b) an instance of multiple baseball diamonds, c) soccer field selected as best candidate for landing site, d) single baseball diamond detection during sharp loiter turns. An indicative video sequence of the experiment is provided as supplementary material with this paper.} \label{fig:exp_ch5}
+ \includegraphics[width=0.99\textwidth]{images/chapter_5/Fexp2_ch5.png}
+\caption[Field deployment of MAV scouts through a constricted aperture]{\emph{Top row}: $a)$ Partially-collapsed mockup environment with a caved-in corridor hidden behind a constricted ingress point, $b)-d)$ Scanning to detect \emph{apertures} yields numerous detections, but only one (the ingress point) ranks consistently. $e)$ Selected \emph{aperture} approached and analyzed. \emph{Middle and Lower row}: Sequential deployment of MAV micro-scouts by $i)$ picking them up from the MMS body, $ii)$ aligning them to the \emph{aperture}, $iii)$ inserting them, $iv)$ flat-aligning them for takeoff. Deep-learned monocular depth prediction based visually-servoed guidance of the MAVs leads one robot to the corridor right segment (discovering a fire extinguisher) and the other to the left (discovering a chair).}\label{fig:experiment_ch4}
+\vspace{-2.5ex}
 \end{figure*}
 
-The mission begins with vehicle in auto--mode initiating a VTOL ascent up to a certain altitude, followed by transitioning to forward flight and subsequently navigating as per the waypoint mission. Followingly, the landing site detection pipeline described in Section \ref{subsec:VISION_ch5} is engaged that provides the georeferenced location $\xi^{ref}$ of the landing spot which is set as final navigation waypoint. Immediately after reaching $\xi^{ref}$ the vehicle transitions to VTOL mode and switches to guided--mode allowing the companion computer to position it to the horizontal geometric center of the landing site. At this point, the guided--mode is disabled while the auto--mode is enabled again allowing  the companion computer to trigger the landing command.
+As previously elaborated, each MAV micro-scout relays a x$264$-encoded video stream back to the MMS, which is leveraged by a deep-learned monocular camera depth prediction pipeline. Such an approach is excellently tailored to this case; potential communication latencies (leading to irregular image updates) and the image-stream quality is prone to lead to dubious monocular SLAM results if a first-principle approach were employed instead. Also, the MMS onboard computational resources naturally allow for the deployment of this network. The MAV is therefore guided by our simple visually-servoed exploration guidance scheme, proceeding down the mockup corridor avoiding the box pillars, exiting the door, and turning either left or right to continue down the building hallway. It is noted that although a directionality bias can be applied to make each MAV favor a right-or-left turn direction, this approach is not guaranteed to lead to different exploration routes for the 2 consecutively deployed aerial micro-scouts.
 
-For the purposes of terrain landmark detection we leverage the YOLOv3 \cite{redmon2018yolov3} Deep Learning framework, which is capable of discerning multiple instances of object classes in aerial images with densely packed, distributed with large scale variation and arbitrarily oriented objects. In this work, we rely on YOLOv3 network trained on a DOTA dataset \cite{xia2018dota} containing classes that are relevant to the envisioned problem statement. In order to deploy the trained network model on the NPU on-board Khadas VIM3, it is required to be \textit{quantized}. Quantization refers to the techniques that perform computations and stores the floating point weights to lower bandwidths such as integers. This allows for a more compact representation of the model and the use of high performance vectorized operations on supported hardware without compromising inference time accuracy while significantly reducing computational cost. Mathematically, quantization maps a floating point value $x \in \left[\alpha,\beta\right]$ to a $b$--bit integer $x_{b} \in \left[\alpha_{b},\beta_{b}\right]$ as indicated in the equation \ref{eq:quant}. To perform model quantization, we leverage npu convert tool \cite{Khadas_npu} which is an SDK that supports models from various frameworks and libraries such as PyTorch, TensorFlow, ONNX, Darknet, etc.
-
-
-\begin{equation}
-x_{q}=round\left( \dfrac{1}{s}x+z\right)
-\label{eq:quant}
-\end{equation}
-\begin{equation*}
-\begin{aligned}
-where,~~~ 
-s=\dfrac{\beta -\alpha }{\beta_{q}-\alpha_{q}}\\
-z=round\left( \dfrac{\beta \alpha_{q}-\alpha \beta_{q}}{\beta -\alpha }\right)
-\end{aligned}
-\end{equation*}
-
-% 
-% 
-% 
-% 
-% 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%% Experimental Study %%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Experimental Study}\label{sec:evaluation_ch5}
-To experimentally demonstrate the effectiveness of our proposed approach we employed an in--house designed and developed Tiltrotor aerial robot, the MiniHawk-VTOL, armed with the previously presented onboard perception and Deep-Learned classification pipeline that allows it to detect ground landmarks of significance.
-
-The presented test were conducted in the region of N. Nevada at three different cruising  altitudes of $100 m$, $150 m$ and $180 m$ to demonstrate the efficacy of our approach. Figure \ref{fig:exp_ch5} depicts the corresponding georeferenced flight trajectory within the context of such a landing-on-request mission. Key instances of candidate landing regions are annotated on the figure, as detected by the Deep Learning framework, and associated to the corresponding sections of the vehicle's flight path. The mission is designed to emulate a search for candidate landing sites due to an unexpected event. Therefore, the flight sequence comprises of three phases, namely i) VTOL altitude ascent to $60 m$ above ground level, ii) Fixed-wing climb to cruising altitude and surveying for landing site detection, initiated due to the detection of an envisioned emergency event which requires to early-terminate the mission, and finally iii) a VTOL descent and landing at an identified suitable site discovered along this search.
-
-The specific environment terrain for the mission comprises of various sport fields and other cluttered and densely packed objects. The mission process follows the outline presented in Section \ref{subsec:OVERARCHING_ARCHITECTURE_ch5}; the vehicle ascends up to an altitude of $60 m$, indicated by the orange path in Figure \ref{fig:exp_ch5} followed by transitioning into forward flight configuration to climb to the cruising altitude and surveying in Fixed--wing mode. At the same time the Deep Leaning detection pipeline is engaged which begins to characterize and detect various candidate landing sites. The bottom row of Figure \ref{fig:exp_ch5} depicts instances of baseball diamonds and soccer fields detected along the flight path. These are illustrated with association to the corresponding sections of the aerial robot's trajectory. 
-
-Following this, a suitable landing spot out of the ones detected earlier is identified along with the georeferenced location. In this particular mission the soccer field indicated in the Figure~\ref{fig:exp_ch5}-$c)$ is selected as an appropriate landing site, based on its class and superior detection score. Subsequently, the MAV navigates toward the corresponding location and transitions into VTOL operation mode allowing it to land at the selected landing spot.
-
-It is noted that an indicative video sequence of the $180m$ AGL flight is provided as supplementary material with this paper.
-
-\subsection{Statistical Evaluation} \label{subsec:STATISTICAL_EVALUATION_ch5}
-In this sub--section we discuss the performance of the Deep Learning network and the effect of scale for the classification of various landmarks in continuous sequence of aerial imagery. Table \ref{table:stat_eval_ch5} provides precision, recall and detection performance metrics for the experimental tests conducted at two different sites in the N. Nevada region across different flying altitudes measured above ground level (as indicated in Figures \ref{fig:vision_ch5} and \ref{fig:exp_ch5}). It is mentioned here that the statistical results for Silver Knolls Park (SKP) flight sequence (in \ref{table:stat_eval_ch5}) are provided with respect to a single class (storage tank) of a difficult to detect structure during aggressive loitering of MAV while the Golden Eagle Park (GEP) flight sequence contains results for multi--class classification.
-
-The overall detection accuracy follows an inverse relation with the scale of the landmarks (proportional relation with the AGL flying altitude) while precision and recall follow the same trend for GEP flight sequences. However, for SKP flight sequence images containing relatively small structure such as storage tank, the detection accuracy, precision and recall, all decrease with the decrease in scale. This is an expected behaviour for such small structures since the decrease in scale results in the loss of spatial resolution and essentially lower classification confidence score for the storage tank class. Indicatively, altitude of $180m$, despite having slightly low accuracy as compared to $150m$ altitude flight, is excellently tailored for a UAS terrain landmark classification purposes providing a balanced tradeoff between precision and recall for all the classes of landing sites. 
+In the case presented, each robot proceeds down different directions, and an object detection and classification pipeline \cite{DARKNET_ROS} can be used to terminate each sequence as we have placed a fire extinguisher and a chair on either corridor side. Although this exploration does not lead to comprehensive mapping past the constricted \emph{aperture}, the heterogeneous robotic system manages to acquire semantic information which should be viewed as vital in the context of autonomous robotic reconnaissance operations during catastrophic events.
 
 % 
 % 
@@ -222,5 +382,5 @@ The overall detection accuracy follows an inverse relation with the scale of the
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%% Conclusions %%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Conclusions}\label{sec:concl_ch5}
-In this work, a vision-based pipeline to discover landing sites based on a deep-learned classification policy, and by relying only on aerial imagery captured onboard an autonomous aerial system was proposed and demonstrated. The proposed policy contributes an effective pipeline for characterizing potential landing regions and essentially identifying the best candidate for a landing of the vehicle while autonomously landing at the corresponding georeferenced location in a VTOL manner. The proposed approach was evaluated and tested in real-world settings within the context of multiple field tests conducted in the Northern Nevada region demonstrating its consistency and effectiveness.
+\section{Conclusions}\label{sec:concl_ch4}
+In this work, an autonomous heterogeneous robotic system deployment pipeline was proposed, centered around a ``carrier'' MMS and a set of micro-sized MAVs. The overarching vision is to tackle cases of highly constricted ingress points into caved-in locations, via the autonomous mobile manipulation-based careful insertion and launch of MAVs through them, in order to act as micro-robot scouts. This paper contributes a) an approach for the detection of such apertures and a methodology for hierarchical analysis in order to ``fit'' robot bodies through them, b) an overarching architecture for a heterogeneous robotic solution capable of these tasks, and c) the novelty of a system-of-systems approach that leverages mobile manipulation for the deployment of other robots which are otherwise incapable of entering such extreme \emph{apertures} in a safe way. The proposed pipeline was evaluated in experimental study comprising relevant robotic systems and a partially-collapsed mockup environment.
