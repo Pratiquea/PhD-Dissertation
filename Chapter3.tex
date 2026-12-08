@@ -15,7 +15,7 @@ This paper addresses the problem of essential point-to-point manipulation of a l
 % Introduction Section Start
 Autonomous robotic deployment currently lies at the forefront of multiple real-world operations that include critical infrastructure inspection and monitoring \cite{ANYMAL_INSPECTION_1}, civilian emergency response and Intelligence, Surveillance, Target Acquisition, and Reconnaissance for defense \cite{kulkarni2022autonomous}, as well as most visions of the near-future that encompass exploration and laying the groundwork for mankind's reach to extend to unknown worlds and extreme environments \cite{QUARRYBOT_1}. Specifically within the latter context, NASA's Moon-to-Mars mission which aims to leverage large-scale and high-endurance nuclear-powered robots that increasingly rely on autonomy to overcome extreme communication latencies while carrying-out extraplanetary work that surpasses mere exploration, towards effectively accomplishing surface engineering and infrastructure deployment ahead of human colonization, will be a proving ground for the robotic state-of-the-art. 
 
-Within this context but also more broadly, this work addresses the problem of how to autonomously accomplish essential point-to-point manipulation of large, heavy, ungraspable, naturally-structured objects (i.e. with imperfect surface structure and non-trivial geometry) in-the-field, i.e. on rugged, sand-like, or other terrain that prohibits trivial slip motion. 
+Within this context but also more broadly, this work addresses the problem of how to autonomously accomplish essential point-to-point manipulation of large, heavy, ungraspable, naturally structured objects (i.e. with imperfect surface structure and non-trivial geometry) in-the-field, i.e. on rugged, sand-like, or other terrain that prohibits trivial slip motion. 
 We assume a mobile manipulation field robotic system that can perform 3D Pointcloud reconstruction, segmentation, and surface Normals estimation of an object based on exterior viewpoints --all established functionalities in openly available robotic pipelines--, and is capable of exerting 6-Degrees-of-Freedom forces onto a specific contact point on the object through control of its robot body pose and onboard-mounted manipulator arm.
 %We also assume that the object's mass and shape are such that the robot's force margin allows to at least be able to tilt/tip it. 
 
@@ -33,7 +33,7 @@ Fundamentally, this paper addresses that problem by asking the question: given t
 \begin{itemize}
 \item A Deep Reinforcement Learning (DRL) Policy that leverages geometrical structure, scale, and object physics-state to predict force and contact point.
 \item An architecture that leverages Attention mechanisms selected for the nature of this task.
-\item A lightweight implementation in its execution; the proposed pipeline --once trained-- can be run by a typical field robot's onboard compute in real-time (even on CPU).
+\item A lightweight implementation in its execution; the proposed pipeline --once trained-- can be run by a typical field robot's onboard compute in real time (even on CPU).
 \item A Reinforcement Learning (RL) environment and real-world manipulation training formulation (to be open-sourced) that can promote further research. 
 \end{itemize}
 
@@ -53,9 +53,9 @@ This paper is organized as follows: Section~\ref{sec:relatedwork} presents the r
 \section{RELATED WORK}\label{sec:relatedwork}
 
 DRL has been dominating the field of manipulation, allowing from the complex manipulation of smaller intricate objects with dexterous robotic hands \cite{MANIP_DEXTEROUS_1}, to the synergistic multi-arm grasping and collaborative transport of larger objects \cite{MANIP_DEXTEROUS_2}. Such approaches fall short however when an object's geometry makes it intrinsically un-graspable, and even if a highly compliant soft gripper \cite{MANIP_SOFT} was specifically designed to attach onto its surface, whenever the object's size and weight simply surpasses the robot's lift / carry capacity.
-Moreover, DRL has facilitated the of diverse manipulation behaviors which require spatio-temporal awareness w.r.t. to the configuration of (potentially multiple) objects \cite{MANIP_TABLETOP_1}, however the targeted scenarios and objects in these frameworks pertain to flat and smooth workspaces (e.g. table-tops, industrial floors) and man-made objects that are also similarly smooth and structured (e.g. boxes, fastening components) and in most cases small and lightweight.  
-All these differ drastically from the proposed challenge, i.e. to effectively move a large, heavy, and un-graspable naturally-shaped object (with a non-smooth geometry) in-the-wild, meaning on natural environment terrain that can be rugged, dirty, and/or grainy (sand-like). Being unable to grasp, lift, and carry imposes pushing, but such terrain naturally inhibits slip-based motion. 
-It is lastly noted that very recently mobile robotic DRL approaches have been shown to achieve large object pushing \cite{MANIP_POINTCLOUD_1} towards a goal, but remaining \emph{geometry-blind} and and therefore limited to geometries of usual man-made convex objects (i.e. cuboid and cylinder-shaped) and more importantly, intentionally limiting the forceful manipulation actions to \emph{avoid complex motions} (such as toppling).
+Moreover, DRL has facilitated the emergence of diverse manipulation behaviors that require spatio-temporal awareness w.r.t. the configuration of (potentially multiple) objects \cite{MANIP_TABLETOP_1}; however, the targeted scenarios and objects in these frameworks pertain to flat and smooth workspaces (e.g. table-tops, industrial floors) and man-made objects that are also similarly smooth and structured (e.g. boxes, fastening components) and in most cases small and lightweight.  
+All these differ drastically from the proposed challenge, i.e. to effectively move a large, heavy, and un-graspable naturally shaped object (with a non-smooth geometry) in-the-wild, meaning on natural environment terrain that can be rugged, dirty, and/or grainy (sand-like). Being unable to grasp, lift, and carry imposes pushing, but such terrain naturally inhibits slip-based motion. 
+It is lastly noted that very recently mobile robotic DRL approaches have been shown to achieve large object pushing \cite{MANIP_POINTCLOUD_1} towards a goal, but remaining \emph{geometry-blind} and therefore limited to geometries of usual man-made convex objects (i.e. cuboid and cylinder-shaped) and more importantly, intentionally limiting the forceful manipulation actions to \emph{avoid complex motions} (such as toppling).
 
 Our proposed approach in contrast innovates in two ways:
 (i) We \emph{allow complex motions} (such as toppling, rolling, tumbling) \emph{to be leveraged} to more efficiently move the large, heavy, and ungraspable object towards the goal. 
@@ -180,7 +180,7 @@ The Policy predicts a four-parameter \textit{hybrid} action:
 \normalsize
 \vspace{-2.5ex}
 
-\noindent where the Push-Point Index $i$ is the categorically-sampled discrete pointer of Pointcloud point onto which the Force acts, and the three remaining terms are Gaussian-sampled and represent the magnitude and the direction components of the Force; these are decoded by the environment as described in Section \ref{subsec:action_parametrization}.
+\noindent where the Push-Point Index $i$ is the categorically-sampled discrete pointer of Pointcloud point onto which the Force acts, and the three remaining terms are Gaussian-sampled and represent the magnitude and the direction components of the Force; these are decoded by the environment as described in Subsection~\ref{subsec:action_parametrization}.
 
 
 \vspace{-1.0ex}
@@ -255,7 +255,7 @@ The proposed RL framework leverages a Hybrid Actor-Critic architecture \cite{fan
 
 The \textit{hybrid} action in (\ref{eq:actvec}) corresponds to the contact Push-Point Index and Force representation. The contact point's position is retrieved by accessing the discrete index in the object's Pointcloud expressed in the body link frame.
 
-Let $\mathbf{\hat{n}}$ be the contact point's Normal, and $(\mathbf{t}_{1},\mathbf{t}_{2})$ be the orthogonal basis describing the tangent plane. For physical consistency, the constructed frame is oriented along the inertially aligned world $\mathbf{\hat{z}}$ such that $\mathbf{t}_{1}$ points laterally and $\mathbf{t}_{2}$ represents the tilt. Instances where the composition degenerates, i.e. where $\mathbf{\hat{n}}\cdot\mathbf{t}_2=1$, the basis becomes goal-aligned. Such semantic consistency is necessary, as the same force on one point can be interpreted as tilt while on some other point can be interpreted as lateral. Subsequently, the $[a_m,a_1,a_2]$ Force representation is decoded as:
+Let $\mathbf{\hat{n}}$ be the contact point's Normal, and $(\mathbf{t}_{1},\mathbf{t}_{2})$ be the orthogonal basis describing the tangent plane. For physical consistency, the constructed frame is oriented along the inertially aligned world $\mathbf{\hat{z}}$ such that $\mathbf{t}_{1}$ points laterally and $\mathbf{t}_{2}$ represents the tilt. Instances where the composition degenerates, i.e. where $\mathbf{\hat{n}}\cdot\mathbf{z}_2=1$, the basis becomes goal-aligned. Such semantic consistency is necessary, as the same force on one point can be interpreted as tilt while on some other point can be interpreted as lateral. Subsequently, the $[a_m,a_1,a_2]$ Force representation is decoded as:
 
 \vspace{-2.5ex}
 \small
@@ -271,7 +271,7 @@ Let $\mathbf{\hat{n}}$ be the contact point's Normal, and $(\mathbf{t}_{1},\math
 \vspace{-2.5ex}
 
 \noindent where $\mathbf{u}$ represents a point in a unit disc that defines the tilt along the Normal, $\mathbf{d}$ is the resulting unit vector corresponding to the Force direction, and $F$ is its magnitude. The space of the set of forces that can be sampled after decoding can be imagined as a cone aligned around the Normal of the selected Point with a half-angle constrained to $\theta_{\max}$, as illustrated in Figure~\ref{fig:F_PIPELINE}.
-This parametrization allows the Gaussian space to map to the cone without any ambiguity or discontinuity and thus the log-probabilities computed in PPO over the Gaussian policy do not require a change-of-variable correction \cite{haarnoja2018soft}. We select a conservative value for $\theta_{\max}$ to accommodate variations in object surface friction and allow different robotic agent end-effector designs to maintain contact feasibility. A $F_{\min}$ lower-bound on force accelerates training by ensuring physics steps aren't wasted with no force being applied.
+This parametrization allows the Gaussian space to map to the cone without any ambiguity or discontinuity and thus the log-probabilities computed in PPO over the Gaussian policy do not require a change-of-variable correction \cite{haarnoja2018soft}. We select a conservative value for $\theta_{\max}$ to accommodate variations in object surface friction and allow different robotic agent end-effector designs to maintain contact feasibility. A $F_{\min}$ lower-bound on force accelerates training by ensuring physics steps are not wasted with no force being applied.
 
 
 \vspace{-1.0ex}
@@ -364,7 +364,7 @@ The similarity is clamped to $[-\kappa,\kappa]$ for numerical stability. A categ
 \vspace{-1.5ex}
 \small
 \begin{equation}
-    \alpha_n = \frac{\exp(s_n)}{\sum_{k=1}^{N}\exp(s_n)},
+    \alpha_n = \frac{\exp(s_n)}{\sum_{k=1}^{N}\exp(s_k)},
     \qquad
     i\sim\mathrm{Cat}(\boldsymbol{\alpha})
     \label{eq:cat}
@@ -429,7 +429,7 @@ The continuous Gaussian distribution is estimated by the Force Head MLP by being
 
 To compute the actual push Force, the Force Head MLP requires a combination of the fused embedding vector (i.e. $\mathbf{H}$) and the PointNet MLP embeddings corresponding to the predicted Push-Point (i.e. $\boldsymbol{\phi}_i$). While $\mathbf{H}$ alone is sufficient for Critic and Query Networks to produce their respective outputs, the Force Head MLP requires more context that cannot be sufficiently inferred from it, such as the direction and distance of the Push-Point from the goal, pivot vector, the kind of motion (slide, topple, yaw or roll) necessary, all of which affect the predicted Force decision.
 
-At inference, the policy evaluates deterministically, i.e. $i = arg\max_n s_n$ for the Push-Point and $a_c = \boldsymbol{\mu}$ for the Force.
+At inference, the policy evaluates deterministically, i.e. $i = \arg\max_n s_n$ for the Push-Point and $a_c = \boldsymbol{\mu}$ for the Force.
 % value function, #maybe put above with query?
 
 % Likelihood and entropy of the joint policy.
@@ -503,12 +503,12 @@ The Episode is successful when the object reaches within $0.2$ radius around goa
 % is considered in the Value Function \textcolor{red}{undefined} computation.
 
 For better generalizability and sim-to-real transfer of the Policy, we also add domain randomization, which includes a wide enough mass range for objects such that a mobile manipulation robot-generated force can still realistically manipulate them, as well as static and dynamic friction ratios.
-It is highlighted here that the main consideration and contribution of this work is to address in-the-wild field deployment scenarios wherein both the terrain composition (e.g. rugged and dirty, sandscapes, etc.) but also a large-and-heavy object's non-smooth geometry (e.g. naturally-structured boulder, damaged/dented man-made item, etc.) disallow simple slip-motion. Accordingly, we select high ranges for friction coefficients.
+It is highlighted here that the main consideration and contribution of this work is to address in-the-wild field deployment scenarios wherein both the terrain composition (e.g. rugged and dirty, sandscapes, etc.) but also a large-and-heavy object's non-smooth geometry (e.g. naturally structured boulder, damaged/dented man-made item, etc.) disallow simple slip-motion. Accordingly, we select high ranges for friction coefficients.
 Additionally, for more robust policies the noise parameters as detailed in Subsection \ref{subsec:noise_model} are added to both observations and actions. The noise is applied in standard Curriculum Learning fashion \cite{narvekar2020curriculum}, which is ramped as the training progresses.
 
 % The standard RSL-RL PPO algor ithm is modified to incorporate log-likelihood and entropy from the Hybrid Actor-Critic model as well as the temporal discounting arising from the SMDP formulation. Table \ref{tab:hparams} provides the PPO and environment hyperparameters along with their values.
 
-The standard RSL-RL PPO algorithm assumes a single Gaussian Policy, which differs from our \textit{hybrid} Policy, and therefore we modify the terms: $log_{\pi_{\theta}}$, $\mathcal{H}$, and the advantage $\hat{A}_t$. With the modified $log_{\pi_{\theta}}$ described in (\ref{eq:formulation}), our $\mathcal{H}$ is:
+The standard RSL-RL PPO algorithm assumes a single Gaussian Policy, which differs from our \textit{hybrid} Policy, and therefore we modify the terms: $\log\pi_{\theta}$, $\mathcal{H}$, and the advantage $\hat{A}_t$. With the modified $\log\pi_{\theta}$ described in (\ref{eq:formulation}), our $\mathcal{H}$ is:
 
 \vspace{-1.5ex}
 \small
@@ -605,7 +605,7 @@ To support this work's design choices, we ablate two parts of the Policy: a) the
 \label{tab:ablation}
 \begin{tabular}{lcccccc}
 \toprule
-~ & \scriptsize{Cube} & \scriptsize{Cylinder} & \scriptsize{12-hedron} & \scriptsize{Drum} & \scriptsize{Figure-8} & \scriptsize{Parallepiped} \\
+~ & \scriptsize{Cube} & \scriptsize{Cylinder} & \scriptsize{12-hedron} & \scriptsize{Drum} & \scriptsize{Figure-8} & \scriptsize{Parallelpiped} \\
 \midrule
 \scriptsize{Policy} & \multicolumn{6}{c}{\textbf{Reference Policy}} \\
 \midrule
