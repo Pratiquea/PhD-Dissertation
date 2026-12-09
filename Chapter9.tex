@@ -1,0 +1,208 @@
+%Chapter 9
+
+\renewcommand{\thechapter}{9}
+\chapter{Breaking Results and Future Work}
+
+This chapter presents the latest results of this dissertation, which extend the geometry-aware DRL framework of Part A from a motion capture enabled demonstration towards a fully onboard non-prehensile manipulation capability, and closes with the directions that remain open for future work.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}\label{sec:intro_ch9}
+
+The real-world deployment of the geometry-aware Policy presented in Chapter~3 relies on two assumptions: a) the object's Pointcloud and Normals are derived from an a priori known geometric model, and b) the $SE(3)$ pose of both the robot and the object is provided by a motion capture system that tracks retro-reflective markers embedded in the object's structure. As a result, most terms in the Policy's observation, namely the rotated Pointcloud and Normals and the Object Task State, as well as the quantities that govern the \textit{Push phase} and \textit{Settle phase} of each \textit{Macro-Step}, originate from an external system. This chapter removes the first assumption and relaxes the second one: the Spot legged robot is equipped with an RGB-D camera and an onboard GPU-enabled companion computer, such that the object to be manipulated is mapped, segmented and reconstructed into a closed surface onboard, the resulting geometry is converted into exactly the representation the Policy is trained with, a sequence of collision-free sub-goals is planned over the reconstructed map and verified in simulation, and each predicted Push-Point is refined against live depth measurements before contact.
+
+Figure~\ref{fig:F_OVERVIEW_ch9} shows the system during a live onboard experiment, in which a drum, initially standing upright, is toppled and then rolled by the Spot Arm towards a planned sub-goal, while the inset shows a close view of the map that the robot reconstructed at the beginning of the mission. The breaking result of this chapter is that this complete chain, from mapping an unknown object to reaching the goal region, executes in a single mission, with the object manipulated to $0.40$~m of its goal in $4$ \textit{Macro-Steps}. The remainder of this chapter is organized as follows: Section~\ref{sec:system_ch9} provides the system overview, Sections~\ref{sec:mapping_ch9}--\ref{sec:exec_ch9} detail each of the newly contributed components, Section~\ref{sec:results_ch9} presents the experimental results, and Sections~\ref{sec:discussion_ch9} and \ref{sec:future_ch9} discuss the remaining dependencies and the future work.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure*}[!ht]
+ \centering
+  \includegraphics[width=0.99\textwidth]{images/chapter_9/F_OVERVIEW_ch9.png}
+ \vspace{-1.5ex}
+ \caption[Onboard geometry-aware non-prehensile manipulation]{Onboard geometry-aware non-prehensile manipulation: the Spot legged robot equipped with a manipulation arm, an Intel RealSense L515 RGB-D camera and an NVIDIA Jetson AGX Orin companion computer, autonomously manipulating a drum. Inset figure depicts the view of the RTAB-Map reconstruction built onboard at the beginning of the mission.} \label{fig:F_OVERVIEW_ch9}
+ \vspace{-4.0ex}
+\end{figure*}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{System Overview}\label{sec:system_ch9}
+
+The robotic system comprises a Boston Dynamics Spot legged robot equipped with the Spot Arm, an Intel RealSense L515 RGB-D camera rigidly mounted on the robot body, and an NVIDIA Jetson AGX Orin companion computer that is connected to the robot over Ethernet. The L515 provides $1280\times720$ color images and aligned depth images, and is the only exteroceptive sensor used by the pipeline, while the robot provides its proprioceptive state along with an estimate of the end-effector wrench. All components that are part of the manipulation loop execute onboard the Orin, namely the camera driver, the mapping, the object segmentation and reconstruction, the association of the reconstructed object to its tracked pose, the Policy inference, the coordinator of the \textit{Macro-Steps} and the push executor. An offboard workstation hosts the motion capture system, the sub-goal planner along with its simulation-based verification, and the interactive 3D segmentation tool used by the operator. The allocation of the modules across the onboard computer, the offboard workstation and the robot is illustrated in Figure~\ref{fig:F_ARCH_ch9}. Calibration procedures were performed to obtain the extrinsics of the onboard sensors with respect to the robot body.
+
+The mission is organized as a sequence of stages that are launched one after the other. First, a mapping session builds the map of the object and its surroundings while the robot moves around the object, and terminates by exporting the map. Subsequently, the object is segmented out of the map and reconstructed into a closed surface, and the result is associated with the object's tracked pose. Once this model is available, the manipulation stack is launched, which plans sub-goals towards the requested target goal and executes the \textit{Macro-Step} loop of Chapter~3, i.e. Policy inference, followed by the \textit{Push phase} and the \textit{Settle phase}.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure*}[!ht]
+ \centering
+  \includegraphics[width=0.95\textwidth]{images/chapter_9/F_ARCH_ch9.png}
+ \vspace{-1.5ex}
+ \caption[System architecture]{System architecture: modules executing onboard the Jetson AGX Orin, on the offboard workstation, and on the robot.} \label{fig:F_ARCH_ch9}
+ \vspace{-4.0ex}
+\end{figure*}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Object-centric Mapping}\label{sec:mapping_ch9}
+
+The map is built onboard with RTAB-Map \cite{RTABMAP_JFR}, a graph-based RGB-D SLAM framework, using the L515 color and aligned depth images. The camera stream is first throttled from $30$~Hz to approximately $4.5$~Hz by dropping complete synchronized frame sets, such that color and depth always correspond to the same instant, and the images are rectified and synchronized into a single RGB-D message. A depth gate subsequently drops frames whose depth image is unreliable, i.e. with a depth spread above $0.4$~m, which typically occurs when the camera faces open space or is too close to a surface. RTAB-Map registers consecutive keyframes via visual feature correspondences refined by point-to-plane ICP \cite{besl1992icp,chen1992object}, with a $5$~cm ICP voxel size and up to $1000$ visual features per frame, inserts a new graph node for every $0.02$~m or $0.02$~rad of motion, and accumulates a 3D occupancy grid with $5$~cm cells from depth readings between $0.3$~m and $10$~m. In the experiment of Section~\ref{sec:results_ch9}, the odometry provided to RTAB-Map originates from Spot and the map is expressed in the world frame whose origin is the goal of the Policy. At the end of the mapping session the RTAB-Map database is closed, and the optimized map is exported as a compressed LAS (LAZ) Pointcloud. Figure~\ref{fig:F_MAPPING_ch9} presents the mapping session: the graph nodes accumulated over the course of mapping capture the full exterior of the object together with the surrounding room, which is subsequently used for planning.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure*}[!ht]
+ \centering
+  \includegraphics[width=0.99\textwidth]{images/chapter_9/F_MAPPING_ch9.png}
+ \vspace{-1.5ex}
+ \caption[Onboard object-centric mapping with RTAB-Map]{Onboard object-centric mapping: a) the colored RTAB-Map Pointcloud of the object and the surrounding room, b) top-down view of the map with the camera path and viewing directions of the RTAB-Map graph nodes and the segmented object, c) the robot mapping the drum, and d) onboard L515 color frames during the mapping session.} \label{fig:F_MAPPING_ch9}
+ \vspace{-4.0ex}
+\end{figure*}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+To assess the role of the odometry source, we compare the maps that RTAB-Map produces on the same recorded mapping sequence, when its odometry is provided by the Spot's odometry, or by visual odometry via ORB-SLAM3 \cite{campos2021orbslam3}, against the map built with motion capture odometry. Trajectories are compared in the camera frame after $SE(3)$ alignment, and maps via point-to-point distances to the reference map, as summarized in Table~\ref{tab:odom_ch9}. Both alternatives reach a trajectory error of approximately $5$~cm and a median map point error of approximately $1.1$~cm, while they differ in character: the Spot odometry is noisier locally, with $2.5\times$ the translational and $3\times$ the rotational drift per $0.5$~m of travel, whereas ORB-SLAM3 is locally smoother but accumulates larger drift towards the end of the loop. In both cases the error grows with the distance from the robot's path, such that the map is most accurate in the vicinity of the object, which is precisely the region of interest for the reconstruction.
+
+\begin{table}[h!]
+\centering
+\setlength{\abovecaptionskip}{0.5pt}
+\setlength{\belowcaptionskip}{0.5pt}
+\caption[Comparison of odometry sources for RTAB-Map]{RTAB-Map trajectory and map accuracy for different odometry sources, with respect to the motion capture odometry reference map.}
+\label{tab:odom_ch9}
+\footnotesize
+\begin{tabular}{@{}l c c@{}}
+\toprule
+Metric & Spot odometry & ORB-SLAM3 \\
+\midrule
+Trajectory error after alignment, RMSE [m]       & $0.050$ & $0.047$ \\
+Trajectory error, maximum [m]                    & $0.110$ & $0.104$ \\
+Drift per $0.5$~m travelled [m / deg]            & $0.026$ / $1.54$ & $0.010$ / $0.48$ \\
+Median map point error [m]                       & $0.012$ & $0.011$ \\
+\bottomrule
+\end{tabular}
+\vspace{-2.5ex}
+\end{table}
+% $95^{\text{th}}$ percentile map point error [m]  & $0.173$ & $0.237$ \\
+% F-score at $1$ / $2$ / $5$~cm                    & $0.46$ / $0.62$ / $0.79$ & $0.47$ / $0.62$ / $0.75$ \\
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Object Segmentation and Closed Object Reconstruction}\label{sec:segment_ch9}
+
+The object is isolated from the exported map via an interactive 3D segmentation tool built on PyVista \cite{sullivan2019pyvista}, which runs on the operator's workstation. The operator selects a point on the object, from which a cluster is grown with a $3$~cm connectivity gap above a floor cut threshold. A yaw-aligned bounding volume is fitted to the cluster via its minimum-area rectangle, and can be further adjusted manually by the operator to obtain a bounding volume that is saved locally. The bounding volume as well as a target goal location is sent to the Orin via \texttt{rsync}, where the remaining steps execute. Onboard Orin, the points inside the volume are cropped from the map, the floor slab is removed, and the object cluster is grown from the remaining points, as shown in Figure~\ref{fig:F_SEGMENT_ch9}a-b.
+
+The segmented cluster is an open and partial scan of the object's surface: the floor occludes its bottom and the camera viewpoints rarely observe its top. Since the Policy requires the complete exterior surface, i.e. Push-Points can be selected anywhere on the object, the scan is closed through the following steps. First, the unobserved parts of the surface are filled: planar lids are added on a $1$~cm grid at the ends of the object only where no scanned point lies within $2$~cm, and a skirt extends the observed wall down to the floor where the floor slab removal truncated it, as shown in Figure~\ref{fig:F_SEGMENT_ch9}c. Second, a watertight surface is reconstructed via screened Poisson reconstruction \cite{kazhdan2013screened} using Open3D \cite{zhou2018open3d} with an octree depth of $7$, after which the $2\%$ lowest-density vertices are trimmed, and only the largest connected component is retained, as shown in Figure~\ref{fig:F_SEGMENT_ch9}d. Finally, the closed mesh is resampled exactly as the training objects of Chapter~3 are: it is oversampled with Poisson-disk sampling, reduced to $N=128$ points via farthest point sampling \cite{qi2017pointnetplusplus}, and the points and their outward Normals are normalized to the unit sphere along with the corresponding scale-factor, matching the frame convention the Policy is trained with (Figure~\ref{fig:F_SEGMENT_ch9}e). In the live onboard experiment the complete segmentation and reconstruction, including the association step of Section~\ref{sec:tracking_ch9}, required approximately $40$~s onboard the Orin.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure*}[!ht]
+ \centering
+  \includegraphics[width=0.99\textwidth]{images/chapter_9/F_SEGMENT_ch9.png}
+ \vspace{-1.5ex}
+ \caption[Object segmentation and closed object reconstruction]{Object segmentation and closed object reconstruction: a) map points and the bounding volume around the object, b) object cluster after floor removal, c) trimmed scan shell (blue) with the added lid and skirt points (orange), d) closed screened Poisson mesh with scan-supported (gray) and added (orange) surface, and e) the $N=128$ farthest-point-sampled points with their Normals, i.e. the geometric part of the Policy's observation.} \label{fig:F_SEGMENT_ch9}
+ \vspace{-4.0ex}
+\end{figure*}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Segment Association and Object Tracking}\label{sec:tracking_ch9}
+
+The reconstructed model is expressed in the map frame at the time of mapping, while during manipulation the object moves. To associate the two, the scan is expressed in the frame of the object's tracked rigid body at mapping time, and is registered onto the reference model via point-to-plane ICP \cite{besl1992icp,chen1992object}. After the association the object model and the extrinsic from the tracked rigid body to the object frame are simultaneously activated for the manipulation stack. During manipulation, the object's tracked pose combined with this extrinsic is filtered by a constant-velocity Kalman filter \cite{kalman1960new}, which provides the object pose and its linear and angular velocities, i.e. the Object Task State of the Policy at the beginning of each \textit{Macro-Step}, as well as the quantities that determine when the object has settled.
+
+To enable operation without motion-capture from this loop, we evaluate offline the tracking of the reconstructed object with the onboard camera stream via FoundationPose \cite{wen2024foundationpose}, a foundation model for 6D pose estimation and tracking of novel objects given their mesh. The tracker is initialized via registration, i.e. with the object mask rendered from the ground-truth pose, such that the evaluation measures pose accuracy rather than detection, and subsequently tracks the reconstructed drum mesh over the complete recorded L515 RGB-D stream of the live onboard experiment, with motion capture serving as ground truth. Figure~\ref{fig:F_TRACKING_ch9} presents the tracked silhouettes and object frames on representative frames: over the $1591$ frames in which the object is visible out of $1974$, the median translation error is $5.9$~cm and the median error of the symmetry axis direction is $3.6^{\circ}$. The error is dominated by a near-constant radial offset rather than by drift, and increases transiently during the pushes, when the arm occludes the object and the object moves fastest.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure*}[!ht]
+ \centering
+  \includegraphics[width=0.99\textwidth]{images/chapter_9/F_TRACKING_ch9.png}
+ \vspace{-1.5ex}
+ \caption[Offline tracking of the reconstructed object with FoundationPose]{Offline tracking of the reconstructed object in the onboard camera stream: silhouettes of the reconstructed mesh at the motion capture (cyan) and FoundationPose (orange) poses on L515 frames, together with the origin and the symmetry axis of the object frame estimated by each; the rotation about the symmetry axis is not observable, and is therefore not shown.} \label{fig:F_TRACKING_ch9}
+ \vspace{-4.0ex}
+\end{figure*}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Map-aware Sub-goal Planner}\label{sec:planner_ch9}
+
+The Policy of Chapter~3 is trained in an obstacle-free environment, and drives the object towards the origin regardless of what lies in between. In order to account for the surroundings, a sub-goal planner places the Policy's goal, i.e. the origin of the frame the observation is expressed in, at intermediate locations that are verified to be reachable. The planner converts the 3D occupancy grid of the map into a 2D costmap, clears the object's own footprint at its current pose, and computes the cost-to-go towards the requested target via Dijkstra's algorithm \cite{dijkstra1959note}, with an additional penalty for proximity to obstacles. Candidate sub-goals are sampled along this cost-to-go within a maximum leg length, and each candidate is verified by rolling out the deployed Policy itself in Isaac Lab \cite{mittal2023orbit} with the object's geometry, where a rollout is labeled successful if it reaches the candidate within the success radius, as a collision if any object point comes within $0.05$~m of an occupied cell, and as \textit{no base room} if the robot body cannot be placed behind a selected Push-Point. A candidate is accepted only if all of its deterministic rollouts succeed, and the accepted candidates are chained into a sequence of sub-goals. Figure~\ref{fig:F_PLANNER_ch9} presents the planning instance of the live onboard experiment: the requested target lies on an occupied cell (a pelican case), and its nearest free cell is still not reachable directly. Out of $40$ candidates, $9$ succeed, $12$ end in a collision and $19$ leave no room for the robot's base, and the selected sub-goal lies $0.53$~m from the nearest free cell of the target. The complete planning, including the start of the simulation server, required $21.9$~s.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure*}[!ht]
+ \centering
+  \includegraphics[width=0.99\textwidth]{images/chapter_9/F_PLANNER_ch9.png}
+ \vspace{-1.5ex}
+ \caption[Map-aware sub-goal planning with simulated verification]{Map-aware sub-goal planning: a) costmap derived from the onboard map (occupied: dark gray, observed free: white, unknown: light gray) with the object at its start pose and the requested target goal, and b) close-up of the candidate sub-goals that passed or were rejected after Policy rollouts in simulation, the simulated object path, and the selected sub-goal with its success radius.} \label{fig:F_PLANNER_ch9}
+ \vspace{-4.0ex}
+\end{figure*}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Push Execution and Depth-based Contact Refinement}\label{sec:exec_ch9}
+
+At the beginning of each \textit{Macro-Step}, the observation is assembled exactly as described in Chapter~3, and the Policy infers the Push-Point and the Force via the cone-based decoding of Subsection~\ref{subsec:action_parametrization}, with the logits of Push-Points that are not reachable, i.e. too close to the ground or with Normals facing downwards, masked prior to the selection. The Policy inference executes on the Orin's GPU in approximately $10$~ms. The resulting Push-Point and Force are then executed by the push executor, which commands the arm and the base directly through the Spot API in a sequence of phases:
+
+\noindent a) \textit{Align}: the arm is retracted, and the base walks to a standoff pose behind the Push-Point along the push direction, from which the camera views the contact region; after the contact refinement described below, the base walks to the pushing standoff and the hand is placed $0.15$~m in front of the contact, aligned with the push axis.
+
+\noindent b) \textit{Approach}: the hand advances along the push axis under position control at a limited speed, until contact is detected either by the estimated end-effector force exceeding a threshold of a few Newtons or by the stalling of the hand.
+
+\noindent c) \textit{Push}: the arm switches to hybrid Cartesian control, i.e. force control along the push axis with the Force ramped over $0.5$~s, and position control along the lateral axes, while the base follows the hand. The phase terminates when the contact is lost, when the hand drifts beyond the arm's reach, or when the time budget is exhausted.
+\noindent d) \textit{Retreat}: the Force is released, the hand is pulled back to a safe distance from the object with the base planted, and the arm returns to its carry pose, after which the \textit{Settle phase} begins.
+
+A dominant source of error in the execution of a predicted Push-Point is the discrepancy between the model surface and the actual surface at the contact. The reconstructed model suffers from noisy depth sensor estimate, is a smooth approximation of the scan, it is expressed in the object frame through the association extrinsic, and the object pose is subject to tracking errors, all of which accumulate at the Push-Point. We therefore refine each Push-Point against live depth measurements before the contact is made. From the alignment standoff, the contact point is projected into the L515 depth image, and the depth points within a $3$~cm patch around it are collected over $5$ consecutive frames and expressed in the object frame. A plane is fitted to the patch, and the refined contact is the intersection of the push line, through the model contact along the push direction, with the fitted plane. The refined contact is finally offset inward along the push axis by an amount derived from the surface incidence angle, such that the commanded hand target lies inside the surface and the \textit{Approach} phase reliably detects the contact. The refinement was accepted in the last three \textit{Macro-Steps}, with patches of $615$ to $951$ points, plane fit residuals of $1.0$ to $1.3$~mm, and contact shifts of $1.4$ to $3.7$~mm. For the first \textit{Macro-Step}, the Push-Point was predicted near the top of the upright drum, at a height of $0.85$~m, which projects outside the camera's field of view from the standoff pose (Figure~\ref{fig:F_EXEC_ch9}); the refinement therefore failed safely, and the segmented model contact was used.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure*}[!ht]
+ \centering
+  \includegraphics[width=0.99\textwidth]{images/chapter_9/F_EXEC_ch9.png}
+ \vspace{-1.5ex}
+ \caption[Push execution: observation and selected action from the alignment standoff]{Push execution: onboard L515 view from the alignment standoff of each \textit{Macro-Step}, with the observed Pointcloud projected (cyan: reachable, red: masked Push-Points), the selected Push-Point and the Force direction (yellow); the contact of the first \textit{Macro-Step} lies outside the camera's field of view.} \label{fig:F_EXEC_ch9}
+ \vspace{-4.0ex}
+\end{figure*}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Breaking Results: Live Onboard Experiment}\label{sec:results_ch9}
+
+We deploy the complete pipeline in a single live onboard experiment with a drum of approximately $0.3$~m radius and $0.93$~m height. The mission starts from an empty map with the mapping session, and the mapping, export, segmentation, reconstruction and association stages are chained automatically, after which the manipulation stack is launched. The operator requests a target that lies on an occupied cell of the map, and the planner returns a single verified collision-free sub-goal. Figure~\ref{fig:F_RESULT_ch9} present the resulting sequence of \textit{Macro-Steps}. In the first \textit{Macro-Step}, the Policy selects a Push-Point near the top of the upright drum and a Force that topples it until the drum breaks away and lies on its side. In the second and third \textit{Macro-Steps}, the Policy selects Push-Points low on the drum's curved surface, which roll it towards the sub-goal. In the fourth \textit{Macro-Step}, the coordinator detects that the object has entered the $0.5$~m success radius and preempts the push, and the drum settles at $0.40$~m from the sub-goal.
+
+% \begin{table}[h!]
+% \centering
+% \setlength{\abovecaptionskip}{0.5pt}
+% \setlength{\belowcaptionskip}{0.5pt}
+% \caption[Per Macro-Step results of the live onboard experiment]{Per \textit{Macro-Step} results of the live onboard experiment: selected Push-Point index, distance to the sub-goal before and after, peak estimated end-effector Force, hand travel during the push, contact refinement outcome, and termination reason.}
+% \label{tab:pushes_ch9}
+% \footnotesize
+% \setlength{\tabcolsep}{4pt}
+% \begin{tabular}{@{}c c c c c c l l@{}}
+% \toprule
+% \textit{Macro-Step} & Index & $d_{\text{before}}$ [m] & $d_{\text{after}}$ [m] & Peak $|F|$ [N] & Travel [m] & Refinement & End \\
+% \midrule
+% $1$ & $67$ & $2.04$ & $1.67$ & $66.9$ & $0.58$ & out of view          & separated (topple) \\
+% $2$ & $69$ & $1.67$ & $0.90$ & $65.5$ & $0.86$ & $-2.0$~mm, rms $1.3$~mm & separated \\
+% $3$ & $63$ & $0.90$ & $0.52$ & $72.0$ & $0.39$ & $-3.7$~mm, rms $1.0$~mm & separated \\
+% $4$ & $82$ & $0.52$ & $0.40$ & $67.8$ & $0.03$ & $-1.4$~mm, rms $1.0$~mm & success \\
+% \bottomrule
+% \end{tabular}
+% \vspace{-2.5ex}
+% \end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure*}[!ht]
+ \centering
+  \includegraphics[width=0.99\textwidth]{images/chapter_9/F_RESULT_ch9.png}
+ \vspace{-1.5ex}
+ \caption[Live onboard experiment]{Live onboard experiment, at the start, at the contact of each \textit{Macro-Step}, and at the end of the experiment: the robot model at each configuration, the tracked reconstructed object (blue), the settled object pose at the start of each \textit{Macro-Step} (orange), and the success radius around the planned sub-goal. The start view instead shows the onboard map, and each inset shows the corresponding third-person view.} \label{fig:F_RESULT_ch9}
+ \vspace{-4.0ex}
+\end{figure*}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Discussion and Remaining Dependencies}\label{sec:discussion_ch9}
+
+The live onboard experiment demonstrates that the geometry-aware Policy of Chapter~3 can operate on a geometric representation that the robot builds by itself, within a mission that maps, reconstructs, plans, and manipulates without an a priori known model of the object. However, that the motion capture system remains part of the experiment to provides the object pose during manipulation, which is filtered into the Object Task State. To overcome this, we perform offline evaluation of pose tracking leveraging FoundationPose in Section~\ref{sec:tracking_ch9} that offers a promising solution to track the object from the onboard camera stream.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Future Work}\label{sec:future_ch9}
+
+Building upon the results of this chapter, the next research milestones are organized as follows:
+
+\begin{itemize}
+    \item \textbf{Onboard object tracking}: Replacing the motion capture-provided object pose with onboard tracking of the reconstructed model, e.g. via FoundationPose \cite{wen2024foundationpose} measurements consumed by an error-state Kalman filter on $SE(3)$ \cite{sola2017quaternion} with a constant-velocity motion model, which provides the Object Task State as well as the settling criteria, and re-initializes the tracker via registration whenever tracking is lost, e.g. after the object topples.
+    \item \textbf{Traversability-aware positioning and field deployment}: Unlike the real-world mock up settings, reaching the predicted Push-Point in the field requires the robot to place itself on terrain that is both traversable and allows the arm to apply the commanded Force. The volumetric map can be leveraged for traversability estimation \cite{AP_ICRA_2021}, extending the \textit{no base room} criterion of the sub-goal planner towards planning collision-free and traversable paths to body poses that make the Push-Point reachable \cite{dang2019graph}, towards deployment on natural terrain and over long distances.
+    \item \textbf{Robot-in-the-loop simulation}: The Policy of Chapter~3 is robot-agnostic by design, i.e. the Force is applied directly onto the object in simulation, whereas in the real world it is exerted by the robot's arm through a compliant contact. Adding the Spot robot and its arm to the simulation environment, such that the training captures effects that are currently only encountered in the real world, e.g. the friction between the end-effector and the object surface, the contact slip and loss during toppling and rolling, the arm's reach and force limits, and the base placement, which will allow to reduce the gap between the simulated and the executed \textit{Macro-Steps}.
+    \item \textbf{Learning of inertial parameters along with the geometric representation}: The Policy conditions on the object's mass and friction, which in this work are provided as nominal values, while the reconstruction pipeline provides only the object's geometry. The \textit{Macro-Step} structure offers a natural source of excitation for the identification of these quantities, since each push applies a known Force at a known Push-Point and the object's response is observed during the \textit{Push phase} and the \textit{Settle phase}. Learning the object's inertial parameters such as mass, Center-of-Mass, and inertia together with its geometric representation, such that the Object Task State is completed onboard and refined online as the manipulation progresses, is a direct extension of this work.
+\end{itemize}
+
+Together, these directions close the remaining gap between perception, simulation, and the geometry-aware Policy, towards allowing a legged mobile manipulator to autonomously manipulate a large and ungraspable object in the field, reconstruct its geometry and physical properties, and repeatedly push, topple, and roll it towards a goal without any external infrastructure.
